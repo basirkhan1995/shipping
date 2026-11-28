@@ -105,11 +105,6 @@ class _StakeholderByIdDesktopState extends State<_StakeholderByIdDesktop> {
 
   int? get _stkId => widget.ind.perId;
 
-  // ── Balances visibility (live, no timer) ──────────────────────
-  // Reads the current StkSecurityBloc state. Once the bloc's own
-  // TTL expires the state becomes StkSecurityInitial and this
-  // returns false — but the screen only re-renders on the next
-  // natural rebuild (no polling, no listeners).
   bool get _canSeeBalances {
     if (!widget.ind.isLocked) return true;
     final id = _stkId;

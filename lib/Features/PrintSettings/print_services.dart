@@ -18,7 +18,8 @@ abstract class PrintServices {
   // ── Translations (JSON asset) ────────────────────────────
   static Map<String, Map<String, String>>? _printTranslations;
   static Future<void>? _translationsLoadFuture;
-
+  static final primaryColor1 = PdfColor.fromHex('#1E407C');
+  static final accentColor2  = PdfColor.fromHex('#00A8E8');
   // ── Init ─────────────────────────────────────────────────
 
   static Future<void> initializeFonts() async {
@@ -539,12 +540,24 @@ abstract class PrintServices {
     );
   }
 
-  pw.Widget horizontalDivider({double? width}) {
+  // pw.Widget horizontalDivider({double? width}) {
+  //   return pw.Container(
+  //     height: 0.5,
+  //     width: width ?? double.infinity,
+  //     color: PdfColors.grey300,
+  //     margin: const pw.EdgeInsets.symmetric(vertical: 1, horizontal: 0),
+  //   );
+  // }
+
+  pw.Widget horizontalDivider({double? width,double? stroke}) {
     return pw.Container(
-      height: 0.5,
-      width: width ?? double.infinity,
-      color: PdfColors.grey300,
-      margin: const pw.EdgeInsets.symmetric(vertical: 1, horizontal: 0),
+      height: stroke ?? .5,
+      width: width,
+      decoration: pw.BoxDecoration(
+        gradient: pw.LinearGradient(
+          colors: [primaryColor1, accentColor2],
+        ),
+      ),
     );
   }
 

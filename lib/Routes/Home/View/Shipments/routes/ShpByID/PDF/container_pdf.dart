@@ -14,8 +14,9 @@ import '../model/shp_details_model.dart';
 
 class ShpByIdPrintSettings extends PrintServices {
   final pdf = pw.Document();
+  static final primaryColor = pw.PdfColor.fromHex('#1E407C');
+  static final accentColor = pw.PdfColor.fromHex('#00A8E8');
 
-  // Landscape by default — the items table has 10+ columns.
 
   // ═══════════════════════════════════════════════════════════════
   // HIGH-LEVEL UI ENTRY POINTS
@@ -170,11 +171,11 @@ class ShpByIdPrintSettings extends PrintServices {
         orientation: orientation,
         build: (context) => [
           _titleBar(language: language, info: info),
-          pw.SizedBox(height: 6),
+          pw.SizedBox(height: 3),
           _containerBox(language: language, info: info),
-          pw.SizedBox(height: 8),
+          pw.SizedBox(height: 3),
           _itemsTable(language: language, info: info),
-          pw.SizedBox(height: 8),
+          pw.SizedBox(height: 3),
           _totalsBox(language: language, info: info),
         ],
         header: (context) => prebuiltHeader,
@@ -195,7 +196,7 @@ class ShpByIdPrintSettings extends PrintServices {
     required ShipmentDetailsModel info,
   }) {
     return pw.Container(
-      padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+      padding: const pw.EdgeInsets.symmetric(vertical: 3, horizontal: 2),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
@@ -235,11 +236,7 @@ class ShpByIdPrintSettings extends PrintServices {
     final c = info.shipment;
 
     return pw.Container(
-      padding: const pw.EdgeInsets.all(8),
-      decoration: pw.BoxDecoration(
-        border: pw.Border.all(color: pw.PdfColors.grey300),
-        borderRadius: pw.BorderRadius.circular(4),
-      ),
+      padding: const pw.EdgeInsets.symmetric(horizontal: 2,vertical: 4),
       child: pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
@@ -330,6 +327,7 @@ class ShpByIdPrintSettings extends PrintServices {
       child: zText(
         text: t,
         fontSize: 7.5,
+        color: pw.PdfColors.white,
         fontWeight: pw.FontWeight.bold,
         textAlign: align,
       ),
@@ -342,9 +340,8 @@ class ShpByIdPrintSettings extends PrintServices {
         pw.Container(
           padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 4),
           decoration: pw.BoxDecoration(
-            color: pw.PdfColors.grey100,
-            border: pw.Border(
-              bottom: pw.BorderSide(width: 1, color: pw.PdfColors.grey300),
+            gradient: pw.LinearGradient(
+              colors: [primaryColor, accentColor],
             ),
           ),
           child: pw.Row(
@@ -355,6 +352,7 @@ class ShpByIdPrintSettings extends PrintServices {
                   text: "#",
                   fontSize: 7.5,
                   fontWeight: pw.FontWeight.bold,
+                  color: pw.PdfColors.white,
                   textAlign: pw.TextAlign.center,
                 ),
               ),
@@ -363,6 +361,7 @@ class ShpByIdPrintSettings extends PrintServices {
                   text: tr(text: 'description', tr: language),
                   fontSize: 7.5,
                   fontWeight: pw.FontWeight.bold,
+                  color: pw.PdfColors.white,
                   textAlign: align,
                 ),
               ),

@@ -63,6 +63,7 @@ class _ShpByIdBody extends StatelessWidget {
       company.comFacebook = auth.company?.comFb ?? "";
       company.comInstagram = auth.company?.comInsta ?? "";
       company.statementDate = DateTime.now().toFullDateTime;
+      company.usrPrintedBy = auth.usrName??"";
       company.slogan = auth.company?.comDetails ?? "";
       final base64Logo = auth.company?.comLogo;
       company.comLogo = CompanyLogoUtils.safeBytes(base64Logo);
@@ -135,11 +136,11 @@ class _ShpByIdBody extends StatelessWidget {
         if (state is! ShpByIdLoaded) return;
 
         if (state.successMessage != null) {
-          _toast(context, state.successMessage!);                              // ✅ show
-          context.read<ShpByIdBloc>().add(const ShpByIdActionErrorCleared());  // ✅ consume
+          _toast(context, state.successMessage!);
+          context.read<ShpByIdBloc>().add(const ShpByIdActionErrorCleared());
         } else if (state.actionError != null) {
-          _toast(context, state.actionError!, isError: true);                  // ✅ show
-          context.read<ShpByIdBloc>().add(const ShpByIdActionErrorCleared());  // ✅ consume
+          _toast(context, state.actionError!, isError: true);
+          context.read<ShpByIdBloc>().add(const ShpByIdActionErrorCleared());
         }
       },
       builder: (context, state) {
