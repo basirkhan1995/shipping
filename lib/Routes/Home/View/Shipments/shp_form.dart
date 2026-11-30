@@ -72,27 +72,27 @@ class _ShipmentContainerDialogState
     final shipment = widget.shipment;
 
     _portNameCtrl = TextEditingController(
-      text: shipment?.portName ?? '',
+      text: shipment?.shpPortName ?? '',
     );
 
     _containerNoCtrl = TextEditingController(
-      text: shipment?.containerNo ?? '',
+      text: shipment?.shpContainerNo ?? '',
     );
 
     _sequenceNoCtrl = TextEditingController(
-      text: shipment?.sequenceNo ?? '',
+      text: shipment?.shpContainerNo ?? '',
     );
 
     _loadingDateCtrl = TextEditingController(
-      text: _dateOnly(shipment?.loadingDate),
+      text: _dateOnly(shipment?.shpLoadingDate.toFormattedDate()),
     );
 
     _unloadingDateCtrl = TextEditingController(
-      text: _dateOnly(shipment?.unloadingDate),
+      text: _dateOnly(shipment?.shpUnloadingDate.toFormattedDate()),
     );
 
     _descriptionCtrl = TextEditingController(
-      text: shipment?.description ?? '',
+      text: shipment?.shpDescription ?? '',
     );
 
     _portNameFocus = FocusNode();
@@ -232,7 +232,7 @@ class _ShipmentContainerDialogState
           title: const Text('Delete Container'),
           content: Text(
             'Are you sure you want to delete '
-                'container ${shipment.containerNo ?? ''}?',
+                'container ${shipment.shpContainerNo}?',
           ),
           actions: [
             TextButton(
@@ -490,7 +490,7 @@ class _ShipmentContainerDialogState
   Widget _buildInfoCard(BuildContext context) {
     final shipment = widget.shipment!;
 
-    final status = shipment.status.toUpperCase();
+    final status = shipment.shpStatus.toUpperCase();
     final tr = AppLocalizations.of(context)!;
     return Box(
       margin: const EdgeInsets.only(bottom: 16),
@@ -505,7 +505,7 @@ class _ShipmentContainerDialogState
               _InfoItem(
                 icon: Icons.timelapse_rounded,
                 label: AppLocalizations.of(context)!.entryDate,
-                value: shipment.entryDate?.toFormattedDateTime() ?? "—",
+                value: shipment.shpEntryDate.toFormattedDateTime(),
                 expanded: true,
               ),
 
@@ -523,7 +523,7 @@ class _ShipmentContainerDialogState
                 child: _InfoItem(
                   icon: Icons.verified_user_outlined,
                   label: tr.maker,
-                  value: shipment.createdByName??"",
+                  value: shipment.createdByName,
                 ),
               ),
               const SizedBox(width: 12),
@@ -539,7 +539,7 @@ class _ShipmentContainerDialogState
                 child: _InfoItem(
                   icon: Icons.payments_outlined,
                   label: tr.rent,
-                  value: shipment.totalRent.toAmount(),
+                  value: shipment.totalPrice.toAmount(),
                 ),
               ),
             ],
@@ -587,7 +587,7 @@ class _ShipmentContainerDialogState
         padding: EdgeInsets.all(10),
         icon: _isEditing ? Icons.edit : Icons.add_box_outlined,
         title: _isEditing
-            ? '${tr.editContainer} - ${widget.shipment?.containerNo}'
+            ? '${tr.editContainer} - ${widget.shipment?.shpContainerNo}'
             : tr.addContainer,
         isActionTrue: false,
         onAction: null,

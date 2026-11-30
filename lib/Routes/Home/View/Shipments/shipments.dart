@@ -232,7 +232,7 @@ class _DesktopViewState extends State<_DesktopView> {
         title: const Text('Delete container?'),
         content: Text(
           'Are you sure you want to delete container '
-              '"${shipment.containerNo}"? '
+              '"${shipment.shpContainerNo}"? '
               'This cannot be undone.',
         ),
         actions: [
@@ -570,8 +570,8 @@ class _DesktopViewState extends State<_DesktopView> {
             onView: () => _openDetails(shipment),
             onEdit: () => _openEdit(shipment),
             onDelete: () => _confirmDelete(shipment),
-            isCopied: _copiedRefs[shipment.containerNo] ?? false,
-            onCopy: () => _copyContainerNo(shipment.containerNo),
+            isCopied: _copiedRefs[shipment.shpContainerNo] ?? false,
+            onCopy: () => _copyContainerNo(shipment.shpContainerNo),
           ),
         );
       },
@@ -677,9 +677,9 @@ class _ShipmentRowWidget extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              cell(shipment.entryDate.shamsiDateString, width: 130),
+              cell(shipment.shpEntryDate.shamsiDateString, width: 130),
               cell(
-                shipment.entryDate.toFormattedDateTime(),
+                shipment.shpEntryDate.toFormattedDateTime(),
                 width: 130,
                 align: TextAlign.start,
               ),
@@ -698,7 +698,7 @@ class _ShipmentRowWidget extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    shipment.containerNo,
+                    shipment.shpContainerNo,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall?.copyWith(
@@ -712,8 +712,8 @@ class _ShipmentRowWidget extends StatelessWidget {
             ),
           ),
 
-          cell(shipment.sequenceNo ?? '—', width: 125),
-          cell(shipment.portName),
+          cell(shipment.shpSequenceNo, width: 125),
+          cell(shipment.shpPortName),
           cell(
             shipment.totalItems.toAmount(decimal: 0),
             width: 75,
@@ -733,14 +733,14 @@ class _ShipmentRowWidget extends StatelessWidget {
             weight: FontWeight.w700,
           ),
           cell(
-            shipment.totalRent.toAmount(),
+            shipment.totalPrice.toAmount(),
             width: 145,
             align: TextAlign.end,
             weight: FontWeight.w700,
           ),
           const SizedBox(width: 32),
           StatusDotIndicator(
-            status: shipment.status,
+            status: shipment.shpStatus,
             size: 15,
             showText: true,
             spacing: 3,

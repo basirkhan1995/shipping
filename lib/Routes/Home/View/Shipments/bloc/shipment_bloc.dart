@@ -127,8 +127,8 @@ class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
       final normalized = query.toLowerCase();
       final exact = results.firstWhere(
             (c) =>
-        c.containerNo.toLowerCase() == normalized ||
-            (c.sequenceNo ?? '').toLowerCase() == normalized,
+        c.shpContainerNo.toLowerCase() == normalized ||
+            (c.shpSequenceNo).toLowerCase() == normalized,
         orElse: () => results.first,
       );
 

@@ -200,7 +200,7 @@ class _ShpByIdBody extends StatelessWidget {
             surfaceTintColor: color.surface,
             actionsPadding: EdgeInsets.all(8),
             title: Text(
-              '${details.shipment.containerNo} (${details.shipment.sequenceNo})',
+              '${details.shipment.shpContainerNo} (${details.shipment.shpSequenceNo})',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -351,48 +351,48 @@ class _ShipmentHeaderStrip extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _statusPill(shipment.status, context),
+            _statusPill(shipment.shpStatus, context),
             _vDivider(color),
             _stat(
               Icons.inventory_2_outlined,
               tr.containerNo,
-              shipment.containerNo,
+              shipment.shpContainerNo,
               context,
             ),
             _vDivider(color),
             _stat(
               Icons.anchor_outlined,
               tr.port,
-              shipment.portName,
+              shipment.shpPortName,
               context,
             ),
             _vDivider(color),
             _stat(
               Icons.tag_outlined,
               tr.seq,
-              shipment.sequenceNo ?? '—',
+              shipment.shpSequenceNo,
               context,
             ),
             _vDivider(color),
             _stat(
               Icons.date_range_rounded,
               tr.loadingDate,
-              shipment.loadingDate,
+              shipment.shpLoadingDate.toFullDateTime,
               context,
             ),
             _vDivider(color),
             _stat(
               Icons.event_available_outlined,
               tr.unloadingDate,
-              shipment.unloadingDate ?? '—',
+              shipment.shpUnloadingDate.toFullDateTime,
               context,
             ),
-            if ((shipment.description ?? '').isNotEmpty) ...[
+            if ((shipment.shpDescription).isNotEmpty) ...[
               _vDivider(color),
               _stat(
                 Icons.notes_outlined,
                 tr.description,
-                shipment.description!,
+                shipment.shpDescription,
                 context,
               ),
             ],

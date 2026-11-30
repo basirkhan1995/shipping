@@ -54,7 +54,7 @@ class ShpByIdPrintSettings extends PrintServices {
     );
 
     final containerNo =
-        info.shipment.containerNo;
+        info.shipment.shpContainerNo;
 
     await saveDocument(
       suggestedName: 'Container_$containerNo.pdf',
@@ -84,7 +84,7 @@ class ShpByIdPrintSettings extends PrintServices {
 
     final bytes = await document.save();
     final containerNo =
-        info.shipment.containerNo;
+        info.shipment.shpContainerNo;
 
     await Printing.sharePdf(
       bytes: bytes,
@@ -135,7 +135,7 @@ class ShpByIdPrintSettings extends PrintServices {
       );
       final bytes = await doc.save();
       final name = _safeFileName(
-        info.shipment.containerNo,
+        info.shipment.shpContainerNo,
       );
       final file = File(p.join(target.path, '$name.pdf'));
       await file.writeAsBytes(bytes);
@@ -254,19 +254,19 @@ class ShpByIdPrintSettings extends PrintServices {
                 pw.SizedBox(height: 4),
                 _kv(
                   label: tr(text: 'containerNo', tr: language),
-                  value: "${c.containerNo} | ${c.sequenceNo ?? "—"}",
+                  value: "${c.shpContainerNo} | ${c.shpSequenceNo}",
                 ),
                 _kv(
                   label: tr(text: 'port', tr: language),
-                  value: c.portName,
+                  value: c.shpPortName,
                 ),
                 _kv(
                   label: tr(text: 'loadingDate', tr: language),
-                  value: c.loadingDate,
+                  value: c.shpLoadingDate.toFormattedDate(),
                 ),
                 _kv(
                   label: tr(text: 'unloadingDate', tr: language),
-                  value: c.unloadingDate ?? "—",
+                  value: c.shpUnloadingDate.toFormattedDate(),
                 ),
               ],
             ),
@@ -286,15 +286,15 @@ class ShpByIdPrintSettings extends PrintServices {
                 pw.SizedBox(height: 4),
                 _kv(
                   label: tr(text: 'status', tr: language),
-                  value: _statusLabel(c.status, language),
+                  value: _statusLabel(c.shpStatus, language),
                 ),
                 _kv(
                   label: tr(text: 'description', tr: language),
-                  value: c.description ?? "—",
+                  value: c.shpDescription,
                 ),
                 _kv(
                   label: tr(text: 'entryDate', tr: language),
-                  value: c.entryDate,
+                  value: c.shpEntryDate,
                 ),
               ],
             ),

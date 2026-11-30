@@ -1,158 +1,104 @@
 
+// To parse this JSON data, do
+//
+//     final shipmentModel = shipmentModelFromJson(jsonString);
+
+import 'dart:convert';
+
+List<ShipmentModel> shipmentModelFromJson(String str) => List<ShipmentModel>.from(json.decode(str).map((x) => ShipmentModel.fromJson(x)));
+
+String shipmentModelToJson(List<ShipmentModel> data) => json.encode(List<dynamic>.from(data.map((x) => x.toJson())));
 
 class ShipmentModel {
   final int shpId;
-  final String portName;
-  final String containerNo;
-  final String? sequenceNo;
-  final String loadingDate;      // "YYYY-MM-DD"
-  final String? unloadingDate;   // "YYYY-MM-DD" or null
-  final String? description;
-  final String entryDate;        // "YYYY-MM-DD HH:mm:ss"
-  final String? updatedAt;
-  final int createdBy;
-  final String status;           // "pending" | "shipped" | "delivered"
-  final String? createdByName;
-  final String? totalItems;
-  final String? totalWeight;
-  final String? totalCbm;
-  final int totalReferences;
-  final String totalRent;        // DECIMAL as string
+  final String shpPortName;
+  final String shpContainerNo;
+  final String shpSequenceNo;
+  final DateTime shpLoadingDate;
+  final DateTime shpUnloadingDate;
+  final String shpDescription;
+  final String shpEntryDate;
+  final DateTime shpUpdatedAt;
+  final int shpCreatedBy;
+  final String shpStatus;
+  final String createdByName;
+  final int totalQuantity;
+  final String totalWeight;
+  final String totalCbm;
+  final int totalItems;
+  final String weightAverage;
+  final String totalPrice;
 
-  const ShipmentModel({
+  ShipmentModel({
     required this.shpId,
-    required this.portName,
-    required this.containerNo,
-    this.sequenceNo,
-    required this.loadingDate,
-    this.unloadingDate,
-    this.description,
-    required this.entryDate,
-    this.updatedAt,
-    required this.createdBy,
-    required this.status,
-    this.createdByName,
-     this.totalItems,
-    required this.totalReferences,
-    this.totalWeight,
-    this.totalCbm,
-    required this.totalRent,
+    required this.shpPortName,
+    required this.shpContainerNo,
+    required this.shpSequenceNo,
+    required this.shpLoadingDate,
+    required this.shpUnloadingDate,
+    required this.shpDescription,
+    required this.shpEntryDate,
+    required this.shpUpdatedAt,
+    required this.shpCreatedBy,
+    required this.shpStatus,
+    required this.createdByName,
+    required this.totalQuantity,
+    required this.totalWeight,
+    required this.totalCbm,
+    required this.totalItems,
+    required this.weightAverage,
+    required this.totalPrice,
   });
 
-  factory ShipmentModel.fromJson(Map<String, dynamic> json) =>
-      ShipmentModel(
-        shpId: json['shpId'] as int,
-        portName: json['portName'] as String,
-        containerNo: json['containerNo'] as String,
-        sequenceNo: json['sequenceNo'] as String?,
-        loadingDate: json['loadingDate'] as String,
-        unloadingDate: json['unloadingDate'] as String?,
-        description: json['description'] as String?,
-        entryDate: json['entryDate'] as String,
-        updatedAt: json['updatedAt'] as String?,
-        createdBy: json['createdBy'] as int,
-        status: json['status'] as String,
-        createdByName: json['createdByName'] as String?,
-        totalItems: json['totalItems'] as String?,
-        totalReferences: json['totalReferences'] as int? ?? 0,
-        totalRent: json['totalRent']?.toString() ?? '0',
-        totalCbm: json['totalCbm']?.toString() ?? '0',
-        totalWeight: json['totalWeight']?.toString() ?? '0',
-      );
+  factory ShipmentModel.fromJson(Map<String, dynamic> json) => ShipmentModel(
+    shpId:           json["shpID"] ?? 0,
+    shpPortName:     json["shpPortName"] ?? '',
+    shpContainerNo:  json["shpContainerNo"] ?? '',
+    shpSequenceNo:   json["shpSequenceNo"] ?? '',
+    shpLoadingDate:  _parseDate(json["shpLoadingDate"]),
+    shpUnloadingDate: _parseDate(json["shpUnloadingDate"]),
+    shpDescription:  json["shpDescription"] ?? '',
+    shpEntryDate:    json["shpEntryDate"] ?? '',
+    shpUpdatedAt:    _parseDate(json["shpUpdatedAt"]),
+    shpCreatedBy:    json["shpCreatedBy"] ?? 0,
+    shpStatus:       json["shpStatus"] ?? 'pending',
+    createdByName:   json["createdByName"] ?? '',
+    totalQuantity:   json["totalQuantity"] ?? 0,
+    totalWeight:     json["totalWeight"]  ?? '0',
+    totalCbm:        json["totalCBM"]     ?? '0',
+    totalItems:      json["totalItems"]   ?? 0,
+    weightAverage:   json["weightAverage"]?? '0',
+    totalPrice:      json["totalPrice"]   ?? '0',
+  );
+
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is DateTime) return value;
+    return DateTime.tryParse(value.toString()) ?? DateTime.now();
+  }
 
   Map<String, dynamic> toJson() => {
-    'shpId': shpId,
-    'portName': portName,
-    'containerNo': containerNo,
-    'sequenceNo': sequenceNo,
-    'loadingDate': loadingDate,
-    'unloadingDate': unloadingDate,
-    'description': description,
-    'entryDate': entryDate,
-    'updatedAt': updatedAt,
-    'createdBy': createdBy,
-    'status': status,
-    'createdByName': createdByName,
-    'totalItems': totalItems,
-    'totalReferences': totalReferences,
-    'totalRent': totalRent,
+    "shpID": shpId,
+    "shpPortName": shpPortName,
+    "shpContainerNo": shpContainerNo,
+    "shpSequenceNo": shpSequenceNo,
+    "shpLoadingDate": "${shpLoadingDate.year.toString().padLeft(4, '0')}-${shpLoadingDate.month.toString().padLeft(2, '0')}-${shpLoadingDate.day.toString().padLeft(2, '0')}",
+    "shpUnloadingDate": "${shpUnloadingDate.year.toString().padLeft(4, '0')}-${shpUnloadingDate.month.toString().padLeft(2, '0')}-${shpUnloadingDate.day.toString().padLeft(2, '0')}",
+    "shpDescription": shpDescription,
+    "shpEntryDate": shpEntryDate,
+    "shpUpdatedAt": "${shpUpdatedAt.year.toString().padLeft(4, '0')}-${shpUpdatedAt.month.toString().padLeft(2, '0')}-${shpUpdatedAt.day.toString().padLeft(2, '0')}",
+    "shpCreatedBy": shpCreatedBy,
+    "shpStatus": shpStatus,
+    "createdByName": createdByName,
+    "totalQuantity": totalQuantity,
+    "totalWeight": totalWeight,
+    "totalCBM": totalCbm,
+    "totalItems": totalItems,
+    "weightAverage": weightAverage,
+    "totalPrice": totalPrice,
   };
 }
 
-// -------------------------
-// ERROR (all non-200 responses)
-// -------------------------
-class ApiError {
-  final String msg;
-  final String? error;
-  final String? detail;
-  final int? line;
-  final String? file;
-  final int? items;
-
-  const ApiError({
-    required this.msg,
-    this.error,
-    this.detail,
-    this.line,
-    this.file,
-    this.items,
-  });
-
-  factory ApiError.fromJson(Map<String, dynamic> json) => ApiError(
-    msg: json['msg']?.toString() ?? 'failed',
-    error: json['error']?.toString(),
-    detail: json['detail']?.toString(),
-    line: json['line'] as int?,
-    file: json['file'] as String?,
-    items: json['items'] as int?,
-  );
-}
-
-// -------------------------
-// MUTATION RESULT (POST / PUT)
-// -------------------------
-class ShipmentMutationResult {
-  final String msg;
-  final int shpId;
-
-  const ShipmentMutationResult({required this.msg, required this.shpId});
-
-  factory ShipmentMutationResult.fromJson(Map<String, dynamic> json) =>
-      ShipmentMutationResult(
-        msg: json['msg'] as String,
-        shpId: json['shpId'] as int,
-      );
-}
-
-// -------------------------
-// DELETE RESULT
-// -------------------------
-class ShipmentDeleteResult {
-  final String msg;
-  final int shpId;
-  final bool forced;
-  final int itemsDeleted;
-
-  const ShipmentDeleteResult({
-    required this.msg,
-    required this.shpId,
-    required this.forced,
-    required this.itemsDeleted,
-  });
-
-  factory ShipmentDeleteResult.fromJson(Map<String, dynamic> json) =>
-      ShipmentDeleteResult(
-        msg: json['msg'] as String,
-        shpId: json['shpId'] as int,
-        forced: json['forced'] as bool? ?? false,
-        itemsDeleted: json['itemsDeleted'] as int? ?? 0,
-      );
-}
-
-// ============================================================
-// shipment_models.dart (add these below the existing classes)
-// ============================================================
 
 // -------------------------
 // ADD CONTAINER REQUEST

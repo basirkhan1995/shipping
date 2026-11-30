@@ -1,8 +1,3 @@
-// ============================================================
-// lib/models/inv_print_model.dart
-// Models for POST /shippingContainerInvoices.php
-// (single-invoice preview + batch all-customers)
-// ============================================================
 
 import 'package:equatable/equatable.dart';
 
