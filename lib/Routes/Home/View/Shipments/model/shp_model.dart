@@ -1,8 +1,3 @@
-
-// To parse this JSON data, do
-//
-//     final shipmentModel = shipmentModelFromJson(jsonString);
-
 import 'dart:convert';
 
 List<ShipmentModel> shipmentModelFromJson(String str) => List<ShipmentModel>.from(json.decode(str).map((x) => ShipmentModel.fromJson(x)));
