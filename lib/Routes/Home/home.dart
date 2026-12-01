@@ -126,9 +126,9 @@ class _DesktopView extends StatelessWidget {
     if(visibility.shipping)
       MenuDefinition(
         value: MenuName.shipment,
-        label: AppLocalizations.of(context)!.shipment,
+        label: AppLocalizations.of(context)!.transport,
         screen: const ShippingTabView(),
-        icon: Icons.transform_rounded,
+        icon: Icons.local_shipping_rounded,
       ),
       if(visibility.moneyTransfer)
       MenuDefinition(
