@@ -3684,4 +3684,15 @@ class Repositories {
     );
   }
 
+  Future<Map<String, dynamic>> addGoods({
+    required AddItemRequest newItem,
+  }) async {
+    final response = await _api.post(
+      endpoint: "/shipment/items.php",
+      data: newItem.toJson(),
+    );
+    return response.data;
+  }
+
+
 }

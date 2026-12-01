@@ -5,6 +5,7 @@ import 'package:shipping/Features/Widgets/search_field.dart';
 import 'package:shipping/Features/Widgets/no_data_widget.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/view/shp_goods_form.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 import '../../../../../../../Features/Other/zdropdown.dart';
 import '../../../../../../Auth/bloc/auth_bloc.dart';
@@ -182,6 +183,22 @@ class _DesktopViewState extends State<_DesktopView> {
           label: tr.refresh,
           onPressed: _reload,
         ),
+        ZOutlineButton(
+          icon: Icons.add,
+          label: Text(tr.addItem),
+          onPressed: () {
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) => BlocProvider.value(
+                value: context.read<ShpGoodsBloc>(),
+                child: const ShpGoodsForm(),
+              ),
+            ).then((_) {
+              // If ShpGoodsBloc re-emits LoadedState, the view rebuilds automatically.
+            });
+          },
+        )
       ],
     );
   }

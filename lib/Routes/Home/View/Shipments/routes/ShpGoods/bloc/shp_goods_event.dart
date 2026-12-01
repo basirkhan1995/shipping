@@ -4,22 +4,21 @@ sealed class ShpGoodsEvent extends Equatable {
   const ShpGoodsEvent();
 }
 
-class LoadGoodsEvent extends ShpGoodsEvent{
+class LoadGoodsEvent extends ShpGoodsEvent {
   @override
   List<Object?> get props => [];
 }
 
-class AddGoodsEvent extends ShpGoodsEvent{
-  final GoodsModel newGoods;
-  const AddGoodsEvent(this.newGoods);
+class AddGoodsEvent extends ShpGoodsEvent {
+  final AddItemRequest request;
+  const AddGoodsEvent(this.request);
   @override
-  List<Object?> get props => [newGoods];
+  List<Object?> get props => [request];
 }
 
-
-class UpdateGoodsEvent extends ShpGoodsEvent{
-  final GoodsModel newGoods;
-  const UpdateGoodsEvent(this.newGoods);
+class UpdateGoodsEvent extends ShpGoodsEvent {
+  final AddItemRequest request;
+  const UpdateGoodsEvent(this.request);
   @override
-  List<Object?> get props => [newGoods];
+  List<Object?> get props => [request];
 }

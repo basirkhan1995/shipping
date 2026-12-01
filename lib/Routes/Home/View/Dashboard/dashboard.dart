@@ -415,8 +415,8 @@ class _DesktopTopBar extends StatelessWidget {
     final rawPhoto = user?.usrPhoto?.trim();
 
     return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+      height: 55,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           Column(
