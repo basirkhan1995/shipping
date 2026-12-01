@@ -219,145 +219,142 @@ class _GoodsCard extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min, // FIX: Don't force height on mobile
-          children: [
-            // Top Accent Line
-            Container(
-              height: 4,
-              color: scheme.primary.withValues(alpha: 0.7),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header: Item Name + Category
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              good.itemName,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min, // FIX: Don't force height on mobile
+        children: [
+          // Top Accent Line
+          Container(
+            height: 5,
+            color: scheme.primary.withValues(alpha: 0.7),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header: Item Name + Category
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            good.itemName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          // Give description a fixed height so it doesn't push the layout
+                          SizedBox(
+                            height: 16,
+                            child: Text(
+                              good.itemDescription.isNotEmpty ? good.itemDescription : ' ',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onSurface,
+                                fontSize: 11,
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            // Give description a fixed height so it doesn't push the layout
-                            SizedBox(
-                              height: 16,
-                              child: Text(
-                                good.itemDescription.isNotEmpty ? good.itemDescription : ' ',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (good.itemCategory.isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        _Chip(label: good.itemCategory, scheme: scheme),
-                      ],
-                    ],
-                  ),
-
-                  const SizedBox(height: 16), // Replaced Spacer with fixed gap
-
-                  // Data Grid
-                  Row(
-                    children: [
-                      Expanded(child: _kv(context, 'Qty', '${good.itemQty} ${good.itemUnit}')),
-                      Expanded(child: _kv(context, 'Weight', '${good.itemWeight} kg')),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(child: _kv(context, 'CBM / unit', good.cbm)),
-                      Expanded(child: _kv(context, 'Total CBM', good.totalCbm, highlight: true)),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _kv(
-                          context,
-                          'Dimensions',
-                          '${good.itemLength} × ${good.itemWidth} × ${good.itemHeight}',
-                          icon: Icons.straighten,
-                        ),
-                      ),
-                      Expanded(
-                        child: _kv(
-                          context,
-                          'Godown',
-                          good.godown,
-                          icon: Icons.warehouse_outlined,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-                  Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.4)),
-                  const SizedBox(height: 10),
-
-                  // Customer Info
-                  Row(
-                    children: [
-                      Icon(Icons.person_outline, size: 16, color: scheme.primary),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          good.fullName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: scheme.onSurface,
-                            fontWeight: FontWeight.w600,
                           ),
-                        ),
+                        ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: scheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          good.customerCode,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
+                    ),
+                    if (good.itemCategory.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      _Chip(label: good.itemCategory, scheme: scheme),
                     ],
-                  ),
-                ],
-              ),
+                  ],
+                ),
+
+                const SizedBox(height: 16), // Replaced Spacer with fixed gap
+
+                // Data Grid
+                Row(
+                  children: [
+                    Expanded(child: _kv(context, 'Qty', '${good.itemQty} ${good.itemUnit}')),
+                    Expanded(child: _kv(context, 'Weight', '${good.itemWeight} kg')),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(child: _kv(context, 'CBM / unit', good.cbm)),
+                    Expanded(child: _kv(context, 'Total CBM', good.totalCbm, highlight: true)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _kv(
+                        context,
+                        'Dimensions',
+                        '${good.itemLength} × ${good.itemWidth} × ${good.itemHeight}',
+                        icon: Icons.straighten,
+                      ),
+                    ),
+                    Expanded(
+                      child: _kv(
+                        context,
+                        'Godown',
+                        good.godown,
+                        icon: Icons.warehouse_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+                Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.4)),
+                const SizedBox(height: 10),
+
+                // Customer Info
+                Row(
+                  children: [
+                    Icon(Icons.person_outline, size: 16, color: scheme.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        good.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: scheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        good.customerCode,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
