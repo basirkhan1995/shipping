@@ -43,6 +43,8 @@ import 'package:shipping/Routes/Home/View/Settings/View/General/UserRole/bloc/us
 import 'package:shipping/Routes/Home/View/Settings/View/General/bloc/general_tab_bloc.dart';
 import 'package:shipping/Routes/Home/View/Settings/View/ProductCategory/bloc/pro_cat_bloc.dart';
 import 'package:shipping/Routes/Home/View/Settings/Visibility/bloc/settings_visible_bloc.dart';
+import 'package:shipping/Routes/Home/View/Shipments/bloc/shptab_bloc.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/bloc/shp_goods_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/Security/bloc/stk_security_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/bloc/stakeholder_bloc.dart';
@@ -70,7 +72,7 @@ import 'Routes/Home/View/Report/AllTransactions/TxnTypes/bloc/txn_types_bloc.dar
 import 'Routes/Home/View/Report/AllTransactions/bloc/txn_report_bloc.dart';
 import 'Routes/Home/View/Settings/View/General/UserProfile/bloc/user_profile_bloc.dart';
 import 'Routes/Home/View/Settings/bloc/settings_tab_bloc.dart';
-import 'Routes/Home/View/Shipments/bloc/shipment_bloc.dart';
+import 'Routes/Home/View/Shipments/routes/Shippings/bloc/shipment_bloc.dart';
 import 'Routes/Home/View/Stakeholder/View/StakeholderById/bloc/stakeholder_by_id_bloc.dart';
 import 'Routes/Home/View/Stock/Sale/features/sale_product_field.dart';
 import 'Routes/Home/bloc/menu_bloc.dart';
@@ -108,11 +110,12 @@ class MyApp extends StatelessWidget {
           BlocProvider(create: (_) => BranchTabBloc()),
           BlocProvider(create: (_) => CompanySettingsMenuBloc()),
           BlocProvider(create: (_) => HrTabBloc()),
+          BlocProvider(create: (_) => ShpTabBloc()),
           BlocProvider(create: (_) => GeneralTabBloc()),
           BlocProvider(create: (_) => SettingsVisibleBloc()..add(LoadSettingsEvent())),
           BlocProvider(create: (_) => PrintLanguageCubit()),
           BlocProvider(create: (_) => BackupBloc(Repositories(ApiServices()))..add(LoadBackupsEvent())),
-
+          BlocProvider(create: (_) => ShpGoodsBloc(Repositories(ApiServices()))..add(LoadGoodsEvent())),
           ///Print Services ............................................................
           BlocProvider(create: (context) => PrintLanguageCubit()),
           BlocProvider(create: (context) => PageOrientationCubit()),

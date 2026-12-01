@@ -38,10 +38,6 @@ class ShipmentError extends ShipmentState {
   List<Object?> get props => [message];
 }
 
-// ─────────────────────────────────────────────────────────────
-// CONTAINER OPERATIONS
-// ─────────────────────────────────────────────────────────────
-
 class ShipmentOperationLoading extends ShipmentState {
   final String operation;
 

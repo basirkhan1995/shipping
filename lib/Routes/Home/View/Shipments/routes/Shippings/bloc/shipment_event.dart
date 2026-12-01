@@ -7,10 +7,6 @@ abstract class ShipmentEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-// ─────────────────────────────────────────────────────────────
-// LOAD / REFRESH
-// ─────────────────────────────────────────────────────────────
-
 class LoadShipments extends ShipmentEvent {
   final String status;
   final String? search;
@@ -42,10 +38,6 @@ class LoadShipments extends ShipmentEvent {
 class RefreshShipments extends ShipmentEvent {
   const RefreshShipments();
 }
-
-// ─────────────────────────────────────────────────────────────
-// CREATE
-// ─────────────────────────────────────────────────────────────
 
 class CreateShipment extends ShipmentEvent {
   final String usrName;
@@ -80,10 +72,6 @@ class CreateShipment extends ShipmentEvent {
     status,
   ];
 }
-
-// ─────────────────────────────────────────────────────────────
-// UPDATE
-// ─────────────────────────────────────────────────────────────
 
 class UpdateShipment extends ShipmentEvent {
   final String usrName;
@@ -122,10 +110,6 @@ class UpdateShipment extends ShipmentEvent {
   ];
 }
 
-// ─────────────────────────────────────────────────────────────
-// DELETE
-// ─────────────────────────────────────────────────────────────
-
 class DeleteShipment extends ShipmentEvent {
   final String usrName;
   final int shpId;
@@ -140,10 +124,6 @@ class DeleteShipment extends ShipmentEvent {
   @override
   List<Object?> get props => [usrName, shpId, force];
 }
-
-// ─────────────────────────────────────────────────────────────
-// RESOLVE INPUT → open container
-// ─────────────────────────────────────────────────────────────
 
 class ResolveShipmentByInput extends ShipmentEvent {
   final String input;

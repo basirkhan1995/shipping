@@ -6,6 +6,7 @@ import 'package:http/http.dart' hide MultipartFile;
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/shp_goods_model.dart';
 import 'package:shipping/Services/config.dart';
 import '../Routes/Auth/model/token.dart';
 import '../Routes/Home/View/Dashboard/DailyPnL/profit_loss_model.dart';
@@ -46,7 +47,7 @@ import '../Routes/Home/View/Settings/View/General/DefaultPermissions/model/permi
 import '../Routes/Home/View/Settings/View/General/UserProfile/model/user_profile_model.dart';
 import '../Routes/Home/View/Settings/View/General/UserRole/model/role_model.dart';
 import '../Routes/Home/View/Settings/View/ProductCategory/model/pro_cat_model.dart';
-import '../Routes/Home/View/Shipments/model/shp_model.dart';
+import '../Routes/Home/View/Shipments/routes/Shippings/model/shp_model.dart';
 import '../Routes/Home/View/Shipments/routes/ShpByID/model/shp_details_model.dart';
 import '../Routes/Home/View/Shipments/routes/ShpExpenses/model/shp_exp_model.dart';
 import '../Routes/Home/View/Stakeholder/model/stk_model.dart';
@@ -3479,15 +3480,6 @@ class Repositories {
     return filePath;
   }
 
-
-
-  // ═════════════════════════════════════════════════════════════════
-  // Shipment Expenses (20202028 Dr / stakeholder Cr)
-  //   All actions hit shipment_expense.php.
-  //   Reads (list/get) use GET; writes (add/update/delete) use POST
-  //   because the PHP only auth-checks usrName on POST requests.
-  // ═════════════════════════════════════════════════════════════════
-
   static const String _expenseEndpoint = '/shipment/shipment_expense.php';
 
   /// GET shipment_expense.php?action=listExpenses&shpId=…
@@ -3616,9 +3608,6 @@ class Repositories {
   }
 
   /// POST shipment_expense.php?action=deleteExpense
-  ///
-  /// Removes BOTH trnDetails rows (Dr on 20202028, Cr on the stakeholder)
-  /// because the server deletes them in one transaction.
   Future<ShipmentExpenseDeleteResult> deleteExpense({
     required String usrName,
     required int expId,
@@ -3678,4 +3667,21 @@ class Repositories {
 
     return ContainerInvoices.fromJson(body);
   }
+
+  ///Shipping -----------------------------------------------------------------
+  Future<List<GoodsModel>> getGoods({
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _api.get(
+      endpoint: '/shipment/items.php',
+      cancelToken: cancelToken,
+    );
+
+    return _parseList(
+      response.data,
+      GoodsModel.fromJson,
+      fallback: 'Failed to load containers',
+    );
+  }
+
 }

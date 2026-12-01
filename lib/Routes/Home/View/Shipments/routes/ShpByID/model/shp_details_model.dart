@@ -1,4 +1,5 @@
-import '../../../model/shp_model.dart';
+
+import '../../Shippings/model/shp_model.dart';
 
 class ShipmentDetailsModel {
   final ShipmentModel shipment;

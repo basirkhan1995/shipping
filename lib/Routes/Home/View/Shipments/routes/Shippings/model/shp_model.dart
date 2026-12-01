@@ -17,7 +17,7 @@ class ShipmentModel {
   final int shpCreatedBy;
   final String shpStatus;
   final String createdByName;
-  final int totalQuantity;
+  final String totalQuantity;
   final String totalWeight;
   final String totalCbm;
   final int totalItems;

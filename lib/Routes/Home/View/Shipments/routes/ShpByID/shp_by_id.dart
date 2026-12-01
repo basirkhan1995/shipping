@@ -14,7 +14,7 @@ import '../../../../../../l10n/app_localizations.dart';
 import '../../../../../Auth/bloc/auth_bloc.dart';
 import '../../../../../Auth/features/com_logo.dart';
 import '../../../Settings/Visibility/bloc/settings_visible_bloc.dart';
-import '../../model/shp_model.dart';
+import '../Shippings/model/shp_model.dart';
 import '../ShpExpenses/shp_expenses.dart';
 import 'bloc/shp_by_id_bloc.dart';
 import 'PDF/container_pdf.dart';
