@@ -45,27 +45,26 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
     emit(ShpGoodsLoadingState());
     try {
       final res = await repo.addGoods(newItem: e.request);
-      if(res['msg'] == "success"){{
-         emit(ShpGoodsSuccessState());
-      }}else{
-        emit(ShpGoodsErrorState(e.toString()));
-        return;
+      if (res['msg'] == "success") {
+        final data = Map<String, dynamic>.from(res['data'] as Map? ?? {});
+        emit(ShpGoodsSubmittedState(data, wasUpdate: false));
+      } else {
+        emit(ShpGoodsErrorState(res['error']?.toString() ?? 'Add failed'));
       }
     } catch (err) {
       emit(ShpGoodsErrorState(err.toString()));
     }
   }
 
-
   Future<void> _onUpdate(UpdateGoodsEvent e, Emitter<ShpGoodsState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
       final res = await repo.updateGoods(newItem: e.request);
-      if(res['msg'] != "success"){{
-        emit(ShpGoodsSuccessState());
-      }}else{
-        emit(ShpGoodsErrorState(e.toString()));
-        return;
+      if (res['msg'] == "success") {
+        final data = Map<String, dynamic>.from(res['data'] as Map? ?? {});
+        emit(ShpGoodsSubmittedState(data, wasUpdate: true));
+      } else {
+        emit(ShpGoodsErrorState(res['error']?.toString() ?? 'Update failed'));
       }
     } catch (err) {
       emit(ShpGoodsErrorState(err.toString()));

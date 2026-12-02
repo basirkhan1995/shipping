@@ -59,7 +59,7 @@ class _ItemRowControllers {
 
   _ItemRowControllers(this.rowId, {required this.onChanged})
       : name = TextEditingController(),
-        unit = TextEditingController(text: 'Piece'),
+        unit = TextEditingController(text: 'Pcs'),
         length = TextEditingController(),
         height = TextEditingController(),
         width = TextEditingController(),
@@ -86,13 +86,13 @@ class _ItemRowControllers {
       onChanged: onChanged,
     )..itemId = it.itemID;
 
-    r.name.text        = it.itemName;
-    r.unit.text        = it.itemUnit.isEmpty ? 'Piece' : it.itemUnit;
-    r.length.text      = _num(it.itemLength);
-    r.height.text      = _num(it.itemHeight);
-    r.width.text       = _num(it.itemWidth);
-    r.weight.text      = _num(it.itemWeight);
-    r.qty.text         = '${it.itemQty}';
+    r.name.text = it.itemName;
+    r.unit.text = it.itemUnit.isEmpty ? 'Pcs' : it.itemUnit;
+    r.length.text = _num(it.itemLength);
+    r.height.text = _num(it.itemHeight);
+    r.width.text = _num(it.itemWidth);
+    r.weight.text = _num(it.itemWeight);
+    r.qty.text = '${it.itemQty}';
     r.qtyPerPiece.text = '${it.itemQtyPerPeice}';
     r._recompute();
     return r;
@@ -102,13 +102,19 @@ class _ItemRowControllers {
       v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   void _recompute() {
-    final l  = double.tryParse(length.text.trim()) ?? 0;
-    final w  = double.tryParse(width.text.trim())  ?? 0;
-    final h  = double.tryParse(height.text.trim()) ?? 0;
+    final l = double.tryParse(length.text.trim()) ?? 0;
+    final w = double.tryParse(width.text.trim()) ?? 0;
+    final h = double.tryParse(height.text.trim()) ?? 0;
     final wt = double.tryParse(weight.text.trim()) ?? 0;
-    final q  = int.tryParse(qty.text.trim()) ?? 0;
+    final q = int.tryParse(qty.text.trim()) ?? 0;
 
-    cbm.text         = ((l * w * h) / 1000000).toStringAsFixed(4);
+    // CBM for the row = per-unit volume × quantity.
+    // e.g. L=40, W=130, H=82, qty=2
+    //   per-unit = 40*130*82/1e6 = 0.4264
+    //   row CBM  = 0.4264 * 2    = 0.8528
+    final perUnitCbm = (l * w * h) / 1000000;
+    cbm.text = (perUnitCbm * q).toStringAsFixed(3);
+
     totalWeight.text = (wt * q).toStringAsFixed(2);
 
     onChanged();
@@ -138,7 +144,7 @@ class _ItemRowControllers {
       itemID: itemId,
       itemName: nameText,
       itemDescription: '',
-      itemUnit: unit.text.trim().isEmpty ? 'Piece' : unit.text.trim(),
+      itemUnit: unit.text.trim().isEmpty ? 'Pcs' : unit.text.trim(),
       itemLength: num.tryParse(length.text.trim()) ?? 0,
       itemHeight: num.tryParse(height.text.trim()) ?? 0,
       itemWidth: num.tryParse(width.text.trim()) ?? 0,
@@ -164,28 +170,31 @@ class _ShpGoodsFormBody extends StatefulWidget {
 class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   final _formKey = GlobalKey<FormState>();
 
-  // Header focus nodes
+  // ── Header focus nodes ───────────────────────────────────────────────
+  final _entryDateFocus = FocusNode();
   final _customerFocus = FocusNode();
-  final _storageFocus  = FocusNode();
-  final _idFocus       = FocusNode();
+  final _storageFocus = FocusNode();
+  final _referralFocus = FocusNode();
+  final _remarksFocus = FocusNode();
+  final _idFocus = FocusNode();
 
   // Header controllers
-  final customerCtrl        = TextEditingController();
+  final customerCtrl = TextEditingController();
   final _itrReferalCodeCtrl = TextEditingController();
-  final _itrStorageCtrl     = TextEditingController();
-  final _irtRemarksCtrl     = TextEditingController();
-  final _itrEntryDateCtrl   = TextEditingController();
-  final _idCtrl             = TextEditingController();
+  final _itrStorageCtrl = TextEditingController();
+  final _irtRemarksCtrl = TextEditingController();
+  final _itrEntryDateCtrl = TextEditingController();
+  final _idCtrl = TextEditingController();
 
   // Header selections
   int? customerId;
   int? selectedStorageId;
 
   // Edit mode
-  int?  _editingId;              // receivingNo when editing
-  bool  _isFetching   = false;
-  bool  _isSubmitting = false;
-  bool  _showFetchBar = false;    // NEW — collapsed by default
+  int? _editingId; // receivingNo when editing
+  bool _isFetching = false;
+  bool _isSubmitting = false;
+  bool _showFetchBar = false;
 
   // Rows
   final List<_ItemRowControllers> _rows = [];
@@ -199,13 +208,17 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     '${now.year.toString().padLeft(4, '0')}-'
         '${now.month.toString().padLeft(2, '0')}-'
         '${now.day.toString().padLeft(2, '0')}';
-    _addRow();
+    // Initial row is created without stealing focus from the header.
+    _addRow(focus: false);
   }
 
   @override
   void dispose() {
+    _entryDateFocus.dispose();
     _customerFocus.dispose();
     _storageFocus.dispose();
+    _referralFocus.dispose();
+    _remarksFocus.dispose();
     _idFocus.dispose();
     customerCtrl.dispose();
     _itrReferalCodeCtrl.dispose();
@@ -221,14 +234,19 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   // ── Row management ─────────────────────────────────────────────────────
-  void _addRow() {
+  /// Adds a new item row.
+  void _addRow({bool focus = true}) {
     final row = _ItemRowControllers(
       DateTime.now().microsecondsSinceEpoch.toString(),
       onChanged: _onRowChanged,
     );
     row._recompute();
     setState(() => _rows.add(row));
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      // Scroll the new row into view.
       if (_scrollCtrl.hasClients) {
         _scrollCtrl.animateTo(
           _scrollCtrl.position.maxScrollExtent,
@@ -236,21 +254,48 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           curve: Curves.easeOut,
         );
       }
+
+      if (!focus) return;
+
+      // Second callback: the new row's TextFormField now exists.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        row.focusNodes.first.requestFocus();
+      });
     });
+  }
+
+  /// Jumps focus from the header into the first item row.
+  /// Creates a row first if none exist.
+  void _focusFirstItem() {
+    if (_rows.isEmpty) {
+      _addRow();
+      return;
+    }
+    if (_scrollCtrl.hasClients) {
+      _scrollCtrl.animateTo(
+        0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    }
+    _rows.first.focusNodes.first.requestFocus();
   }
 
   void _removeRow(int index) {
     if (_rows.length == 1) {
       setState(() {
-        _rows[index].name.clear();
-        _rows[index].length.clear();
-        _rows[index].width.clear();
-        _rows[index].height.clear();
-        _rows[index].weight.clear();
-        _rows[index].qty.text = '1';
-        _rows[index].qtyPerPiece.text = '1';
-        _rows[index].itemId = null;
-        _rows[index]._recompute();
+        final r = _rows[index];
+        r.name.clear();
+        r.unit.text = 'Pcs';
+        r.length.clear();
+        r.width.clear();
+        r.height.clear();
+        r.weight.clear();
+        r.qty.text = '1';
+        r.qtyPerPiece.text = '1';
+        r.itemId = null;
+        r._recompute();
       });
       return;
     }
@@ -280,7 +325,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   // ── Fetch by ID ────────────────────────────────────────────────────────
   Future<void> _fetchById() async {
     final raw = _idCtrl.text.trim();
-    final id  = int.tryParse(raw);
+    final id = int.tryParse(raw);
     if (id == null) {
       ToastManager.show(
         context: context,
@@ -295,14 +340,14 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   void _populateFromFetch(GoodsModel g) {
-    customerCtrl.text        = g.fullName;
+    customerCtrl.text = g.fullName;
     _itrReferalCodeCtrl.text = g.customerCode;
-    _itrStorageCtrl.text     = g.stgName;
-    _irtRemarksCtrl.text     = g.remarks ?? '';
+    _itrStorageCtrl.text = g.stgName;
+    _irtRemarksCtrl.text = g.remarks ?? '';
     if ((g.entryDate ?? '').isNotEmpty) {
       _itrEntryDateCtrl.text = g.entryDate!;
     }
-    customerId        = g.perID;
+    customerId = g.perID;
     // stgID isn't returned by the current GET payload — leave null until the
     // user re-picks, or extend the API to return stgID later.
     selectedStorageId = null;
@@ -314,11 +359,13 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     for (final it in g.items) {
       _rows.add(_ItemRowControllers.fromItem(it, onChanged: _onRowChanged));
     }
-    if (_rows.isEmpty) _addRow();
+    if (_rows.isEmpty) {
+      _addRow(focus: false);
+    }
 
     setState(() {
-      _editingId    = g.receivingNo;
-      _showFetchBar = true; // reveal after a successful fetch
+      _editingId = g.receivingNo;
+      _showFetchBar = true;
     });
   }
 
@@ -415,25 +462,25 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     _itrStorageCtrl.clear();
     _irtRemarksCtrl.clear();
     customerCtrl.clear();
-    customerId        = null;
+    customerId = null;
     selectedStorageId = null;
-    _editingId        = null;
-    _isFetching       = false;
-    _showFetchBar     = false;
+    _editingId = null;
+    _isFetching = false;
+    _showFetchBar = false;
     for (final r in _rows) {
       r.dispose();
     }
     _rows.clear();
-    setState(_addRow);
+    setState(() => _addRow(focus: false));
   }
 
   // ── Build ──────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    final color     = Theme.of(context).colorScheme;
+    final color = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final tr        = AppLocalizations.of(context)!;
-    final isEdit    = _editingId != null;
+    final tr = AppLocalizations.of(context)!;
+    final isEdit = _editingId != null;
 
     return BlocListener<ShpGoodsBloc, ShpGoodsState>(
       listener: (context, state) {
@@ -447,7 +494,9 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             message: 'Goods #${state.goods.receivingNo} loaded for editing.',
             type: ToastType.success,
           );
-        } else if (state is ShpGoodsNotFoundState && _isFetching) {
+          return;
+        }
+        if (state is ShpGoodsNotFoundState && _isFetching) {
           setState(() => _isFetching = false);
           ToastManager.show(
             context: context,
@@ -455,7 +504,11 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             message: 'No goods with ID ${state.id}.',
             type: ToastType.error,
           );
-        } else if (state is ShpGoodsErrorState) {
+          return;
+        }
+
+        // ── errors only if they came from THIS form ────────────────────
+        if (state is ShpGoodsErrorState && (_isSubmitting || _isFetching)) {
           if (_isFetching) setState(() => _isFetching = false);
           if (_isSubmitting) setState(() => _isSubmitting = false);
           ToastManager.show(
@@ -464,23 +517,34 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             message: state.error,
             type: ToastType.error,
           );
+          return;
         }
-        // ── add/update succeeded (bloc reloads list → LoadedState) ─────
-        if (state is ShpGoodsLoadedState || state is ShpGoodsSuccessState && _isSubmitting) {
-          final wasUpdate = _editingId != null;
+
+        // ── submit success ────────────────────────────────────────────
+        if (state is ShpGoodsSubmittedState) {
+          if (!_isSubmitting) return; // ignore if not our submission
           setState(() => _isSubmitting = false);
+
+          // 🔑 Here is the response `data` you wanted to keep:
+          final data = state.data;
+          debugPrint('SUBMIT DATA: $data');
+          // e.g. pass to a printer:
+          // _printReceipt(data);
+
           ToastManager.show(
             context: context,
             title: tr.successTitle,
-            message: 'Goods ${wasUpdate ? 'updated' : 'added'} successfully.',
+            message: 'Goods ${state.wasUpdate ? 'updated' : 'added'} successfully.',
             type: ToastType.success,
           );
           _resetForm();
           Navigator.of(context).maybePop();
+          return;
         }
       },
       child: ZFormDialog(
-        title: isEdit ? '${tr.update.toUpperCase()} #$_editingId' : tr.goodsReceipt,
+        title:
+        isEdit ? '${tr.update.toUpperCase()} #$_editingId' : tr.goodsReceipt,
         icon: isEdit ? Icons.edit_outlined : Icons.inventory_2_outlined,
         width: MediaQuery.sizeOf(context).width * 0.85,
         height: MediaQuery.sizeOf(context).height * 0.9,
@@ -492,32 +556,32 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         headerLeading: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if(isEdit)
-            IconButton(
-              tooltip: tr.addNew,
-              icon: Icon(
-                Icons.add,
-                size: 22,
+            if (isEdit)
+              IconButton(
+                tooltip: tr.addNew,
+                icon: const Icon(
+                  Icons.add,
+                  size: 22,
+                ),
+                onPressed: _resetForm,
               ),
-              onPressed: _resetForm,
-            ),
             IconButton(
-              tooltip: 'PRINT',
-              icon: Icon(
+              tooltip: 'Print',
+              icon: const Icon(
                 Icons.print,
                 size: 22,
               ),
               onPressed: null,
             ),
-            if(isEdit)
-            IconButton(
-              tooltip: 'Delete',
-              icon: Icon(
-                Icons.delete,
-                size: 22,
+            if (isEdit)
+              IconButton(
+                tooltip: 'Delete',
+                icon: const Icon(
+                  Icons.delete,
+                  size: 22,
+                ),
+                onPressed: null,
               ),
-              onPressed: null,
-            ),
             IconButton(
               tooltip: _showFetchBar ? 'Hide ID lookup' : 'Show ID lookup',
               icon: Icon(
@@ -545,7 +609,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                     _buildIdBar(context, color, tr, isEdit),
                     const SizedBox(height: 5),
                   ],
-                ) : const SizedBox.shrink(),
+                )
+                    : const SizedBox.shrink(),
               ),
 
               _buildHeaderSection(context, color, textTheme),
@@ -553,13 +618,15 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               _buildItemsHeader(context, color, textTheme),
               const SizedBox(height: 6),
               Expanded(
-                child: _rows.isEmpty ? const Center(
+                child: _rows.isEmpty
+                    ? const Center(
                   child: NoDataWidget(
                     title: 'No items',
                     message: 'Click "Add item" below to start.',
                     enableAction: false,
                   ),
-                ) : ListView.separated(
+                )
+                    : ListView.separated(
                   controller: _scrollCtrl,
                   itemCount: _rows.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 4),
@@ -573,7 +640,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                   ZOutlineButton(
                     icon: Icons.add,
                     label: Text(tr.addItem),
-                    onPressed: _addRow,
+                    onPressed: () => _addRow(),
                   ),
                 ],
               ),
@@ -586,7 +653,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     );
   }
 
-  Widget _buildIdBar(BuildContext context, ColorScheme color, AppLocalizations tr, bool isEdit) {
+  Widget _buildIdBar(
+      BuildContext context, ColorScheme color, AppLocalizations tr, bool isEdit) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
       child: Row(
@@ -596,7 +664,12 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             child: ZTextFieldEntitled(
               title: '',
               controller: _idCtrl,
-              trailing: _isFetching? SizedBox(width: 15,height: 15, child: CircularProgressIndicator()) : null,
+              trailing: _isFetching
+                  ? const SizedBox(
+                  width: 15,
+                  height: 15,
+                  child: CircularProgressIndicator())
+                  : null,
               focusNode: _idFocus,
               showClearButton: true,
               icon: Icons.qr_code_2_rounded,
@@ -613,7 +686,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   // ── Header ─────────────────────────────────────────────────────────────
-  Widget _buildHeaderSection(BuildContext context, ColorScheme color, TextTheme textTheme) {
+  Widget _buildHeaderSection(
+      BuildContext context, ColorScheme color, TextTheme textTheme) {
     final tr = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -621,13 +695,17 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
+            // ── Entry Date ───────────────────────────────────────────
             Expanded(
               flex: 1,
               child: ZTextFieldEntitled(
                 controller: _itrEntryDateCtrl,
+                focusNode: _entryDateFocus,
+                textInputAction: TextInputAction.next,
                 title: '${tr.entryDate.toUpperCase()} (YYYY-MM-DD)',
                 isRequired: true,
                 showClearButton: true,
+                onFieldSubmitted: (_) => _customerFocus.requestFocus(),
                 validator: (v) {
                   final s = v?.trim() ?? '';
                   if (s.isEmpty) return 'Required';
@@ -639,6 +717,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               ),
             ),
             const SizedBox(width: 8),
+
             // ── Customer ─────────────────────────────────────────────
             Expanded(
               child: GenericTextField<StakeholdersModel, StakeholderBloc,
@@ -652,10 +731,10 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                 isRequired: true,
                 bloc: context.read<StakeholderBloc>(),
                 fetchAllFunction: (bloc) => bloc.add(GetStakeholdersEvent()),
-                searchFunction: (bloc, q) => bloc.add(GetStakeholdersEvent(search: q)),
-                validator: (v) => (v == null || v.isEmpty)
-                    ? tr.required(tr.stakeholders)
-                    : null,
+                searchFunction: (bloc, q) =>
+                    bloc.add(GetStakeholdersEvent(search: q)),
+                validator: (v) =>
+                (v == null || v.isEmpty) ? tr.required(tr.stakeholders) : null,
                 itemBuilder: (context, s) => Padding(
                   padding:
                   const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
@@ -678,6 +757,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                     customerId = v.perId;
                   });
                 },
+                onFieldSubmitted: (_) => _storageFocus.requestFocus(),
                 noResultsText: tr.noDataFound,
                 showClearButton: true,
               ),
@@ -686,8 +766,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
             // ── Storage ──────────────────────────────────────────────
             Expanded(
-              child: GenericTextField<StorageModel, StorageBloc,
-                  StorageState>(
+              child:
+              GenericTextField<StorageModel, StorageBloc, StorageState>(
                 showAllOnFocus: true,
                 controller: _itrStorageCtrl,
                 focusNode: _storageFocus,
@@ -698,9 +778,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                 bloc: context.read<StorageBloc>(),
                 fetchAllFunction: (bloc) => bloc.add(LoadStorageEvent()),
                 searchFunction: (bloc, q) => bloc.add(LoadStorageEvent()),
-                validator: (v) => (v == null || v.isEmpty)
-                    ? tr.required(tr.storage)
-                    : null,
+                validator: (v) =>
+                (v == null || v.isEmpty) ? tr.required(tr.storage) : null,
                 itemBuilder: (context, s) => Padding(
                   padding:
                   const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
@@ -721,37 +800,44 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
-                stateToItems: (s) =>
-                s is StorageLoadedState ? s.storage : [],
+                stateToItems: (s) => s is StorageLoadedState ? s.storage : [],
                 onSelected: (v) {
                   setState(() {
                     selectedStorageId = v.stgId;
                   });
                 },
+                onFieldSubmitted: (_) => _referralFocus.requestFocus(),
                 noResultsText: tr.noDataFound,
                 showClearButton: true,
               ),
             ),
             const SizedBox(width: 8),
+
             // ── Referral ─────────────────────────────────────────────
             Expanded(
               child: ZTextFieldEntitled(
                 controller: _itrReferalCodeCtrl,
+                focusNode: _referralFocus,
+                textInputAction: TextInputAction.next,
                 title: tr.referralCode,
                 hint: 'REF-2026-001',
                 showClearButton: true,
+                onFieldSubmitted: (_) => _focusFirstItem(),
               ),
             ),
-
           ],
         ),
         const SizedBox(height: 8),
+        // ── Remarks ────────────────────────────────────────────────
         ZTextFieldEntitled(
           controller: _irtRemarksCtrl,
+          focusNode: _remarksFocus,
+          textInputAction: TextInputAction.next,
           title: tr.remark,
           hint: '',
           maxLength: 200,
           showClearButton: true,
+          onFieldSubmitted: (_) => _focusFirstItem(),
         ),
       ],
     );
@@ -785,6 +871,10 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           const SizedBox(width: 4),
           SizedBox(width: 90, child: Text(tr.unit.toUpperCase(), style: style)),
           const SizedBox(width: 4),
+          SizedBox(width: 70, child: Text(tr.qty.toUpperCase(), style: style)),
+          const SizedBox(width: 4),
+          SizedBox(width: 80, child: Text(tr.qtyPcs.toUpperCase(), style: style)),
+          const SizedBox(width: 4),
           SizedBox(width: 70, child: Text(tr.length, style: style)),
           const SizedBox(width: 4),
           SizedBox(width: 70, child: Text(tr.width, style: style)),
@@ -795,21 +885,18 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           const SizedBox(width: 4),
           SizedBox(width: 80, child: Text(tr.weight.toUpperCase(), style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 70, child: Text(tr.qty.toUpperCase(), style: style)),
-          const SizedBox(width: 4),
-          SizedBox(width: 80, child: Text(tr.qtyPcs.toUpperCase(), style: style)),
-          const SizedBox(width: 4),
-          SizedBox(width: 100, child: Text(tr.totalWeight.toUpperCase(), style: style)),
+          SizedBox(
+              width: 100,
+              child: Text(tr.totalWeight.toUpperCase(), style: style)),
           const SizedBox(width: 40),
         ],
       ),
     );
   }
-
   // ── Item row ───────────────────────────────────────────────────────────
   Widget _buildItemRow(BuildContext context, int index, ColorScheme color) {
     final row = _rows[index];
-    final tr  = AppLocalizations.of(context)!;
+    final tr = AppLocalizations.of(context)!;
     return Container(
       key: ValueKey(row.rowId),
       decoration: BoxDecoration(
@@ -834,13 +921,14 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           ),
           const SizedBox(width: 4),
 
-          // name
+          // ── name ───────────────────────────────────────────── focus 0
           Expanded(
             flex: 3,
             child: _inlineField(
               controller: row.name,
               focusNode: row.focusNodes[0],
               hint: tr.itemName,
+              textInputAction: TextInputAction.next,
               validator: (v) =>
               (v == null || v.trim().isEmpty) ? 'Required' : null,
               onSubmitted: () => row.focusNodes[1].requestFocus(),
@@ -848,59 +936,57 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           ),
           const SizedBox(width: 4),
 
-          // unit
+          // ── unit ───────────────────────────────────────────── focus 1
           SizedBox(
             width: 90,
             child: _inlineField(
               controller: row.unit,
               focusNode: row.focusNodes[1],
               hint: tr.pcs,
+              textInputAction: TextInputAction.next,
               onSubmitted: () => row.focusNodes[2].requestFocus(),
             ),
           ),
           const SizedBox(width: 4),
 
-          // L
+          // ── qty ────────────────────────────────────────────── focus 2
           SizedBox(
             width: 70,
             child: _inlineField(
-              controller: row.length,
+              controller: row.qty,
               focusNode: row.focusNodes[2],
-              hint: '0',
-              keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))
-              ],
+              hint: '1',
+              textInputAction: TextInputAction.next,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onSubmitted: () => row.focusNodes[3].requestFocus(),
             ),
           ),
           const SizedBox(width: 4),
 
-          // W
+          // ── qty per piece ──────────────────────────────────── focus 3
           SizedBox(
-            width: 70,
+            width: 80,
             child: _inlineField(
-              controller: row.width,
+              controller: row.qtyPerPiece,
               focusNode: row.focusNodes[3],
-              hint: '0',
-              keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))
-              ],
+              hint: '1',
+              textInputAction: TextInputAction.next,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onSubmitted: () => row.focusNodes[4].requestFocus(),
             ),
           ),
           const SizedBox(width: 4),
 
-          // H
+          // ── L (length) ─────────────────────────────────────── focus 4
           SizedBox(
             width: 70,
             child: _inlineField(
-              controller: row.height,
+              controller: row.length,
               focusNode: row.focusNodes[4],
               hint: '0',
+              textInputAction: TextInputAction.next,
               keyboardType:
               const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [
@@ -911,21 +997,14 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           ),
           const SizedBox(width: 4),
 
-          // CBM (read-only)
+          // ── W (width) ──────────────────────────────────────── focus 5
           SizedBox(
-            width: 90,
-            child: _readOnlyField(
-                controller: row.cbm, color: color, hint: '0.000'),
-          ),
-          const SizedBox(width: 4),
-
-          // weight
-          SizedBox(
-            width: 80,
+            width: 70,
             child: _inlineField(
-              controller: row.weight,
+              controller: row.width,
               focusNode: row.focusNodes[5],
               hint: '0',
+              textInputAction: TextInputAction.next,
               keyboardType:
               const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [
@@ -936,35 +1015,52 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           ),
           const SizedBox(width: 4),
 
-          // qty
+          // ── H (height) ─────────────────────────────────────── focus 6
           SizedBox(
             width: 70,
             child: _inlineField(
-              controller: row.qty,
+              controller: row.height,
               focusNode: row.focusNodes[6],
-              hint: '1',
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              hint: '0',
+              textInputAction: TextInputAction.next,
+              keyboardType:
+              const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))
+              ],
               onSubmitted: () => row.focusNodes[7].requestFocus(),
             ),
           ),
           const SizedBox(width: 4),
 
-          // qty per piece
+          // ── CBM (read-only) ────────────────────────────────── (no focus)
+          SizedBox(
+            width: 90,
+            child: _readOnlyField(
+                controller: row.cbm, color: color, hint: '0.000'),
+          ),
+          const SizedBox(width: 4),
+
+          // ── weight ─────────────────────────────────────────── focus 7
           SizedBox(
             width: 80,
             child: _inlineField(
-              controller: row.qtyPerPiece,
+              controller: row.weight,
               focusNode: row.focusNodes[7],
-              hint: '1',
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onSubmitted: _addRow,
+              hint: '0',
+              textInputAction: TextInputAction.next,
+              keyboardType:
+              const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))
+              ],
+              // Last editable field → spawn new row + auto-focus its name
+              onSubmitted: () => _addRow(focus: true),
             ),
           ),
           const SizedBox(width: 4),
 
-          // total weight (read-only)
+          // ── total weight (read-only) ───────────────────────── (no focus)
           SizedBox(
             width: 100,
             child: _readOnlyField(
@@ -1082,6 +1178,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     required FocusNode focusNode,
     String? hint,
     TextInputType? keyboardType,
+    TextInputAction? textInputAction,
     List<TextInputFormatter>? inputFormatters,
     String? Function(String?)? validator,
     VoidCallback? onSubmitted,
@@ -1109,6 +1206,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       controller: controller,
       focusNode: focusNode,
       keyboardType: keyboardType,
+      textInputAction: textInputAction ?? TextInputAction.next,
       inputFormatters: inputFormatters,
       validator: validator,
       cursorColor: scheme.primary,

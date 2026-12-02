@@ -3717,6 +3717,7 @@ class Repositories {
     );
     return response.data;
   }
+
   Future<Map<String, dynamic>> updateGoods({
     required AddItemRequest newItem,
   }) async {

@@ -30,10 +30,7 @@ class GoodsModel extends Equatable {
     stgName: json['stgName']?.toString() ?? '',
     remarks: json['remarks']?.toString(),
     entryDate: json['entryDate']?.toString(),
-    items: ((json['items'] as List?) ?? const [])
-        .whereType<Map<String, dynamic>>()
-        .map(GoodsItemModel.fromJson)
-        .toList(),
+    items: ((json['items'] as List?) ?? const []).whereType<Map<String, dynamic>>().map(GoodsItemModel.fromJson).toList(),
   );
 
   static int _int(dynamic v) =>

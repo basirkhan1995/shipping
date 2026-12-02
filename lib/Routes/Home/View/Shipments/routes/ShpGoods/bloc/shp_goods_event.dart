@@ -27,7 +27,7 @@ class AddGoodsEvent extends ShpGoodsEvent {
 }
 
 class UpdateGoodsEvent extends ShpGoodsEvent {
-  final AddItemRequest request;   // itrID already inside
+  final AddItemRequest request;
   const UpdateGoodsEvent(this.request);
   @override
   List<Object?> get props => [request];
