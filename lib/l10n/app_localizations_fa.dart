@@ -2471,4 +2471,31 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get printContainer => 'چاپ کانتینر';
+
+  @override
+  String get goodsReceipt => 'تسلیمی اجناس';
+
+  @override
+  String get referralCode => 'کد بارگیری';
+
+  @override
+  String get qtyPcs => 'تعداد داخل';
+
+  @override
+  String get totalWeight => 'کل وزن';
+
+  @override
+  String get length => 'طول';
+
+  @override
+  String get width => 'عرض';
+
+  @override
+  String get height => 'ارتفاع';
+
+  @override
+  String get itemName => 'نام جنس';
+
+  @override
+  String get pcs => 'دانه';
 }

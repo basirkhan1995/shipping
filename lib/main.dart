@@ -115,7 +115,7 @@ class MyApp extends StatelessWidget {
           BlocProvider(create: (_) => SettingsVisibleBloc()..add(LoadSettingsEvent())),
           BlocProvider(create: (_) => PrintLanguageCubit()),
           BlocProvider(create: (_) => BackupBloc(Repositories(ApiServices()))..add(LoadBackupsEvent())),
-          BlocProvider(create: (_) => ShpGoodsBloc(Repositories(ApiServices()))..add(LoadGoodsEvent())),
+          BlocProvider(create: (_) => ShpGoodsBloc(Repositories(ApiServices()))),
           ///Print Services ............................................................
           BlocProvider(create: (context) => PrintLanguageCubit()),
           BlocProvider(create: (context) => PageOrientationCubit()),

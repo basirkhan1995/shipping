@@ -389,15 +389,15 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-
+    final tr = AppLocalizations.of(context)!;
     return ZFormDialog(
-      title: 'Add Goods',
+      title: tr.goodsReceipt,
       icon: Icons.inventory_2_outlined,
       width: MediaQuery.sizeOf(context).width * 0.85,
       height: MediaQuery.sizeOf(context).height * 0.9,
       isLoading: _isSubmitting,
       onAction: _submit,
-      actionLabel: const Text('Save'),
+      actionLabel: Text(tr.save),
       child: Form(
         key: _formKey,
         child: Column(
@@ -429,7 +429,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               children: [
                 ZOutlineButton(
                   icon: Icons.add,
-                  label: const Text('Add item'),
+                  label: Text(tr.addItem),
                   onPressed: _addRow,
                 ),
               ],
@@ -444,11 +444,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
   // ── Header ─────────────────────────────────────────────────────────────────
 
-  Widget _buildHeaderSection(
-      BuildContext context,
-      ColorScheme color,
-      TextTheme textTheme,
-      ) {
+  Widget _buildHeaderSection(BuildContext context, ColorScheme color, TextTheme textTheme) {
     final tr = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -505,7 +501,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             Expanded(
               child: ZTextFieldEntitled(
                 controller: _itrReferalCodeCtrl,
-                title: 'Referral Code',
+                title: tr.referralCode,
                 hint: 'REF-2026-001',
                 showClearButton: true,
               ),
@@ -571,7 +567,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               flex: 2,
               child: ZTextFieldEntitled(
                 controller: _itrEntryDateCtrl,
-                title: 'Entry date (YYYY-MM-DD)',
+                title: '${tr.entryDate.toUpperCase()} (YYYY-MM-DD)',
                 isRequired: true,
                 showClearButton: true,
                 validator: (v) {
@@ -589,8 +585,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               flex: 4,
               child: ZTextFieldEntitled(
                 controller: _irtRemarksCtrl,
-                title: 'Remarks',
-                hint: 'e.g. Received items from customer',
+                title: tr.remark,
+                hint: '',
                 maxLength: 200,
                 showClearButton: true,
               ),
@@ -603,11 +599,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
   // ── Items table header ─────────────────────────────────────────────────────
 
-  Widget _buildItemsHeader(
-      BuildContext context,
-      ColorScheme color,
-      TextTheme textTheme,
-      ) {
+  Widget _buildItemsHeader(BuildContext context, ColorScheme color, TextTheme textTheme) {
+    final tr = AppLocalizations.of(context)!;
     final style = textTheme.titleSmall?.copyWith(
       fontWeight: FontWeight.w700,
       color: color.surface,
@@ -626,25 +619,25 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               width: 30,
               child: Text('#', style: style, textAlign: TextAlign.center)),
           const SizedBox(width: 4),
-          Expanded(flex: 3, child: Text('ITEM NAME', style: style)),
+          Expanded(flex: 3, child: Text(tr.itemDescription.toUpperCase(), style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 90, child: Text('UNIT', style: style)),
+          SizedBox(width: 90, child: Text(tr.unit.toUpperCase(), style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 70, child: Text('L (cm)', style: style)),
+          SizedBox(width: 70, child: Text(tr.length, style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 70, child: Text('W (cm)', style: style)),
+          SizedBox(width: 70, child: Text(tr.width, style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 70, child: Text('H (cm)', style: style)),
+          SizedBox(width: 70, child: Text(tr.height, style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 90, child: Text('CBM', style: style)),
+          SizedBox(width: 90, child: Text(tr.cbm.toUpperCase(), style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 80, child: Text('WEIGHT', style: style)),
+          SizedBox(width: 80, child: Text(tr.weight.toUpperCase(), style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 70, child: Text('QTY', style: style)),
+          SizedBox(width: 70, child: Text(tr.qty.toUpperCase(), style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 80, child: Text('QTY/PCS', style: style)),
+          SizedBox(width: 80, child: Text(tr.qtyPcs.toUpperCase(), style: style)),
           const SizedBox(width: 4),
-          SizedBox(width: 100, child: Text('TOTAL WEIGHT', style: style)),
+          SizedBox(width: 100, child: Text(tr.totalWeight.toUpperCase(), style: style)),
           const SizedBox(width: 40),
         ],
       ),
@@ -655,6 +648,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
   Widget _buildItemRow(BuildContext context, int index, ColorScheme color) {
     final row = _rows[index];
+    final tr = AppLocalizations.of(context)!;
     return Container(
       key: ValueKey(row.rowId),
       decoration: BoxDecoration(
@@ -685,7 +679,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             child: _inlineField(
               controller: row.name,
               focusNode: row.focusNodes[0],
-              hint: 'Item name',
+              hint: tr.itemName,
               validator: (v) =>
               (v == null || v.trim().isEmpty) ? 'Required' : null,
               onSubmitted: () => row.focusNodes[1].requestFocus(),
@@ -699,7 +693,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             child: _inlineField(
               controller: row.unit,
               focusNode: row.focusNodes[1],
-              hint: 'Piece',
+              hint: tr.pcs,
               onSubmitted: () => row.focusNodes[2].requestFocus(),
             ),
           ),
@@ -760,7 +754,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           SizedBox(
             width: 90,
             child: _readOnlyField(
-                controller: row.cbm, color: color, hint: '0.0000'),
+                controller: row.cbm, color: color, hint: '0.000'),
           ),
           const SizedBox(width: 4),
 
@@ -831,12 +825,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   // ── Summary bar ────────────────────────────────────────────────────────────
-
-  Widget _buildSummaryBar(
-      BuildContext context,
-      ColorScheme color,
-      TextTheme textTheme,
-      ) {
+  Widget _buildSummaryBar(BuildContext context, ColorScheme color, TextTheme textTheme) {
+    final tr = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -848,29 +838,29 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         children: [
           _summaryCell(
             context,
-            label: 'TOTAL ITEMS',
+            label: tr.totalItems.toUpperCase(),
             value: '$_totalItems',
             color: color,
           ),
           _summaryDivider(color),
           _summaryCell(
             context,
-            label: 'TOTAL QTY',
+            label: tr.totalQty.toUpperCase(),
             value: '$_totalQty',
             color: color,
           ),
           _summaryDivider(color),
           _summaryCell(
             context,
-            label: 'TOTAL CBM',
-            value: _totalCbm.toStringAsFixed(4),
+            label: tr.cbm.toUpperCase(),
+            value: _totalCbm.toStringAsFixed(3),
             color: color,
             highlight: true,
           ),
           _summaryDivider(color),
           _summaryCell(
             context,
-            label: 'TOTAL WEIGHT',
+            label: tr.totalWeight.toUpperCase(),
             value: '${_totalWeight.toStringAsFixed(2)} kg',
             color: color,
             highlight: true,

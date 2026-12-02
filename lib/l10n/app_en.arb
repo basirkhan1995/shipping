@@ -810,5 +810,14 @@
   "disabledRateKgSet": "Disabled (Rate/kg is set)",
   "disabledRateCbmSet": "Disabled (Rate/CBM is set)",
   "addExpense": "Add Expense",
-  "printContainer": "Print Container"
+  "printContainer": "Print Container",
+  "goodsReceipt": "Goods Receipt",
+  "referralCode": "Referral Code",
+  "qtyPcs": "QTY/PCS",
+  "totalWeight": "Total Weight",
+  "length": "L (cm)",
+  "width": "W (cm)",
+  "height": "H (cm)",
+  "itemName": "Item name",
+  "pcs": "Pcs"
 }

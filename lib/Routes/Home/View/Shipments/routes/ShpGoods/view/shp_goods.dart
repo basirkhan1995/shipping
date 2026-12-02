@@ -107,7 +107,7 @@ class _DesktopViewState extends State<_DesktopView> {
   bool get _hasActiveFilters => _searchCtrl.text.trim().isNotEmpty;
 
   void _reload() {
-    context.read<ShpGoodsBloc>().add(LoadGoodsEvent());
+  //  context.read<ShpGoodsBloc>().add(LoadGoodsEvent());
   }
 
   void _clearFilters() {
@@ -183,9 +183,10 @@ class _DesktopViewState extends State<_DesktopView> {
           label: tr.refresh,
           onPressed: _reload,
         ),
-        ZOutlineButton(
+        const SizedBox(width: 8),
+        _GoodsPillButton(
           icon: Icons.add,
-          label: Text(tr.addItem),
+          label: tr.addItem,
           onPressed: () {
             showDialog(
               context: context,
@@ -194,11 +195,9 @@ class _DesktopViewState extends State<_DesktopView> {
                 value: context.read<ShpGoodsBloc>(),
                 child: const ShpGoodsForm(),
               ),
-            ).then((_) {
-              // If ShpGoodsBloc re-emits LoadedState, the view rebuilds automatically.
-            });
+            );
           },
-        )
+        ),
       ],
     );
   }

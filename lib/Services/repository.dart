@@ -3670,11 +3670,15 @@ class Repositories {
 
   ///Shipping -----------------------------------------------------------------
   Future<List<GoodsModel>> getGoods({
+     int? id,
     CancelToken? cancelToken,
   }) async {
     final response = await _api.get(
       endpoint: '/shipment/items.php',
       cancelToken: cancelToken,
+      queryParams: {
+        "id": id,
+      }
     );
 
     return _parseList(
@@ -3685,6 +3689,15 @@ class Repositories {
   }
 
   Future<Map<String, dynamic>> addGoods({
+    required AddItemRequest newItem,
+  }) async {
+    final response = await _api.post(
+      endpoint: "/shipment/items.php",
+      data: newItem.toJson(),
+    );
+    return response.data;
+  }
+  Future<Map<String, dynamic>> updateGoods({
     required AddItemRequest newItem,
   }) async {
     final response = await _api.post(

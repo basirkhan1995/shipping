@@ -9,15 +9,15 @@ part 'shp_goods_state.dart';
 class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
   final Repositories repo;
   ShpGoodsBloc(this.repo) : super(ShpGoodsInitial()) {
-    on<LoadGoodsEvent>(_onLoad);
+    on<LoadGoodsEvent>(_onLoadById);
     on<AddGoodsEvent>(_onAdd);
     on<UpdateGoodsEvent>(_onUpdate);
   }
 
-  Future<void> _onLoad(LoadGoodsEvent event, Emitter<ShpGoodsState> emit) async {
+  Future<void> _onLoadById(LoadGoodsEvent event, Emitter<ShpGoodsState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
-      final res = await repo.getGoods();
+      final res = await repo.getGoods(id: event.id);
       emit(ShpGoodsLoadedState(res));
     } catch (e) {
       emit(ShpGoodsErrorState(e.toString()));
@@ -28,7 +28,6 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
     final prev = state;
     emit(ShpGoodsLoadingState());
     try {
-      // Keep the existing list in memory so we can re-emit quickly
       final res = await repo.addGoods(newItem: event.request);
       final success = res['success'] == true || res['status'] == 'success';
 

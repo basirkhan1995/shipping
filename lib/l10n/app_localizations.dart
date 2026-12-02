@@ -4887,6 +4887,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Print Container'**
   String get printContainer;
+
+  /// No description provided for @goodsReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods Receipt'**
+  String get goodsReceipt;
+
+  /// No description provided for @referralCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral Code'**
+  String get referralCode;
+
+  /// No description provided for @qtyPcs.
+  ///
+  /// In en, this message translates to:
+  /// **'QTY/PCS'**
+  String get qtyPcs;
+
+  /// No description provided for @totalWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Weight'**
+  String get totalWeight;
+
+  /// No description provided for @length.
+  ///
+  /// In en, this message translates to:
+  /// **'L (cm)'**
+  String get length;
+
+  /// No description provided for @width.
+  ///
+  /// In en, this message translates to:
+  /// **'W (cm)'**
+  String get width;
+
+  /// No description provided for @height.
+  ///
+  /// In en, this message translates to:
+  /// **'H (cm)'**
+  String get height;
+
+  /// No description provided for @itemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get itemName;
+
+  /// No description provided for @pcs.
+  ///
+  /// In en, this message translates to:
+  /// **'Pcs'**
+  String get pcs;
 }
 
 class _AppLocalizationsDelegate

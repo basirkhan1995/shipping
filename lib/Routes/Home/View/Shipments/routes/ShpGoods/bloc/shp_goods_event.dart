@@ -5,8 +5,10 @@ sealed class ShpGoodsEvent extends Equatable {
 }
 
 class LoadGoodsEvent extends ShpGoodsEvent {
+  final int id;
+  const LoadGoodsEvent(this.id);
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [id];
 }
 
 class AddGoodsEvent extends ShpGoodsEvent {

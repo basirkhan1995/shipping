@@ -2480,4 +2480,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printContainer => 'Print Container';
+
+  @override
+  String get goodsReceipt => 'Goods Receipt';
+
+  @override
+  String get referralCode => 'Referral Code';
+
+  @override
+  String get qtyPcs => 'QTY/PCS';
+
+  @override
+  String get totalWeight => 'Total Weight';
+
+  @override
+  String get length => 'L (cm)';
+
+  @override
+  String get width => 'W (cm)';
+
+  @override
+  String get height => 'H (cm)';
+
+  @override
+  String get itemName => 'Item name';
+
+  @override
+  String get pcs => 'Pcs';
 }

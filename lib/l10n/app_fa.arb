@@ -810,5 +810,14 @@
   "disabledRateKgSet": "غیرفعال (نرخ فی کیلوگرام تنظیم شده)",
   "disabledRateCbmSet": "غیرفعال (نرخ فی متر مکعب تنظیم شده)",
   "addExpense": "افزودن مصارف",
-  "printContainer": "چاپ کانتینر"
+  "printContainer": "چاپ کانتینر",
+  "goodsReceipt": "تسلیمی اجناس",
+  "referralCode": "کد بارگیری",
+  "qtyPcs": "تعداد داخل",
+  "totalWeight": "کل وزن",
+  "length": "طول",
+  "width": "عرض",
+  "height": "ارتفاع",
+  "itemName": "نام جنس",
+  "pcs": "دانه"
 }
