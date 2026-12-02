@@ -49,10 +49,17 @@ final class ShpGoodsErrorState extends ShpGoodsState {
 
 final class ShpGoodsSubmittedState extends ShpGoodsState {
   final Map<String, dynamic> data;
+  final GoodsModel goods;
   final bool wasUpdate;
-  const ShpGoodsSubmittedState(this.data, {required this.wasUpdate});
+
+  const ShpGoodsSubmittedState(
+      this.data, {
+        required this.goods,
+        required this.wasUpdate,
+      });
+
   int? get itrID => (data['itrID'] as num?)?.toInt();
 
   @override
-  List<Object?> get props => [data, wasUpdate];
+  List<Object?> get props => [data, goods, wasUpdate];
 }

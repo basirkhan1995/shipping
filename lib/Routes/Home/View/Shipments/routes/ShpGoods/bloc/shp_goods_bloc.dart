@@ -47,7 +47,11 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
       final res = await repo.addGoods(newItem: e.request);
       if (res['msg'] == "success") {
         final data = Map<String, dynamic>.from(res['data'] as Map? ?? {});
-        emit(ShpGoodsSubmittedState(data, wasUpdate: false));
+        emit(ShpGoodsSubmittedState(
+          data,
+          goods: _modelFromSubmit(data, request: e.request),
+          wasUpdate: false,
+        ));
       } else {
         emit(ShpGoodsErrorState(res['error']?.toString() ?? 'Add failed'));
       }
@@ -62,12 +66,43 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
       final res = await repo.updateGoods(newItem: e.request);
       if (res['msg'] == "success") {
         final data = Map<String, dynamic>.from(res['data'] as Map? ?? {});
-        emit(ShpGoodsSubmittedState(data, wasUpdate: true));
+        emit(ShpGoodsSubmittedState(
+          data,
+          goods: _modelFromSubmit(data, request: e.request),
+          wasUpdate: true,
+        ));
       } else {
         emit(ShpGoodsErrorState(res['error']?.toString() ?? 'Update failed'));
       }
     } catch (err) {
       emit(ShpGoodsErrorState(err.toString()));
     }
+  }
+
+
+  GoodsModel _modelFromSubmit(
+      Map<String, dynamic> data, {
+        required AddItemRequest request,
+      }) {
+    // 1) Parse what the server gave us (works for the parts it returns).
+    final parsed = GoodsModel.fromJson(data);
+
+    // 2) Merge header fields the response doesn't include but the request has.
+    final items = (data['items'] as List?)
+        ?.whereType<Map<String, dynamic>>()
+        .map(GoodsItemModel.fromJson)
+        .toList() ??
+        const <GoodsItemModel>[];
+
+    return GoodsModel(
+      receivingNo: (data['itrID'] as num?)?.toInt() ?? request.itrID ?? 0,
+      perID: request.itrCustomer,
+      fullName: parsed.fullName,                    // '' if server doesn't send it
+      customerCode: request.itrReferalCode,
+      stgName: parsed.stgName,                      // '' if server doesn't send it
+      remarks: request.irtRemarks.isEmpty ? null : request.irtRemarks,
+      entryDate: request.itrEntryDate.isEmpty ? null : request.itrEntryDate,
+      items: items,
+    );
   }
 }

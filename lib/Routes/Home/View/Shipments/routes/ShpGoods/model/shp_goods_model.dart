@@ -33,6 +33,26 @@ class GoodsModel extends Equatable {
     items: ((json['items'] as List?) ?? const []).whereType<Map<String, dynamic>>().map(GoodsItemModel.fromJson).toList(),
   );
 
+  GoodsModel copyWith({
+    int? receivingNo,
+    int? perID,
+    String? fullName,
+    String? customerCode,
+    String? stgName,
+    String? remarks,
+    String? entryDate,
+    List<GoodsItemModel>? items,
+  }) => GoodsModel(
+    receivingNo: receivingNo ?? this.receivingNo,
+    perID: perID ?? this.perID,
+    fullName: fullName ?? this.fullName,
+    customerCode: customerCode ?? this.customerCode,
+    stgName: stgName ?? this.stgName,
+    remarks: remarks ?? this.remarks,
+    entryDate: entryDate ?? this.entryDate,
+    items: items ?? this.items,
+  );
+
   static int _int(dynamic v) =>
       v is int ? v : int.tryParse(v?.toString() ?? '') ?? 0;
 
@@ -107,7 +127,7 @@ class GoodsItemModel extends Equatable {
 
 // ── Requests ────────────────────────────────────────────────────────────────
 class ItemRequest {
-  final int? itemID;          // null → new row, non-null → update existing
+  final int? itemID;
   final String itemName;
   final String itemDescription;
   final String itemUnit;

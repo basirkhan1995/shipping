@@ -1772,6 +1772,56 @@
     "en": "Not Delivered",
     "ar": "تحویل نشوی",
     "fa": "تحویل ناشده"
-  }
+  },
+  "customerCode": {
+    "en": "Code No",
+    "ar": "کد شمیره",
+    "fa": "کد نمبر"
+  },
+  "goodsReceipt": {
+    "en": "Goods Receipt",
+    "ar": "سند گدام",
+    "fa": "سند گدام"
+  },
 
+  "length": {
+    "en": "L (cm)",
+    "ar": "طول",
+    "fa": "طول"
+  },
+  "width": {
+    "en": "W (cm)",
+    "ar": "عرض",
+    "fa": "عرض"
+  },
+  "height": {
+    "en": "H (cm)",
+    "ar": "ارتفاع",
+    "fa": "ارتفاع"
+  },
+  "qtyPcs": {
+    "en": "QTY/PCS",
+    "ar": "تعداد داخل",
+    "fa": "تعداد داخل"
+  },
+  "receiptNo": {
+    "en": "Receipt No.",
+    "ar": "شماره سند",
+    "fa": "شماره سند"
+  },
+  "itemDescription": {
+    "en": "Item Description",
+    "ar": "جنس نوم",
+    "fa": "تفصیلات جنس"
+  },
+  "remark": {
+    "en": "Remark",
+    "ar": "یاداشت",
+    "fa": "یاداشت"
+  },
+  "receiptSummary": {
+    "en": "Receipt Summary",
+    "ar": "خلاصه سند",
+    "fa": "خلاصه سند"
+  }
 }

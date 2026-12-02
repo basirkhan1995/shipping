@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shipping/Features/PrintSettings/report_model.dart';
 
+import '../../../../../../../Features/Date/shamsi_converter.dart';           // ✅ toFullDateTime
 import '../../../../../../../Features/Other/form_dialog.dart';
 import '../../../../../../../Features/Other/generic_textfield.dart';
 import '../../../../../../../Features/Other/responsive_widget.dart';
+import '../../../../../../../Features/PrintSettings/print_preview.dart';
 import '../../../../../../../Features/Widgets/no_data_widget.dart';
 import '../../../../../../../Features/Widgets/toast.dart';
 import '../../../../../../../Features/Widgets/zbutton.dart';
 import '../../../../../../../Features/Widgets/ztextfield.dart';
 import '../../../../../../../l10n/app_localizations.dart';
 import '../../../../../../Auth/bloc/auth_bloc.dart';
+import '../../../../../../Auth/features/com_logo.dart';                      // ✅ CompanyLogoUtils
 import '../../../../Settings/View/Company/Storage/bloc/storage_bloc.dart';
 import '../../../../Settings/View/Company/Storage/model/storage_model.dart';
+import '../../../../Settings/Visibility/bloc/settings_visible_bloc.dart';
 import '../../../../Stakeholder/bloc/stakeholder_bloc.dart';
 import '../../../../Stakeholder/model/stk_model.dart';
+import '../PDF/goods_receipt_pdf.dart';
 import '../bloc/shp_goods_bloc.dart';
 import '../model/shp_goods_model.dart';
 
@@ -76,7 +82,6 @@ class _ItemRowControllers {
     qty.addListener(_recompute);
   }
 
-  /// Build a pre-filled row from a server-side item (edit mode).
   factory _ItemRowControllers.fromItem(
       GoodsItemModel it, {
         required VoidCallback onChanged,
@@ -108,10 +113,6 @@ class _ItemRowControllers {
     final wt = double.tryParse(weight.text.trim()) ?? 0;
     final q = int.tryParse(qty.text.trim()) ?? 0;
 
-    // CBM for the row = per-unit volume × quantity.
-    // e.g. L=40, W=130, H=82, qty=2
-    //   per-unit = 40*130*82/1e6 = 0.4264
-    //   row CBM  = 0.4264 * 2    = 0.8528
     final perUnitCbm = (l * w * h) / 1000000;
     cbm.text = (perUnitCbm * q).toStringAsFixed(3);
 
@@ -196,6 +197,10 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   bool _isSubmitting = false;
   bool _showFetchBar = false;
 
+  // ✅ Print-related state (was declared at the bottom; moved here for clarity)
+  GoodsModel? _lastFetched;
+  int? _pendingServerId;
+
   // Rows
   final List<_ItemRowControllers> _rows = [];
   final ScrollController _scrollCtrl = ScrollController();
@@ -208,7 +213,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     '${now.year.toString().padLeft(4, '0')}-'
         '${now.month.toString().padLeft(2, '0')}-'
         '${now.day.toString().padLeft(2, '0')}';
-    // Initial row is created without stealing focus from the header.
     _addRow(focus: false);
   }
 
@@ -234,7 +238,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   // ── Row management ─────────────────────────────────────────────────────
-  /// Adds a new item row.
   void _addRow({bool focus = true}) {
     final row = _ItemRowControllers(
       DateTime.now().microsecondsSinceEpoch.toString(),
@@ -245,8 +248,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-
-      // Scroll the new row into view.
       if (_scrollCtrl.hasClients) {
         _scrollCtrl.animateTo(
           _scrollCtrl.position.maxScrollExtent,
@@ -254,10 +255,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           curve: Curves.easeOut,
         );
       }
-
       if (!focus) return;
-
-      // Second callback: the new row's TextFormField now exists.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         row.focusNodes.first.requestFocus();
@@ -265,8 +263,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     });
   }
 
-  /// Jumps focus from the header into the first item row.
-  /// Creates a row first if none exist.
   void _focusFirstItem() {
     if (_rows.isEmpty) {
       _addRow();
@@ -340,6 +336,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   void _populateFromFetch(GoodsModel g) {
+    _lastFetched = g;
     customerCtrl.text = g.fullName;
     _itrReferalCodeCtrl.text = g.customerCode;
     _itrStorageCtrl.text = g.stgName;
@@ -348,8 +345,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       _itrEntryDateCtrl.text = g.entryDate!;
     }
     customerId = g.perID;
-    // stgID isn't returned by the current GET payload — leave null until the
-    // user re-picks, or extend the API to return stgID later.
     selectedStorageId = null;
 
     for (final r in _rows) {
@@ -443,7 +438,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       } else {
         bloc.add(AddGoodsEvent(request));
       }
-      // Response handled by BlocListener below.
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
@@ -464,6 +458,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     customerCtrl.clear();
     customerId = null;
     selectedStorageId = null;
+    _lastFetched = null;
+    _pendingServerId = null;
     _editingId = null;
     _isFetching = false;
     _showFetchBar = false;
@@ -472,6 +468,178 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     }
     _rows.clear();
     setState(() => _addRow(focus: false));
+  }
+
+  // ✅ Build a GoodsModel from the current form state (used by print)
+  GoodsModel _currentFormAsModel() {
+    final items = <GoodsItemModel>[];
+    final fetchedItems = _lastFetched?.items ?? const <GoodsItemModel>[];
+
+    GoodsItemModel? findFetched(int? id) {
+      if (id == null) return null;
+      for (final it in fetchedItems) {
+        if (it.itemID == id) return it;
+      }
+      return null;
+    }
+
+    for (final r in _rows) {
+      final name = r.name.text.trim();
+      if (name.isEmpty) continue;
+
+      final l  = double.tryParse(r.length.text.trim()) ?? 0;
+      final w  = double.tryParse(r.width.text.trim())  ?? 0;
+      final h  = double.tryParse(r.height.text.trim()) ?? 0;
+      final wt = double.tryParse(r.weight.text.trim()) ?? 0;
+      final q  = int.tryParse(r.qty.text.trim()) ?? 0;
+
+      final perUnitCbm = (l * w * h) / 1000000;
+      final rowCbm     = perUnitCbm * q;
+
+      final src = findFetched(r.itemId);
+
+      items.add(GoodsItemModel(
+        itemID: r.itemId ?? 0,
+        itemName: name,
+        itemDescription: '',
+        itemUnit: r.unit.text.trim().isEmpty ? 'Pcs' : r.unit.text.trim(),
+        itemLength: l,
+        itemHeight: h,
+        itemWidth: w,
+        itemWeight: wt,
+        itemCategory: src?.itemCategory ?? '1',
+        itemQty: q,
+        itemQtyPerPeice: int.tryParse(r.qtyPerPiece.text.trim()) ?? 1,
+        cbm: perUnitCbm.toStringAsFixed(4),
+        totalCBM: rowCbm.toStringAsFixed(4),
+        status: src?.status ?? 'Godown',
+      ));
+    }
+
+    final fetched = _lastFetched;
+
+    return GoodsModel(
+      receivingNo: fetched?.receivingNo ?? _editingId ?? _pendingServerId ?? 0,
+      perID: customerId ?? fetched?.perID ?? 0,
+      fullName: customerCtrl.text.trim().isNotEmpty
+          ? customerCtrl.text.trim()
+          : (fetched?.fullName ?? ''),
+      customerCode: _itrReferalCodeCtrl.text.trim().isNotEmpty
+          ? _itrReferalCodeCtrl.text.trim()
+          : (fetched?.customerCode ?? ''),
+      stgName: _itrStorageCtrl.text.trim().isNotEmpty
+          ? _itrStorageCtrl.text.trim()
+          : (fetched?.stgName ?? ''),
+      remarks: _irtRemarksCtrl.text.trim().isEmpty
+          ? null
+          : _irtRemarksCtrl.text.trim(),
+      entryDate: _itrEntryDateCtrl.text.trim().isEmpty
+          ? null
+          : _itrEntryDateCtrl.text.trim(),
+      items: items,
+    );
+  }
+
+  // ✅ Print readiness
+  bool get _canPrint =>
+      _rows.any((r) => r.name.text.trim().isNotEmpty) || _lastFetched != null;
+
+  void _openPdfPreview() {
+    if (!_canPrint) {
+      ToastManager.show(
+        context: context,
+        title: 'Nothing to print',
+        message: 'Add at least one item or fetch a receipt first.',
+        type: ToastType.warning,
+      );
+      return;
+    }
+    _pdfPreview(_currentFormAsModel());
+  }
+
+  // ✅ Hydrated _pdfPreview
+  void _pdfPreview(GoodsModel goods) {
+    final visibilityState = context.read<SettingsVisibleBloc>().state;
+    final authState = context.read<AuthBloc>().state;
+
+    final settings = ReportModel();
+    if (authState is AuthenticatedState) {
+      final auth = authState.loginData;
+      settings.comName      = auth.company?.comName ?? '';
+      settings.comAddress   = auth.company?.comAddress ?? '';
+      settings.usrPrintedBy = auth.usrName ?? '';
+      settings.compPhone    = auth.company?.comPhone ?? '';
+      settings.comEmail     = auth.company?.comEmail ?? '';
+      settings.comWhatsApp  = auth.company?.comWhatsapp ?? '';
+      settings.comWebsite   = auth.company?.comWebsite ?? '';
+      settings.comFacebook  = auth.company?.comFb ?? '';
+      settings.comInstagram = auth.company?.comInsta ?? '';
+      settings.slogan       = auth.company?.comDetails ?? '';
+      settings.statementDate = DateTime.now().toFullDateTime;
+      final logo = CompanyLogoUtils.safeBytes(auth.company?.comLogo);
+      settings.comLogo = (logo == null || logo.isEmpty) ? null : logo;
+    }
+
+    final company = settings.copyWith(
+      visible: visibilityState,
+      customTermsAndConditions: visibilityState.customTermsAndConditions,
+    );
+
+    showDialog(
+      context: context,
+      builder: (_) => PrintPreviewDialog<GoodsModel>(
+        data: goods,
+        company: company,
+        buildPreview: ({
+          required data,
+          required language,
+          required orientation,
+          required pageFormat,
+        }) {
+          return GoodsReceiptPrintSettings().printPreview(
+            company: company,
+            language: language,
+            orientation: orientation,
+            pageFormat: pageFormat,
+            info: goods,
+          );
+        },
+        onPrint: ({
+          required data,
+          required language,
+          required orientation,
+          required pageFormat,
+          required selectedPrinter,
+          required copies,
+          required pages,
+        }) {
+          return GoodsReceiptPrintSettings().printDocument(
+            info: goods,
+            company: company,
+            language: language,
+            orientation: orientation,
+            pageFormat: pageFormat,
+            selectedPrinter: selectedPrinter,
+            copies: copies,
+            pages: pages,
+          );
+        },
+        onSave: ({
+          required data,
+          required language,
+          required orientation,
+          required pageFormat,
+        }) {
+          return GoodsReceiptPrintSettings().createDocument(
+            info: goods,
+            company: company,
+            language: language,
+            orientation: orientation,
+            pageFormat: pageFormat,
+          );
+        },
+      ),
+    );
   }
 
   // ── Build ──────────────────────────────────────────────────────────────
@@ -484,6 +652,9 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
     return BlocListener<ShpGoodsBloc, ShpGoodsState>(
       listener: (context, state) {
+        // ✅ tr is NOT available inside listener — get it from the listener's context
+        final trLocal = AppLocalizations.of(context)!;
+
         // ── fetch results ──────────────────────────────────────────────
         if (state is ShpGoodsFetchedByIdState && _isFetching) {
           _populateFromFetch(state.goods);
@@ -522,23 +693,33 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
         // ── submit success ────────────────────────────────────────────
         if (state is ShpGoodsSubmittedState) {
-          if (!_isSubmitting) return; // ignore if not our submission
+          if (!_isSubmitting) return;
           setState(() => _isSubmitting = false);
 
-          // 🔑 Here is the response `data` you wanted to keep:
-          final data = state.data;
-          debugPrint('SUBMIT DATA: $data');
-          // e.g. pass to a printer:
-          // _printReceipt(data);
+          final merged = state.goods.copyWith(
+            fullName: customerCtrl.text.trim(),
+            stgName: _itrStorageCtrl.text.trim(),
+            perID: customerId ?? state.goods.perID,
+          );
+          _lastFetched = merged;
 
           ToastManager.show(
             context: context,
-            title: tr.successTitle,
+            title: trLocal.successTitle,
             message: 'Goods ${state.wasUpdate ? 'updated' : 'added'} successfully.',
             type: ToastType.success,
           );
-          _resetForm();
-          Navigator.of(context).maybePop();
+
+          _pdfPreview(_currentFormAsModel());
+
+          // ✅ Capture the navigator BEFORE the async gap.
+          final navigator = Navigator.of(context);
+
+          Future.delayed(const Duration(milliseconds: 400), () {
+            if (!mounted) return;
+            _resetForm();
+            navigator.maybePop();          // ✅ no context used here
+          });
           return;
         }
       },
@@ -552,34 +733,25 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         onAction: _submit,
         actionLabel: Text(isEdit ? tr.update : tr.save),
 
-        // ── Toggle in the dialog header ─────────────────────────────
         headerLeading: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isEdit)
               IconButton(
                 tooltip: tr.addNew,
-                icon: const Icon(
-                  Icons.add,
-                  size: 22,
-                ),
+                icon: const Icon(Icons.add, size: 22),
                 onPressed: _resetForm,
               ),
             IconButton(
               tooltip: 'Print',
-              icon: const Icon(
-                Icons.print,
-                size: 22,
-              ),
-              onPressed: null,
+              icon: const Icon(Icons.print, size: 22),
+              // ✅ guarded, uses _openPdfPreview (no args), not _pdfPreview
+              onPressed: _canPrint ? _openPdfPreview : null,
             ),
             if (isEdit)
               IconButton(
                 tooltip: 'Delete',
-                icon: const Icon(
-                  Icons.delete,
-                  size: 22,
-                ),
+                icon: const Icon(Icons.delete, size: 22),
                 onPressed: null,
               ),
             IconButton(
@@ -695,7 +867,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            // ── Entry Date ───────────────────────────────────────────
             Expanded(
               flex: 1,
               child: ZTextFieldEntitled(
@@ -717,8 +888,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               ),
             ),
             const SizedBox(width: 8),
-
-            // ── Customer ─────────────────────────────────────────────
             Expanded(
               child: GenericTextField<StakeholdersModel, StakeholderBloc,
                   StakeholderState>(
@@ -763,8 +932,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               ),
             ),
             const SizedBox(width: 8),
-
-            // ── Storage ──────────────────────────────────────────────
             Expanded(
               child:
               GenericTextField<StorageModel, StorageBloc, StorageState>(
@@ -812,8 +979,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               ),
             ),
             const SizedBox(width: 8),
-
-            // ── Referral ─────────────────────────────────────────────
             Expanded(
               child: ZTextFieldEntitled(
                 controller: _itrReferalCodeCtrl,
@@ -828,7 +993,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           ],
         ),
         const SizedBox(height: 8),
-        // ── Remarks ────────────────────────────────────────────────
         ZTextFieldEntitled(
           controller: _irtRemarksCtrl,
           focusNode: _remarksFocus,
@@ -893,6 +1057,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       ),
     );
   }
+
   // ── Item row ───────────────────────────────────────────────────────────
   Widget _buildItemRow(BuildContext context, int index, ColorScheme color) {
     final row = _rows[index];
@@ -920,8 +1085,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             ),
           ),
           const SizedBox(width: 4),
-
-          // ── name ───────────────────────────────────────────── focus 0
           Expanded(
             flex: 3,
             child: _inlineField(
@@ -935,8 +1098,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             ),
           ),
           const SizedBox(width: 4),
-
-          // ── unit ───────────────────────────────────────────── focus 1
           SizedBox(
             width: 90,
             child: _inlineField(
@@ -948,8 +1109,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             ),
           ),
           const SizedBox(width: 4),
-
-          // ── qty ────────────────────────────────────────────── focus 2
           SizedBox(
             width: 70,
             child: _inlineField(
@@ -963,8 +1122,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             ),
           ),
           const SizedBox(width: 4),
-
-          // ── qty per piece ──────────────────────────────────── focus 3
           SizedBox(
             width: 80,
             child: _inlineField(
@@ -978,8 +1135,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             ),
           ),
           const SizedBox(width: 4),
-
-          // ── L (length) ─────────────────────────────────────── focus 4
           SizedBox(
             width: 70,
             child: _inlineField(
@@ -996,8 +1151,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             ),
           ),
           const SizedBox(width: 4),
-
-          // ── W (width) ──────────────────────────────────────── focus 5
           SizedBox(
             width: 70,
             child: _inlineField(
@@ -1014,8 +1167,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             ),
           ),
           const SizedBox(width: 4),
-
-          // ── H (height) ─────────────────────────────────────── focus 6
           SizedBox(
             width: 70,
             child: _inlineField(
@@ -1032,16 +1183,12 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             ),
           ),
           const SizedBox(width: 4),
-
-          // ── CBM (read-only) ────────────────────────────────── (no focus)
           SizedBox(
             width: 90,
             child: _readOnlyField(
                 controller: row.cbm, color: color, hint: '0.000'),
           ),
           const SizedBox(width: 4),
-
-          // ── weight ─────────────────────────────────────────── focus 7
           SizedBox(
             width: 80,
             child: _inlineField(
@@ -1054,20 +1201,16 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))
               ],
-              // Last editable field → spawn new row + auto-focus its name
               onSubmitted: () => _addRow(focus: true),
             ),
           ),
           const SizedBox(width: 4),
-
-          // ── total weight (read-only) ───────────────────────── (no focus)
           SizedBox(
             width: 100,
             child: _readOnlyField(
                 controller: row.totalWeight, color: color, hint: '0.00'),
           ),
           const SizedBox(width: 4),
-
           SizedBox(
             width: 40,
             child: IconButton(
