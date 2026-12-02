@@ -3700,7 +3700,7 @@ class Repositories {
   Future<Map<String, dynamic>> updateGoods({
     required AddItemRequest newItem,
   }) async {
-    final response = await _api.post(
+    final response = await _api.put(
       endpoint: "/shipment/items.php",
       data: newItem.toJson(),
     );

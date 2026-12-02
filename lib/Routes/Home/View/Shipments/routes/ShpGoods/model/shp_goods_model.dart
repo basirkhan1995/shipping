@@ -1,13 +1,11 @@
-// model/shp_goods_model.dart
 import 'package:equatable/equatable.dart';
 
 // ── Header + items ──────────────────────────────────────────────────────────
 class GoodsModel extends Equatable {
-  final int receivingNo;              // itrID
+  final int receivingNo;
   final int perID;
   final String fullName;
   final String customerCode;
-  final int? stgID;
   final String stgName;
   final String? remarks;
   final String? entryDate;
@@ -18,7 +16,6 @@ class GoodsModel extends Equatable {
     required this.perID,
     required this.fullName,
     required this.customerCode,
-    this.stgID,
     required this.stgName,
     this.remarks,
     this.entryDate,
@@ -30,7 +27,6 @@ class GoodsModel extends Equatable {
     perID: _int(json['perID']),
     fullName: json['fullName']?.toString() ?? '',
     customerCode: json['customerCode']?.toString() ?? '',
-    stgID: json['stgID'] == null ? null : _int(json['stgID']),
     stgName: json['stgName']?.toString() ?? '',
     remarks: json['remarks']?.toString(),
     entryDate: json['entryDate']?.toString(),
@@ -44,8 +40,10 @@ class GoodsModel extends Equatable {
       v is int ? v : int.tryParse(v?.toString() ?? '') ?? 0;
 
   @override
-  List<Object?> get props =>
-      [receivingNo, perID, fullName, customerCode, stgID, stgName, remarks, entryDate, items];
+  List<Object?> get props => [
+    receivingNo, perID, fullName, customerCode,
+    stgName, remarks, entryDate, items,
+  ];
 }
 
 // ── Item row ────────────────────────────────────────────────────────────────
@@ -112,7 +110,7 @@ class GoodsItemModel extends Equatable {
 
 // ── Requests ────────────────────────────────────────────────────────────────
 class ItemRequest {
-  final int? itemID;                 // null = new item (insert), set = update
+  final int? itemID;          // null → new row, non-null → update existing
   final String itemName;
   final String itemDescription;
   final String itemUnit;
@@ -158,7 +156,7 @@ class ItemRequest {
 
 class AddItemRequest {
   final String user;
-  final int? itrID;                   // present only when updating
+  final int? itrID;
   final int itrCustomer;
   final String itrReferalCode;
   final int itrStorage;
