@@ -6,6 +6,7 @@ class GoodsModel extends Equatable {
   final int perID;
   final String fullName;
   final String customerCode;
+  final int? stgId;
   final String stgName;
   final String? remarks;
   final String? entryDate;
@@ -14,6 +15,7 @@ class GoodsModel extends Equatable {
   const GoodsModel({
     required this.receivingNo,
     required this.perID,
+    this.stgId,
     required this.fullName,
     required this.customerCode,
     required this.stgName,
@@ -27,6 +29,7 @@ class GoodsModel extends Equatable {
     perID: _int(json['perID']),
     fullName: json['fullName']?.toString() ?? '',
     customerCode: json['customerCode']?.toString() ?? '',
+    stgId: json['stgID'],
     stgName: json['stgName']?.toString() ?? '',
     remarks: json['remarks']?.toString(),
     entryDate: json['entryDate']?.toString(),
@@ -40,12 +43,14 @@ class GoodsModel extends Equatable {
     String? customerCode,
     String? stgName,
     String? remarks,
+    int? stgID,
     String? entryDate,
     List<GoodsItemModel>? items,
   }) => GoodsModel(
     receivingNo: receivingNo ?? this.receivingNo,
     perID: perID ?? this.perID,
     fullName: fullName ?? this.fullName,
+    stgId: stgID ?? stgId,
     customerCode: customerCode ?? this.customerCode,
     stgName: stgName ?? this.stgName,
     remarks: remarks ?? this.remarks,
@@ -58,7 +63,7 @@ class GoodsModel extends Equatable {
 
   @override
   List<Object?> get props => [
-    receivingNo, perID, fullName, customerCode,
+    receivingNo, perID, fullName, stgId, customerCode,
     stgName, remarks, entryDate, items,
   ];
 }
@@ -109,9 +114,9 @@ class GoodsItemModel extends Equatable {
     itemCategory: json['itemCategory']?.toString() ?? '',
     itemQty: GoodsModel._int(json['itemQty']),
     itemQtyPerPeice: GoodsModel._int(json['itemQtyPerPeice']),
-    cbm: json['CBM']?.toString() ?? '0.0000',
-    totalCBM: json['totalCBM']?.toString() ?? '0.0000',
-    status: json['Status']?.toString() ?? 'Godown',
+    cbm: json['CBM']?.toString() ?? '0.000',
+    totalCBM: json['totalCBM']?.toString() ?? '0.000',
+    status: json['Status']?.toString() ?? '',
   );
 
   static double _dbl(dynamic v) =>
