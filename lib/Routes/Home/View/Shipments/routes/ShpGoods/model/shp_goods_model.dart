@@ -1,32 +1,72 @@
+// model/shp_goods_model.dart
+import 'package:equatable/equatable.dart';
 
+// ── Header + items ──────────────────────────────────────────────────────────
+class GoodsModel extends Equatable {
+  final int receivingNo;              // itrID
+  final int perID;
+  final String fullName;
+  final String customerCode;
+  final int? stgID;
+  final String stgName;
+  final String? remarks;
+  final String? entryDate;
+  final List<GoodsItemModel> items;
 
-import 'dart:convert';
+  const GoodsModel({
+    required this.receivingNo,
+    required this.perID,
+    required this.fullName,
+    required this.customerCode,
+    this.stgID,
+    required this.stgName,
+    this.remarks,
+    this.entryDate,
+    this.items = const [],
+  });
 
-List<GoodsModel> goodsModelFromJson(String str) => List<GoodsModel>.from(json.decode(str).map((x) => GoodsModel.fromJson(x)));
+  factory GoodsModel.fromJson(Map<String, dynamic> json) => GoodsModel(
+    receivingNo: _int(json['receivingNo']),
+    perID: _int(json['perID']),
+    fullName: json['fullName']?.toString() ?? '',
+    customerCode: json['customerCode']?.toString() ?? '',
+    stgID: json['stgID'] == null ? null : _int(json['stgID']),
+    stgName: json['stgName']?.toString() ?? '',
+    remarks: json['remarks']?.toString(),
+    entryDate: json['entryDate']?.toString(),
+    items: ((json['items'] as List?) ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(GoodsItemModel.fromJson)
+        .toList(),
+  );
 
-String goodsModelToJson(List<GoodsModel> data) => json.encode(List<dynamic>.from(data.map((x) => x.toJson())));
+  static int _int(dynamic v) =>
+      v is int ? v : int.tryParse(v?.toString() ?? '') ?? 0;
 
-class GoodsModel {
-  final int itemId;
+  @override
+  List<Object?> get props =>
+      [receivingNo, perID, fullName, customerCode, stgID, stgName, remarks, entryDate, items];
+}
+
+// ── Item row ────────────────────────────────────────────────────────────────
+class GoodsItemModel extends Equatable {
+  final int itemID;
   final String itemName;
   final String itemDescription;
   final String itemUnit;
-  final String itemLength;
-  final String itemHeight;
-  final String itemWidth;
-  final String itemWeight;
+  final double itemLength;
+  final double itemHeight;
+  final double itemWidth;
+  final double itemWeight;
   final String itemCategory;
   final int itemQty;
   final int itemQtyPerPeice;
-  final int itemStorage;
   final String cbm;
-  final String totalCbm;
-  final String customerCode;
-  final String fullName;
-  final String godown;
+  final String totalCBM;
+  final String status;
 
-  GoodsModel({
-    required this.itemId,
+  const GoodsItemModel({
+    required this.itemID,
     required this.itemName,
     required this.itemDescription,
     required this.itemUnit,
@@ -37,86 +77,42 @@ class GoodsModel {
     required this.itemCategory,
     required this.itemQty,
     required this.itemQtyPerPeice,
-    required this.itemStorage,
     required this.cbm,
-    required this.totalCbm,
-    required this.customerCode,
-    required this.fullName,
-    required this.godown,
+    required this.totalCBM,
+    required this.status,
   });
 
-  factory GoodsModel.fromJson(Map<String, dynamic> json) => GoodsModel(
-    itemId: json["itemID"],
-    itemName: json["itemName"],
-    itemDescription: json["itemDescription"],
-    itemUnit: json["itemUnit"],
-    itemLength: json["itemLength"],
-    itemHeight: json["itemHeight"],
-    itemWidth: json["itemWidth"],
-    itemWeight: json["itemWeight"],
-    itemCategory: json["itemCategory"],
-    itemQty: json["itemQty"],
-    itemQtyPerPeice: json["itemQtyPerPeice"],
-    itemStorage: json["itemStorage"],
-    cbm: json["CBM"],
-    totalCbm: json["totalCBM"],
-    customerCode: json["customerCode"],
-    fullName: json["fullName"],
-    godown: json["Godown"],
+  factory GoodsItemModel.fromJson(Map<String, dynamic> json) => GoodsItemModel(
+    itemID: GoodsModel._int(json['itemID']),
+    itemName: json['itemName']?.toString() ?? '',
+    itemDescription: json['itemDescription']?.toString() ?? '',
+    itemUnit: json['itemUnit']?.toString() ?? 'Piece',
+    itemLength: _dbl(json['itemLength']),
+    itemHeight: _dbl(json['itemHeight']),
+    itemWidth: _dbl(json['itemWidth']),
+    itemWeight: _dbl(json['itemWeight']),
+    itemCategory: json['itemCategory']?.toString() ?? '',
+    itemQty: GoodsModel._int(json['itemQty']),
+    itemQtyPerPeice: GoodsModel._int(json['itemQtyPerPeice']),
+    cbm: json['CBM']?.toString() ?? '0.0000',
+    totalCBM: json['totalCBM']?.toString() ?? '0.0000',
+    status: json['Status']?.toString() ?? 'Godown',
   );
 
-  Map<String, dynamic> toJson() => {
-    "itemID": itemId,
-    "itemName": itemName,
-    "itemDescription": itemDescription,
-    "itemUnit": itemUnit,
-    "itemLength": itemLength,
-    "itemHeight": itemHeight,
-    "itemWidth": itemWidth,
-    "itemWeight": itemWeight,
-    "itemCategory": itemCategory,
-    "itemQty": itemQty,
-    "itemQtyPerPeice": itemQtyPerPeice,
-    "itemStorage": itemStorage,
-    "CBM": cbm,
-    "totalCBM": totalCbm,
-    "customerCode": customerCode,
-    "fullName": fullName,
-    "Godown": godown,
-  };
+  static double _dbl(dynamic v) =>
+      v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '') ?? 0;
+
+  @override
+  List<Object?> get props => [
+    itemID, itemName, itemDescription, itemUnit,
+    itemLength, itemHeight, itemWidth, itemWeight,
+    itemCategory, itemQty, itemQtyPerPeice, cbm, totalCBM, status,
+  ];
 }
 
-class AddItemRequest {
-  final String user;
-  final int itrCustomer;
-  final String itrReferalCode;
-  final int itrStorage;
-  final String irtRemarks;
-  final String itrEntryDate;
-  final List<ItemRequest> items;
-
-  AddItemRequest({
-    required this.user,
-    required this.itrCustomer,
-    required this.itrReferalCode,
-    required this.itrStorage,
-    required this.irtRemarks,
-    required this.itrEntryDate,
-    required this.items,
-  });
-
-  Map<String, dynamic> toJson() => {
-    'user': user,
-    'itrCustomer': itrCustomer,
-    'itrReferalCode': itrReferalCode,
-    'itrStorage': itrStorage,
-    'irtRemarks': irtRemarks,
-    'itrEntryDate': itrEntryDate,
-    'items': items.map((e) => e.toJson()).toList(),
-  };
-}
-
+// ── Requests ────────────────────────────────────────────────────────────────
 class ItemRequest {
+  final int? itemID;                 // null = new item (insert), set = update
   final String itemName;
   final String itemDescription;
   final String itemUnit;
@@ -129,7 +125,8 @@ class ItemRequest {
   final int itemQtyPerPeice;
   final String itemStatus;
 
-  ItemRequest({
+  const ItemRequest({
+    this.itemID,
     required this.itemName,
     required this.itemDescription,
     required this.itemUnit,
@@ -144,6 +141,7 @@ class ItemRequest {
   });
 
   Map<String, dynamic> toJson() => {
+    if (itemID != null) 'itemID': itemID,
     'itemName': itemName,
     'itemDescription': itemDescription,
     'itemUnit': itemUnit,
@@ -155,5 +153,38 @@ class ItemRequest {
     'itemQty': itemQty,
     'itemQtyPerPeice': itemQtyPerPeice,
     'itemStatus': itemStatus,
+  };
+}
+
+class AddItemRequest {
+  final String user;
+  final int? itrID;                   // present only when updating
+  final int itrCustomer;
+  final String itrReferalCode;
+  final int itrStorage;
+  final String irtRemarks;
+  final String itrEntryDate;
+  final List<ItemRequest> items;
+
+  const AddItemRequest({
+    required this.user,
+    this.itrID,
+    required this.itrCustomer,
+    required this.itrReferalCode,
+    required this.itrStorage,
+    required this.irtRemarks,
+    required this.itrEntryDate,
+    required this.items,
+  });
+
+  Map<String, dynamic> toJson() => {
+    'user': user,
+    if (itrID != null) 'itrID': itrID,
+    'itrCustomer': itrCustomer,
+    'itrReferalCode': itrReferalCode,
+    'itrStorage': itrStorage,
+    'irtRemarks': irtRemarks,
+    'itrEntryDate': itrEntryDate,
+    'items': items.map((e) => e.toJson()).toList(),
   };
 }
