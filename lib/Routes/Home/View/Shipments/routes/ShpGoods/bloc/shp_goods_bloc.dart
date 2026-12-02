@@ -56,6 +56,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
     }
   }
 
+
   Future<void> _onUpdate(UpdateGoodsEvent e, Emitter<ShpGoodsState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
