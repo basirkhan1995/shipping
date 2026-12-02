@@ -819,5 +819,8 @@
   "width": "W (cm)",
   "height": "H (cm)",
   "itemName": "Item name",
-  "pcs": "Pcs"
+  "pcs": "Pcs",
+  "find": "Find",
+  "fetching": "Fetching...",
+  "addNew": "Add New"
 }

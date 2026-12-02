@@ -2492,8 +2492,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get height => 'ارتفاع';
 
   @override
-  String get itemName => '';
+  String get itemName => 'نام جنس';
 
   @override
   String get pcs => 'دانه';
+
+  @override
+  String get find => 'پیدا کردن';
+
+  @override
+  String get fetching => 'در حال یافتن...';
+
+  @override
+  String get addNew => 'ثبت جدید';
 }

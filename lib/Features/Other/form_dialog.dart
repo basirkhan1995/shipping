@@ -19,12 +19,12 @@ class ZFormDialog extends StatefulWidget {
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
   final Widget? expandedHeader;
-  final String? errorMessage;
 
-  /// When true:
-  ///   * the Save button shows a spinner instead of its label
-  ///   * Save / Cancel / close-X are disabled
-  ///   * the F4 shortcut is ignored
+  /// NEW — extra widgets rendered in the header row, LEFT of the close icon.
+  /// Use this for toggle buttons, pills, etc., without losing the close button.
+  final Widget? headerLeading;
+
+  final String? errorMessage;
   final bool isLoading;
 
   const ZFormDialog({
@@ -44,6 +44,7 @@ class ZFormDialog extends StatefulWidget {
     required this.title,
     this.margin,
     this.expandedHeader,
+    this.headerLeading,
     this.padding,
     this.isLoading = false,
   });
@@ -62,9 +63,7 @@ class _ZFormDialogState extends State<ZFormDialog> {
       decoration: BoxDecoration(
         color: scheme.errorContainer,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(
-          color: scheme.error.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: scheme.error.withValues(alpha: 0.35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,8 +102,7 @@ class _ZFormDialogState extends State<ZFormDialog> {
             actionsPadding: EdgeInsets.zero,
             content: Shortcuts(
               shortcuts: {
-                LogicalKeySet(LogicalKeyboardKey.f4):
-                const ActivateIntent(),
+                LogicalKeySet(LogicalKeyboardKey.f4): const ActivateIntent(),
               },
               child: Actions(
                 actions: {
@@ -122,8 +120,7 @@ class _ZFormDialogState extends State<ZFormDialog> {
                   child: Container(
                     margin: EdgeInsets.zero,
                     padding: const EdgeInsets.all(5),
-                    width:
-                    widget.width ?? MediaQuery.sizeOf(context).width * .4,
+                    width: widget.width ?? MediaQuery.sizeOf(context).width * .4,
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: Theme.of(context).colorScheme.primary,
@@ -152,12 +149,9 @@ class _ZFormDialogState extends State<ZFormDialog> {
                             child: widget.child,
                           ),
                         ),
-
-                        // Inline error banner
                         if (widget.errorMessage != null &&
                             widget.errorMessage!.isNotEmpty)
                           _buildErrorBanner(context, widget.errorMessage!),
-
                         if (widget.isActionTrue) buildAction(context, canPress),
                       ],
                     ),
@@ -210,9 +204,7 @@ class _ZFormDialogState extends State<ZFormDialog> {
               ),
             ],
           ),
-          Row(
-            children: [widget.expandedAction ?? const Text("")],
-          ),
+          Row(children: [widget.expandedAction ?? const Text("")]),
         ],
       ),
     );
@@ -239,8 +231,7 @@ class _ZFormDialogState extends State<ZFormDialog> {
                       widget.icon != null
                           ? Icon(
                         widget.icon,
-                        color:
-                        Theme.of(context).colorScheme.secondary,
+                        color: Theme.of(context).colorScheme.secondary,
                         size: 24,
                       )
                           : const SizedBox(),
@@ -258,13 +249,26 @@ class _ZFormDialogState extends State<ZFormDialog> {
                     ],
                   ),
                 ),
-                InkWell(
-                  onTap: canPress ? () => Navigator.of(context).pop() : null,
-                  child: Padding(
-                    padding: const EdgeInsets.all(5.0),
-                    child: widget.expandedHeader ??
-                        const Icon(Icons.close, size: 23),
-                  ),
+
+                // ── NEW: headerLeading slot + close button ──────────
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.headerLeading != null)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: widget.headerLeading,
+                      ),
+                    InkWell(
+                      onTap:
+                      canPress ? () => Navigator.of(context).pop() : null,
+                      child: Padding(
+                        padding: const EdgeInsets.all(5.0),
+                        child: widget.expandedHeader ??
+                            const Icon(Icons.close, size: 23),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

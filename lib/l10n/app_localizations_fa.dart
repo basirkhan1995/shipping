@@ -2498,4 +2498,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get pcs => 'دانه';
+
+  @override
+  String get find => 'پیدا کردن';
+
+  @override
+  String get fetching => 'در حال یافتن...';
+
+  @override
+  String get addNew => 'ثبت جدید';
 }

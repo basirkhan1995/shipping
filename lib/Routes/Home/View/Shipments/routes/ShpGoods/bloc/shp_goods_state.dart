@@ -6,24 +6,43 @@ sealed class ShpGoodsState extends Equatable {
 
 final class ShpGoodsInitial extends ShpGoodsState {
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
-final class ShpGoodsLoadingState extends ShpGoodsState{
+final class ShpGoodsLoadingState extends ShpGoodsState {
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
-final class ShpGoodsLoadedState extends ShpGoodsState{
+final class ShpGoodsSuccessState extends ShpGoodsState {
+  @override
+  List<Object?> get props => [];
+}
+
+final class ShpGoodsLoadedState extends ShpGoodsState {
   final List<GoodsModel> goods;
   const ShpGoodsLoadedState(this.goods);
   @override
-  List<Object> get props => [goods];
+  List<Object?> get props => [goods];
 }
 
-final class ShpGoodsErrorState extends ShpGoodsState{
+final class ShpGoodsFetchedByIdState extends ShpGoodsState {
+  final GoodsModel goods;
+  const ShpGoodsFetchedByIdState(this.goods);
+  @override
+  List<Object?> get props => [goods];
+}
+
+final class ShpGoodsNotFoundState extends ShpGoodsState {
+  final int id;
+  const ShpGoodsNotFoundState(this.id);
+  @override
+  List<Object?> get props => [id];
+}
+
+final class ShpGoodsErrorState extends ShpGoodsState {
   final String error;
   const ShpGoodsErrorState(this.error);
   @override
-  List<Object> get props => [error];
+  List<Object?> get props => [error];
 }

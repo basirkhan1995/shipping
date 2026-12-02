@@ -2507,4 +2507,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcs => 'Pcs';
+
+  @override
+  String get find => 'Find';
+
+  @override
+  String get fetching => 'Fetching...';
+
+  @override
+  String get addNew => 'Add New';
 }

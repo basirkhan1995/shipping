@@ -8,45 +8,66 @@ part 'shp_goods_state.dart';
 
 class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
   final Repositories repo;
+
   ShpGoodsBloc(this.repo) : super(ShpGoodsInitial()) {
-    on<LoadGoodsEvent>(_onLoadById);
+    on<LoadGoodsEvent>(_onLoad);
+    on<FetchGoodsByIdEvent>(_onFetchById);
     on<AddGoodsEvent>(_onAdd);
     on<UpdateGoodsEvent>(_onUpdate);
   }
 
-  Future<void> _onLoadById(LoadGoodsEvent event, Emitter<ShpGoodsState> emit) async {
+  Future<void> _onLoad(LoadGoodsEvent _, Emitter<ShpGoodsState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
-      final res = await repo.getGoods(id: event.id);
-      emit(ShpGoodsLoadedState(res));
+      final list = await repo.getGoods();
+      emit(ShpGoodsLoadedState(list));
     } catch (e) {
       emit(ShpGoodsErrorState(e.toString()));
     }
   }
 
-  Future<void> _onAdd(AddGoodsEvent event, Emitter<ShpGoodsState> emit) async {
-    final prev = state;
+  Future<void> _onFetchById(
+      FetchGoodsByIdEvent e, Emitter<ShpGoodsState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
-      final res = await repo.addGoods(newItem: event.request);
-      final success = res['success'] == true || res['status'] == 'success';
+      final g = await repo.getGoodsById(e.id);
+      if (g == null) {
+        emit(ShpGoodsNotFoundState(e.id));
+      } else {
+        emit(ShpGoodsFetchedByIdState(g));
+      }
+    } catch (err) {
+      emit(ShpGoodsErrorState(err.toString()));
+    }
+  }
 
-      if (!success) {
-        emit(ShpGoodsErrorState(res['message']?.toString() ?? 'Add failed'));
-        if (prev is ShpGoodsLoadedState) emit(prev);
+  Future<void> _onAdd(AddGoodsEvent e, Emitter<ShpGoodsState> emit) async {
+    emit(ShpGoodsLoadingState());
+    try {
+      final res = await repo.addGoods(newItem: e.request);
+      if(res['msg'] == "success"){{
+         emit(ShpGoodsSuccessState());
+      }}else{
+        emit(ShpGoodsErrorState(e.toString()));
         return;
       }
-
-      // Reload from server to keep list in sync
-      final goods = await repo.getGoods();
-      emit(ShpGoodsLoadedState(goods));
-    } catch (e) {
-      emit(ShpGoodsErrorState(e.toString()));
-      if (prev is ShpGoodsLoadedState) emit(prev);
+    } catch (err) {
+      emit(ShpGoodsErrorState(err.toString()));
     }
   }
 
-  Future<void> _onUpdate(UpdateGoodsEvent event, Emitter<ShpGoodsState> emit) async {
-    // Same shape as _onAdd, but calls repo.updateGoods(event.request)
+  Future<void> _onUpdate(UpdateGoodsEvent e, Emitter<ShpGoodsState> emit) async {
+    emit(ShpGoodsLoadingState());
+    try {
+      final res = await repo.updateGoods(newItem: e.request);
+      if(res['msg'] != "success"){{
+        emit(ShpGoodsSuccessState());
+      }}else{
+        emit(ShpGoodsErrorState(e.toString()));
+        return;
+      }
+    } catch (err) {
+      emit(ShpGoodsErrorState(err.toString()));
+    }
   }
 }

@@ -3688,6 +3688,26 @@ class Repositories {
     );
   }
 
+  Future<GoodsModel?> getGoodsById(int id, {CancelToken? cancelToken}) async {
+    final response = await _api.get(
+      endpoint: '/shipment/items.php',
+      cancelToken: cancelToken,
+      queryParams: { "id": id },
+    );
+
+    final dynamic body = response.data;
+
+    if (body is Map<String, dynamic>) {
+      final dynamic inner = body['data'] ?? body;
+      if (inner is Map<String, dynamic>) return GoodsModel.fromJson(inner);
+      if (inner is List && inner.isNotEmpty) {
+        final first = inner.first;
+        if (first is Map<String, dynamic>) return GoodsModel.fromJson(first);
+      }
+    }
+    return null;
+  }
+
   Future<Map<String, dynamic>> addGoods({
     required AddItemRequest newItem,
   }) async {

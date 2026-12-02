@@ -4941,6 +4941,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pcs'**
   String get pcs;
+
+  /// No description provided for @find.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get find;
+
+  /// No description provided for @fetching.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching...'**
+  String get fetching;
+
+  /// No description provided for @addNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New'**
+  String get addNew;
 }
 
 class _AppLocalizationsDelegate
