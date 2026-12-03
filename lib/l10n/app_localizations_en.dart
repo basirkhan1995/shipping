@@ -2516,4 +2516,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addNew => 'Add New';
+
+  @override
+  String get receiptNo => 'Receipt No.';
+
+  @override
+  String get totalCbm => 'Total CBM';
 }

@@ -822,5 +822,7 @@
   "pcs": "Pcs",
   "find": "Find",
   "fetching": "Fetching...",
-  "addNew": "Add New"
+  "addNew": "Add New",
+  "receiptNo": "Receipt No.",
+  "totalCbm": "Total CBM"
 }

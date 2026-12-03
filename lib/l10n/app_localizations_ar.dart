@@ -2505,4 +2505,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addNew => 'ثبت جدید';
+
+  @override
+  String get receiptNo => 'نمبر سند';
+
+  @override
+  String get totalCbm => 'کل حجم';
 }

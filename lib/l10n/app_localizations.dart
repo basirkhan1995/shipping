@@ -4959,6 +4959,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add New'**
   String get addNew;
+
+  /// No description provided for @receiptNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt No.'**
+  String get receiptNo;
+
+  /// No description provided for @totalCbm.
+  ///
+  /// In en, this message translates to:
+  /// **'Total CBM'**
+  String get totalCbm;
 }
 
 class _AppLocalizationsDelegate

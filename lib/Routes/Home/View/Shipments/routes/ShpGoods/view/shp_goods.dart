@@ -240,9 +240,10 @@ class _DesktopViewState extends State<_DesktopView> {
   }
 
   Widget _buildTableHeader(ColorScheme color, TextTheme textTheme) {
+    final tr = AppLocalizations.of(context)!;
     final style = textTheme.titleSmall?.copyWith(
       letterSpacing: 0.8,
-      fontSize: 13,
+      fontSize: 12,
       fontWeight: FontWeight.bold,
     );
     return Container(
@@ -252,21 +253,21 @@ class _DesktopViewState extends State<_DesktopView> {
       ),
       child: Row(
         children: [
-          SizedBox(width: 100, child: Text('RECEIPT #', style: style)),
-          SizedBox(width: 200, child: Text('CUSTOMER', style: style)),
-          SizedBox(width: 150, child: Text('REFERRAL', style: style)),
-          Expanded(child: Text('REMARKS', style: style)),
-          SizedBox(
-            width: 90,
-            child: Text('QTY', style: style, textAlign: TextAlign.end),
-          ),
+          SizedBox(width: 100, child: Text(tr.receiptNo.toUpperCase(), style: style)),
+          SizedBox(width: 200, child: Text(tr.customer.toUpperCase(), style: style)),
+          SizedBox(width: 150, child: Text(tr.referralCode.toUpperCase(), style: style)),
+          Expanded(child: Text(tr.remark.toUpperCase(), style: style)),
           SizedBox(
             width: 100,
-            child: Text('CBM', style: style, textAlign: TextAlign.end),
+            child: Text(tr.totalQty.toUpperCase(), style: style, textAlign: TextAlign.center),
           ),
           SizedBox(
-            width: 110,
-            child: Text('WEIGHT', style: style, textAlign: TextAlign.end),
+            width: 120,
+            child: Text(tr.totalCbm.toUpperCase(), style: style, textAlign: TextAlign.center),
+          ),
+          SizedBox(
+            width: 130,
+            child: Text(tr.totalWeight.toUpperCase(), style: style, textAlign: TextAlign.center),
           ),
         ],
       ),
@@ -281,7 +282,7 @@ class _DesktopViewState extends State<_DesktopView> {
         }
       },
       builder: (context, state) {
-        // List-only loading: shimmer
+
         if (state is ShpGoodsInitial ||
             state is ShpGoodsReceivingsLoadingState) {
           return Center(
@@ -382,7 +383,7 @@ class _ReceiptRow extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Row(
         children: [
           cell('#${receipt.receivingNo}', width: 100, weight: FontWeight.w700),
@@ -412,12 +413,12 @@ class _ReceiptRow extends StatelessWidget {
             ),
           ),
           cell(receipt.totalQty,
-              width: 90, align: TextAlign.end, weight: FontWeight.bold),
+              width: 100, align: TextAlign.center, weight: FontWeight.bold),
           cell(receipt.totalCbm,
-              width: 100, align: TextAlign.end, weight: FontWeight.w700,
+              width: 120, align: TextAlign.center, weight: FontWeight.w700,
               textColor: color.primary),
           cell('${receipt.totalWeight} kg',
-              width: 110, align: TextAlign.end, weight: FontWeight.w700),
+              width: 130, align: TextAlign.center, weight: FontWeight.w700),
         ],
       ),
     );
