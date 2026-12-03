@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Other/responsive_widget.dart';
+import 'package:shipping/Features/Widgets/no_data_widget.dart';
+import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/goods_rece_model.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/view/shp_goods_form.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 import '../bloc/shp_goods_bloc.dart';
@@ -19,9 +22,35 @@ class ShpGoodsView extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// MOBILE  — minimal: Add-Item button only
-// -----------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// Shared helpers
+// ─────────────────────────────────────────────────────────────────────────────
+void _openAddForm(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => BlocProvider.value(
+      value: context.read<ShpGoodsBloc>(),
+      child: const ShpGoodsForm(),
+    ),
+  );
+}
+
+/// Opens the form in edit mode: pre-fills the ID and triggers fetch.
+void _openEditForm(BuildContext context, int receivingNo) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => BlocProvider.value(
+      value: context.read<ShpGoodsBloc>(),
+      child: ShpGoodsForm(initialId: receivingNo),
+    ),
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MOBILE
+// ─────────────────────────────────────────────────────────────────────────────
 class _MobileView extends StatelessWidget {
   const _MobileView();
 
@@ -34,7 +63,6 @@ class _MobileView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── Add Item button (only active action for now) ────────────────
           SizedBox(
             width: double.infinity,
             child: ZOutlineButton(
@@ -43,58 +71,63 @@ class _MobileView extends StatelessWidget {
               onPressed: () => _openAddForm(context),
             ),
           ),
-
-          // ── Everything else is intentionally disabled until view is
-          //    confirmed. Uncomment when ready. ──────────────────────────
-
-          // const SizedBox(height: 12),
-          // Expanded(
-          //   child: BlocBuilder<ShpGoodsBloc, ShpGoodsState>(
-          //     builder: (context, state) {
-          //       if (state is ShpGoodsLoadingState || state is ShpGoodsInitial) {
-          //         return Center(
-          //           child: UniversalShimmer.dataList(
-          //             itemCount: 6,
-          //             numberOfColumns: 3,
-          //           ),
-          //         );
-          //       }
-          //       if (state is ShpGoodsErrorState) {
-          //         return _GoodsErrorView(message: state.error);
-          //       }
-          //       if (state is ShpGoodsLoadedState) {
-          //         if (state.goods.isEmpty) {
-          //           return Center(
-          //             child: NoDataWidget(
-          //               title: 'No items found',
-          //               message: 'There are no goods matching your filters.',
-          //               enableAction: false,
-          //             ),
-          //           );
-          //         }
-          //         return ListView.separated(
-          //           padding: const EdgeInsets.symmetric(vertical: 8),
-          //           itemCount: state.goods.length,
-          //           separatorBuilder: (_, _) => const SizedBox(height: 10),
-          //           itemBuilder: (context, i) => _GoodsCard(
-          //             good: state.goods[i],
-          //             compact: true,
-          //           ),
-          //         );
-          //       }
-          //       return const SizedBox.shrink();
-          //     },
-          //   ),
-          // ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: BlocBuilder<ShpGoodsBloc, ShpGoodsState>(
+              builder: (context, state) {
+                if (state is ShpGoodsLoadingState ||
+                    state is ShpGoodsInitial) {
+                  return Center(
+                    child: UniversalShimmer.dataList(
+                      itemCount: 6,
+                      numberOfColumns: 3,
+                    ),
+                  );
+                }
+                if (state is ShpGoodsErrorState) {
+                  return _GoodsErrorView(
+                    message: state.error,
+                    onRetry: () =>
+                        context.read<ShpGoodsBloc>().add(const LoadGoodsEvent()),
+                  );
+                }
+                if (state is ShpGoodsReceivingsLoadedState) {
+                  if (state.receivings.isEmpty) {
+                    return const Center(
+                      child: NoDataWidget(
+                        title: 'No receipts',
+                        message: 'There are no goods receipts yet.',
+                        enableAction: false,
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: state.receivings.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, i) {
+                      final r = state.receivings[i];
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => _openEditForm(context, r.receivingNo),
+                        child: _ReceiptCard(receipt: r),
+                      );
+                    },
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-// -----------------------------------------------------------------------------
-// DESKTOP / TABLET  — minimal: Add-Item button only
-// -----------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// DESKTOP / TABLET
+// ─────────────────────────────────────────────────────────────────────────────
 class _DesktopView extends StatefulWidget {
   const _DesktopView();
 
@@ -103,46 +136,29 @@ class _DesktopView extends StatefulWidget {
 }
 
 class _DesktopViewState extends State<_DesktopView> {
-  // ── All previous state (filters, search, reload) disabled for now ──────
-  // final TextEditingController _searchCtrl = TextEditingController();
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<ShpGoodsBloc>().add(const LoadGoodsEvent());
+      }
+    });
+  }
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   WidgetsBinding.instance.addPostFrameCallback((_) {
-  //     if (mounted) _reload();
-  //   });
-  // }
-
-  // @override
-  // void dispose() {
-  //   _searchCtrl.dispose();
-  //   super.dispose();
-  // }
-
-  // bool get _hasActiveFilters => _searchCtrl.text.trim().isNotEmpty;
-
-  // void _reload() {
-  //   context.read<ShpGoodsBloc>().add(LoadGoodsEvent());
-  // }
-
-  // void _clearFilters() {
-  //   setState(() => _searchCtrl.clear());
-  //   _reload();
-  // }
+  void _reload() => context.read<ShpGoodsBloc>().add(const LoadGoodsEvent());
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final color = Theme.of(context).colorScheme;
-    final tr = AppLocalizations.of(context)!;
+    final color     = Theme.of(context).colorScheme;
+    final tr        = AppLocalizations.of(context)!;
 
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── Header: title + Add Item only ───────────────────────────────
           Row(
             children: [
               Expanded(
@@ -158,7 +174,7 @@ class _DesktopViewState extends State<_DesktopView> {
                       ),
                     ),
                     Text(
-                      'GOODS REGISTERED IN STORAGE',
+                      'GOODS RECEIPTS REGISTERED IN STORAGE',
                       style: textTheme.bodySmall?.copyWith(
                         color: color.outline,
                         fontSize: 11,
@@ -168,24 +184,12 @@ class _DesktopViewState extends State<_DesktopView> {
                   ],
                 ),
               ),
-
-              // Disabled until view is confirmed:
-              // if (_hasActiveFilters) ...[
-              //   _GoodsPillButton(
-              //     icon: Icons.filter_alt_off_outlined,
-              //     label: tr.clearFilters,
-              //     onPressed: _clearFilters,
-              //   ),
-              //   const SizedBox(width: 8),
-              // ],
-              // _GoodsPillButton(
-              //   icon: Icons.refresh,
-              //   label: tr.refresh,
-              //   onPressed: _reload,
-              // ),
-              // const SizedBox(width: 8),
-
-              // ── The only active action ─────────────────────────────────
+              _GoodsPillButton(
+                icon: Icons.refresh,
+                label: tr.refresh,
+                onPressed: _reload,
+              ),
+              const SizedBox(width: 8),
               _GoodsPillButton(
                 icon: Icons.add,
                 label: tr.addItem,
@@ -193,44 +197,340 @@ class _DesktopViewState extends State<_DesktopView> {
               ),
             ],
           ),
-
-          // ── Filters / table / list all disabled for now ────────────────
-          // const SizedBox(height: 14),
-          // _buildFilters(color, textTheme),
-          // const SizedBox(height: 12),
-          // _buildTableHeader(color, textTheme),
-          // const SizedBox(height: 6),
-          // Expanded(child: _buildBody(color)),
+          const SizedBox(height: 14),
+          _buildTableHeader(color, textTheme),
+          const SizedBox(height: 6),
+          Expanded(child: _buildBody(color)),
         ],
       ),
     );
   }
 
-// ── Disabled widgets kept for later (commented) ─────────────────────────
-// Widget _buildFilters(ColorScheme color, TextTheme textTheme) { ... }
-// Widget _buildTableHeader(ColorScheme color, TextTheme textTheme) { ... }
-// Widget _buildBody(ColorScheme color) { ... }
-// Widget _buildList(List<GoodsModel> goods, ColorScheme color) { ... }
-// void _openDetails(GoodsModel good) { ... }
+  Widget _buildTableHeader(ColorScheme color, TextTheme textTheme) {
+    final style = textTheme.titleSmall?.copyWith(
+      letterSpacing: 0.8,
+      fontSize: 13,
+      fontWeight: FontWeight.bold,
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: color.primary, width: 1.3)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(width: 100, child: Text('RECEIPT #', style: style)),
+          SizedBox(width: 200, child: Text('CUSTOMER', style: style)),
+          SizedBox(width: 150, child: Text('REFERRAL', style: style)),
+          Expanded(child: Text('REMARKS', style: style)),
+          SizedBox(
+            width: 90,
+            child: Text('QTY', style: style, textAlign: TextAlign.end),
+          ),
+          SizedBox(
+            width: 100,
+            child: Text('CBM', style: style, textAlign: TextAlign.end),
+          ),
+          SizedBox(
+            width: 110,
+            child: Text('WEIGHT', style: style, textAlign: TextAlign.end),
+          ),
+          // Removed the trailing 40px spacer — no more action column
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody(ColorScheme color) {
+    return BlocBuilder<ShpGoodsBloc, ShpGoodsState>(
+      builder: (context, state) {
+        if (state is ShpGoodsLoadingState || state is ShpGoodsInitial) {
+          return Center(
+            child: UniversalShimmer.dataList(
+              itemCount: 8,
+              numberOfColumns: 7,
+            ),
+          );
+        }
+        if (state is ShpGoodsErrorState) {
+          return _GoodsErrorView(message: state.error, onRetry: _reload);
+        }
+        if (state is ShpGoodsReceivingsLoadedState) {
+          if (state.receivings.isEmpty) {
+            return const Center(
+              child: NoDataWidget(
+                title: 'No receipts',
+                message: 'There are no goods receipts yet.',
+                enableAction: false,
+              ),
+            );
+          }
+          return _buildList(state.receivings, color);
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+
+  Widget _buildList(List<GoodsReceivingModel> receivings, ColorScheme color) {
+    final hover = color.primary.withValues(alpha: .07);
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: receivings.length,
+      separatorBuilder: (_, _) => Divider(
+        height: 1,
+        color: color.outlineVariant.withValues(alpha: .2),
+      ),
+      itemBuilder: (context, index) {
+        final r = receivings[index];
+        return Material(
+          color: index.isOdd
+              ? color.outline.withValues(alpha: .045)
+              : Colors.transparent,
+          child: InkWell(
+            hoverColor: hover,
+            highlightColor: hover,
+            onTap: () => _openEditForm(context, r.receivingNo),
+            child: _ReceiptRow(receipt: r),
+          ),
+        );
+      },
+    );
+  }
 }
 
-// -----------------------------------------------------------------------------
-// SHARED — opens the add form in a dialog
-// -----------------------------------------------------------------------------
-void _openAddForm(BuildContext context) {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => BlocProvider.value(
-      value: context.read<ShpGoodsBloc>(),
-      child: const ShpGoodsForm(),
-    ),
-  );
+// ─────────────────────────────────────────────────────────────────────────────
+// ROW — no trailing 3-dot
+// ─────────────────────────────────────────────────────────────────────────────
+class _ReceiptRow extends StatelessWidget {
+  final GoodsReceivingModel receipt;
+  const _ReceiptRow({required this.receipt});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme;
+    final text  = Theme.of(context).textTheme;
+
+    Widget cell(
+        String v, {
+          double? width,
+          TextAlign align = TextAlign.start,
+          FontWeight? weight,
+          Color? textColor,
+        }) {
+      final child = Text(
+        v.isEmpty ? '—' : v,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: align,
+        style: text.bodySmall?.copyWith(
+          fontSize: 13,
+          fontWeight: weight,
+          color: textColor ?? color.onSurface,
+        ),
+      );
+      return width == null
+          ? Expanded(child: child)
+          : SizedBox(width: width, child: child);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      child: Row(
+        children: [
+          cell('#${receipt.receivingNo}', width: 100, weight: FontWeight.w700),
+
+          SizedBox(
+            width: 200,
+            child: Text(
+              receipt.fullName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodySmall?.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: color.onSurface,
+              ),
+            ),
+          ),
+
+          cell(receipt.customerCode, width: 150),
+
+          Expanded(
+            child: Text(
+              receipt.itrRemarks.isEmpty ? '—' : receipt.itrRemarks,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodySmall?.copyWith(
+                fontSize: 13,
+                color: color.onSurfaceVariant,
+              ),
+            ),
+          ),
+
+          cell(receipt.totalQty,
+              width: 90, align: TextAlign.end, weight: FontWeight.bold),
+          cell(receipt.totalCbm,
+              width: 100, align: TextAlign.end, weight: FontWeight.w700,
+              textColor: color.primary),
+          cell('${receipt.totalWeight} kg',
+              width: 110, align: TextAlign.end, weight: FontWeight.w700),
+
+          // Removed: trailing SizedBox(width: 40) + IconButton
+        ],
+      ),
+    );
+  }
 }
 
-// -----------------------------------------------------------------------------
-// REUSABLE HEADER PILL BUTTON (kept — used by Add Item)
-// -----------------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────────────
+// MOBILE CARD (kept unchanged, just visually tappable via parent InkWell)
+// ─────────────────────────────────────────────────────────────────────────────
+class _ReceiptCard extends StatelessWidget {
+  final GoodsReceivingModel receipt;
+  const _ReceiptCard({required this.receipt});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(height: 5, color: scheme.primary.withValues(alpha: .7)),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Receipt #${receipt.receivingNo}',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: scheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        receipt.customerCode,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Icon(Icons.person_outline,
+                        size: 14, color: scheme.primary),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        receipt.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: scheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (receipt.itrRemarks.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    receipt.itrRemarks,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _kv(context, 'Total Qty', receipt.totalQty),
+                    ),
+                    Expanded(
+                      child: _kv(context, 'Total CBM', receipt.totalCbm,
+                          highlight: true),
+                    ),
+                    Expanded(
+                      child: _kv(context, 'Weight',
+                          '${receipt.totalWeight} kg'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _kv(BuildContext context, String k, String v,
+      {bool highlight = false}) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          k,
+          style: TextStyle(
+            fontSize: 10,
+            color: scheme.onSurfaceVariant,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          v,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: highlight ? FontWeight.w700 : FontWeight.w600,
+            color: highlight ? scheme.primary : scheme.onSurface,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HEADER PILL BUTTON (unchanged)
+// ─────────────────────────────────────────────────────────────────────────────
 class _GoodsPillButton extends StatefulWidget {
   final IconData icon;
   final String label;
@@ -251,12 +551,12 @@ class _GoodsPillButtonState extends State<_GoodsPillButton> {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme;
+    final color     = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return InkWell(
       onTap: widget.onPressed,
-      onHover: (value) => setState(() => _hover = value),
+      onHover: (v) => setState(() => _hover = v),
       borderRadius: BorderRadius.circular(20),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
@@ -283,6 +583,46 @@ class _GoodsPillButtonState extends State<_GoodsPillButton> {
                 fontWeight: FontWeight.w600,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ERROR VIEW (unchanged)
+// ─────────────────────────────────────────────────────────────────────────────
+class _GoodsErrorView extends StatelessWidget {
+  final String message;
+  final VoidCallback? onRetry;
+
+  const _GoodsErrorView({required this.message, this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline, size: 44, color: color.error),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: color.onSurfaceVariant),
+            ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 16),
+              ZOutlineButton(
+                label: const Text('Try again'),
+                icon: Icons.refresh,
+                onPressed: onRetry!,
+              ),
+            ],
           ],
         ),
       ),

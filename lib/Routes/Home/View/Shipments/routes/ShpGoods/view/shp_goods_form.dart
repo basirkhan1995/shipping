@@ -25,14 +25,15 @@ import '../bloc/shp_goods_bloc.dart';
 import '../model/shp_goods_model.dart';
 
 class ShpGoodsForm extends StatelessWidget {
-  const ShpGoodsForm({super.key});
+  final int? initialId;
+  const ShpGoodsForm({super.key,this.initialId});
 
   @override
   Widget build(BuildContext context) {
-    return const ResponsiveLayout(
-      mobile: _ShpGoodsFormBody(),
-      tablet: _ShpGoodsFormBody(),
-      desktop: _ShpGoodsFormBody(),
+    return ResponsiveLayout(
+      mobile: _ShpGoodsFormBody(initialId),
+      tablet: _ShpGoodsFormBody(initialId),
+      desktop: _ShpGoodsFormBody(initialId),
     );
   }
 }
@@ -162,7 +163,8 @@ class _ItemRowControllers {
 // Form body
 // ─────────────────────────────────────────────────────────────────────────────
 class _ShpGoodsFormBody extends StatefulWidget {
-  const _ShpGoodsFormBody();
+  final int? initialId;
+  const _ShpGoodsFormBody(this.initialId);
 
   @override
   State<_ShpGoodsFormBody> createState() => _ShpGoodsFormBodyState();
@@ -197,7 +199,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   bool _isSubmitting = false;
   bool _showFetchBar = false;
 
-  // ✅ Print-related state (was declared at the bottom; moved here for clarity)
   GoodsModel? _lastFetched;
   int? _pendingServerId;
 
@@ -214,6 +215,16 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         '${now.month.toString().padLeft(2, '0')}-'
         '${now.day.toString().padLeft(2, '0')}';
     _addRow(focus: false);
+
+
+    final initial = widget.initialId;
+    if (initial != null && initial > 0) {
+      _idCtrl.text   = '$initial';
+      _showFetchBar  = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _fetchById();
+      });
+    }
   }
 
   @override

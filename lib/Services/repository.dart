@@ -6,6 +6,7 @@ import 'package:http/http.dart' hide MultipartFile;
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/goods_rece_model.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/shp_goods_model.dart';
 import 'package:shipping/Services/config.dart';
 import '../Routes/Auth/model/token.dart';
@@ -3669,21 +3670,18 @@ class Repositories {
   }
 
   ///Shipping -----------------------------------------------------------------
-  Future<List<GoodsModel>> getGoods({
+  Future<List<GoodsReceivingModel>> getGoods({
      int? id,
     CancelToken? cancelToken,
   }) async {
     final response = await _api.get(
-      endpoint: '/shipment/items.php',
+      endpoint: '/shipment/receivings.php',
       cancelToken: cancelToken,
-      queryParams: {
-        "id": id,
-      }
     );
 
     return _parseList(
       response.data,
-      GoodsModel.fromJson,
+      GoodsReceivingModel.fromJson,
       fallback: 'Failed to load containers',
     );
   }

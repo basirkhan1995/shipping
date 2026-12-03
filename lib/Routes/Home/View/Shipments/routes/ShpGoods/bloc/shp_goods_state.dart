@@ -13,6 +13,12 @@ final class ShpGoodsLoadingState extends ShpGoodsState {
   @override
   List<Object?> get props => [];
 }
+final class ShpGoodsReceivingsLoadedState extends ShpGoodsState {
+  final List<GoodsReceivingModel> receivings;
+  const ShpGoodsReceivingsLoadedState(this.receivings);
+  @override
+  List<Object?> get props => [receivings];
+}
 
 final class ShpGoodsSuccessState extends ShpGoodsState {
   @override
@@ -20,7 +26,7 @@ final class ShpGoodsSuccessState extends ShpGoodsState {
 }
 
 final class ShpGoodsLoadedState extends ShpGoodsState {
-  final List<GoodsModel> goods;
+  final List<GoodsReceivingModel> goods;
   const ShpGoodsLoadedState(this.goods);
   @override
   List<Object?> get props => [goods];

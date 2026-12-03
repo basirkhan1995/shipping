@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/goods_rece_model.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/shp_goods_model.dart';
 import 'package:shipping/Services/repository.dart';
 
@@ -20,7 +21,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
     emit(ShpGoodsLoadingState());
     try {
       final list = await repo.getGoods();
-      emit(ShpGoodsLoadedState(list));
+      emit(ShpGoodsReceivingsLoadedState(list));
     } catch (e) {
       emit(ShpGoodsErrorState(e.toString()));
     }
