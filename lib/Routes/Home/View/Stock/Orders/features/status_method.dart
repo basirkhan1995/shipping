@@ -349,7 +349,7 @@ class _StatusDotIndicatorState extends State<StatusDotIndicator>
           SizedBox(width: widget.spacing),
         ],
         Padding(
-          padding: const EdgeInsets.only(bottom: 4,top: 0,right: 0,left: 0),
+          padding: const EdgeInsets.only(bottom: 0,top: 0,right: 0,left: 0),
           child: dot,
         ),
         if (!isBefore) ...[

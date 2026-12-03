@@ -78,8 +78,6 @@ class _DesktopViewState extends State<_DesktopView> {
     _TypeOption('CHWL'),
     _TypeOption('INCM'),
     _TypeOption('XPNS'),
-    // _TypeOption('GLDR'),
-    // _TypeOption('GLCR'),
     _TypeOption('ATAT'),
     _TypeOption('CRFX'),
     _TypeOption('BULK'),
@@ -1381,17 +1379,10 @@ class _TransactionRowWidget extends StatelessWidget {
                 ],
               ),
             ),
-
-            SizedBox(width: 10),
-            SizedBox(
-                width: 130,
-                child: StatusDotIndicator(status: row.statusText,showText: true,size: 13)),
-
             // ── STATUS ──────────────────────────────────────────
-            // SizedBox(
-            //   width: 110,
-            //   child: _StatusPill(row: row),
-            // ),
+            SizedBox(
+                width: 140,
+                child: StatusDotIndicator(status: row.statusText,showText: true,size: 13)),
           ],
         ),
       ),

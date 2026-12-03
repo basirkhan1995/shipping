@@ -202,8 +202,7 @@ class CashTxnVoucherPrintSettings extends PrintServices {
     final subject = data.subjectLine;
     final contra = data.contraLine;
 
-    final amountStr =
-        subject?.amountDisplay ?? contra?.amountDisplay ?? '0.00';
+    final amountStr = subject?.amountDisplay ?? contra?.amountDisplay ?? '0.00';
     final ccy = (subject?.ccy ?? contra?.ccy ?? '').toUpperCase();
     final ccyWord = _currencyWord(ccy, language);
 
@@ -357,7 +356,7 @@ class CashTxnVoucherPrintSettings extends PrintServices {
                 ),
               ),
 
-              pw.SizedBox(height: isRtl ? 5 : 8),
+              pw.SizedBox(height: isRtl ? 12 : 15),
 
               // ── Signatures ───────────────────────────────
               _signatures(data, language, isRtl),
@@ -459,7 +458,7 @@ class CashTxnVoucherPrintSettings extends PrintServices {
                   textDirection: pw.TextDirection.ltr,
                   child: zText(
                     text: value,
-                    fontSize: isRtl ? 8 : 8.5,
+                    fontSize: isRtl ? 8 : 8,
                     color: PdfColors.grey700,
                   ),
                 ),
@@ -580,19 +579,21 @@ class CashTxnVoucherPrintSettings extends PrintServices {
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
         block(
-          tr(text: 'createdBy', tr: language),
-          data.makerName ?? '___________',
+          tr(text: 'accountHolder', tr: language),
+          holder,
         ),
         pw.SizedBox(width: isRtl ? 15 : 20),
+
         block(
           tr(text: 'cashier', tr: language),
           data.checkerName ?? '___________',
         ),
         pw.SizedBox(width: isRtl ? 15 : 20),
         block(
-          tr(text: 'accountHolder', tr: language),
-          holder,
+          tr(text: 'authorizedBy', tr: language),
+          data.makerName ?? '___________',
         ),
+
       ],
     );
   }

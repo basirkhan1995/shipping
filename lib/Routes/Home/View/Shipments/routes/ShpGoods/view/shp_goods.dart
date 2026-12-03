@@ -312,7 +312,10 @@ class _DesktopViewState extends State<_DesktopView> {
           const SizedBox(height: 10),
 
           // ── Table header ───────────────────────────────────────
-          _buildTableHeader(color, textTheme),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: _buildTableHeader(color, textTheme),
+          ),
           const SizedBox(height: 6),
 
           // ── Body (list + totals) ───────────────────────────────
@@ -350,17 +353,17 @@ class _DesktopViewState extends State<_DesktopView> {
           SizedBox(
             width: 100,
             child: Text(tr.totalQty.toUpperCase(),
-                style: style, textAlign: TextAlign.center),
+                style: style, textAlign: TextAlign.end),
           ),
           SizedBox(
             width: 120,
             child: Text(tr.totalCbm.toUpperCase(),
-                style: style, textAlign: TextAlign.center),
+                style: style, textAlign: TextAlign.end),
           ),
           SizedBox(
             width: 130,
             child: Text(tr.totalWeight.toUpperCase(),
-                style: style, textAlign: TextAlign.center),
+                style: style, textAlign: TextAlign.end),
           ),
         ],
       ),
@@ -593,7 +596,7 @@ class _ReceiptRow extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       child: Row(
         children: [
           cell('#${receipt.receivingNo}', width: 100, weight: FontWeight.w700),
@@ -622,13 +625,9 @@ class _ReceiptRow extends StatelessWidget {
               ),
             ),
           ),
-          cell(receipt.totalQty,
-              width: 100, align: TextAlign.center, weight: FontWeight.bold),
-          cell(receipt.totalCbm,
-              width: 120, align: TextAlign.center, weight: FontWeight.w700,
-              textColor: color.primary),
-          cell('${receipt.totalWeight} kg',
-              width: 130, align: TextAlign.center, weight: FontWeight.w700),
+          cell(receipt.totalQty, width: 100, align: TextAlign.end, weight: FontWeight.bold),
+          cell(receipt.totalCbm, width: 120, align: TextAlign.end, weight: FontWeight.w700, textColor: color.primary),
+          cell('${receipt.totalWeight} kg', width: 130, align: TextAlign.end, weight: FontWeight.w700),
         ],
       ),
     );

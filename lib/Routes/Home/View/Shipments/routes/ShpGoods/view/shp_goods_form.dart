@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/PrintSettings/report_model.dart';
 
 import '../../../../../../../Features/Date/shamsi_converter.dart';           // ✅ toFullDateTime
+import '../../../../../../../Features/Date/z_datefield.dart';
 import '../../../../../../../Features/Other/form_dialog.dart';
 import '../../../../../../../Features/Other/generic_textfield.dart';
 import '../../../../../../../Features/Other/responsive_widget.dart';
@@ -775,7 +776,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       },
       child: ZFormDialog(
         title:
-        isEdit ? '${tr.update.toUpperCase()} #$_editingId' : tr.goodsReceipt,
+        isEdit ? '${tr.update.toUpperCase()} #$_editingId' : tr.goodsReceipt.toUpperCase(),
         icon: isEdit ? Icons.edit_outlined : Icons.inventory_2_outlined,
         width: MediaQuery.sizeOf(context).width * 0.85,
         height: MediaQuery.sizeOf(context).height * 0.9,
@@ -916,27 +917,21 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Expanded(
-              flex: 1,
-              child: ZTextFieldEntitled(
-                controller: _itrEntryDateCtrl,
-                focusNode: _entryDateFocus,
-                textInputAction: TextInputAction.next,
-                title: '${tr.entryDate.toUpperCase()} (YYYY-MM-DD)',
+            SizedBox(
+              width: 230,
+              child:ZDateFieldEntitled(
+                title: tr.entryDate.toUpperCase(),
+                vertical: 9,
                 isRequired: true,
-                showClearButton: true,
-                onFieldSubmitted: (_) => _customerFocus.requestFocus(),
-                validator: (v) {
-                  final s = v?.trim() ?? '';
-                  if (s.isEmpty) return 'Required';
-                  if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(s)) {
-                    return 'Format YYYY-MM-DD';
-                  }
-                  return null;
+                initialGregorianDate: _itrEntryDateCtrl.text.toFormattedDate(),
+                onDateChanged: (gregorian) {
+                  setState(() {
+                    _itrEntryDateCtrl.text = gregorian;
+                  });
                 },
-              ),
+              )
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Expanded(
               child: GenericTextField<StakeholdersModel, StakeholderBloc,
                   StakeholderState>(
@@ -944,8 +939,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                 controller: customerCtrl,
                 focusNode: _customerFocus,
                 textInputAction: TextInputAction.next,
-                title: tr.customer,
-                hintText: tr.customer,
+                title: tr.customer.toUpperCase(),
+                hintText: "e.g Ahmad",
                 isRequired: true,
                 bloc: context.read<StakeholderBloc>(),
                 fetchAllFunction: (bloc) => bloc.add(GetStakeholdersEvent()),
@@ -988,8 +983,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                 controller: _itrStorageCtrl,
                 focusNode: _storageFocus,
                 textInputAction: TextInputAction.next,
-                title: tr.storage,
-                hintText: tr.storage,
+                title: tr.storage.toUpperCase(),
+                hintText: "Warehouse",
                 isRequired: true,
                 bloc: context.read<StorageBloc>(),
                 fetchAllFunction: (bloc) => bloc.add(LoadStorageEvent()),
@@ -1033,8 +1028,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                 controller: _itrReferalCodeCtrl,
                 focusNode: _referralFocus,
                 textInputAction: TextInputAction.next,
-                title: tr.referralCode,
-                hint: 'REF-2026-001',
+                title: tr.referralCode.toUpperCase(),
+                hint: 'REF-001',
                 showClearButton: true,
                 onFieldSubmitted: (_) => _focusFirstItem(),
               ),

@@ -58,8 +58,6 @@ class _StkAccountFormDialogState extends State<StkAccountFormDialog> {
     _nameCtrl.addListener(_refresh);
     _limitCtrl.addListener(_refresh);
 
-    _active = true;
-
     // Auto-focus the first field when the dialog opens.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _nameFocus.requestFocus();
@@ -121,13 +119,13 @@ class _StkAccountFormDialogState extends State<StkAccountFormDialog> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-
+    final tr = AppLocalizations.of(context)!;
     return ZFormDialog(
-      title: _isEdit ? 'Edit Account' : 'New Account',
+      title: _isEdit ? tr.edit : tr.newKeyword,
       icon: _isEdit ? Icons.edit_outlined : Icons.add_card_outlined,
       width: 480,
       isButtonEnabled: _isValid,
-      actionLabel: Text(_isEdit ? 'Save' : 'Add'),
+      actionLabel: Text(_isEdit ? tr.save : tr.create),
       onAction: _submit,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -169,18 +167,21 @@ class _StkAccountFormDialogState extends State<StkAccountFormDialog> {
             ),
             const SizedBox(height: 4),
 
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              value: _active,
-              onChanged: (v) => setState(() => _active = v),
-              title: Text(AppLocalizations.of(context)!.accountStatus),
-              subtitle: Text(
-                _active
-                    ? AppLocalizations.of(context)!.accountActiveMsg
-                    : AppLocalizations.of(context)!.accountBlockMsg,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: scheme.onSurfaceVariant,
+            Material(
+              color: Colors.transparent,
+              child: SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: _active,
+                onChanged: (v) => setState(() => _active = v),
+                title: Text(AppLocalizations.of(context)!.accountStatus),
+                subtitle: Text(
+                  _active
+                      ? AppLocalizations.of(context)!.accountActiveMsg
+                      : AppLocalizations.of(context)!.accountBlockMsg,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
