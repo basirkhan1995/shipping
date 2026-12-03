@@ -4971,6 +4971,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total CBM'**
   String get totalCbm;
+
+  /// No description provided for @goodsReceiptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods receipts registered in storages.'**
+  String get goodsReceiptHint;
 }
 
 class _AppLocalizationsDelegate

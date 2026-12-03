@@ -307,7 +307,7 @@
   "editUser": "ویرایش یوزر",
   "block": "مسدود کردن",
   "unblock": "فعال کردن",
-  "transport": "ترانسپورت",
+  "transport": "حمل و نقل",
   "inventory": "ګدام",
   "reports": "راپورونه",
   "actions": "کړنې",
@@ -812,7 +812,7 @@
   "addExpense": "لگشت اضافه کول",
   "printContainer": "چاپ کانتینر",
   "goodsReceipt": "تسلیمی اجناس",
-  "referralCode": "کد بارگیری",
+  "referralCode": "کد شمیره",
   "qtyPcs": "تعداد داخل",
   "totalWeight": "کل وزن",
   "length": "طول",
@@ -824,5 +824,6 @@
   "fetching": "در حال یافتن...",
   "addNew": "ثبت جدید",
   "receiptNo": "نمبر سند",
-  "totalCbm": "کل حجم"
+  "totalCbm": "کل حجم",
+  "goodsReceiptHint": "په ګودامونو کې ثبت شوي د اجناسو رسیدونه"
 }

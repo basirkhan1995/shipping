@@ -824,5 +824,6 @@
   "fetching": "Fetching...",
   "addNew": "Add New",
   "receiptNo": "Receipt No.",
-  "totalCbm": "Total CBM"
+  "totalCbm": "Total CBM",
+  "goodsReceiptHint": "Goods receipts registered in storages."
 }

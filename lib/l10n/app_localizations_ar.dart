@@ -907,7 +907,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unblock => 'فعال کردن';
 
   @override
-  String get transport => 'ترانسپورت';
+  String get transport => 'حمل و نقل';
 
   @override
   String get inventory => 'ګدام';
@@ -2474,7 +2474,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goodsReceipt => 'تسلیمی اجناس';
 
   @override
-  String get referralCode => 'کد بارگیری';
+  String get referralCode => 'کد شمیره';
 
   @override
   String get qtyPcs => 'تعداد داخل';
@@ -2511,4 +2511,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get totalCbm => 'کل حجم';
+
+  @override
+  String get goodsReceiptHint => 'په ګودامونو کې ثبت شوي د اجناسو رسیدونه';
 }

@@ -2522,4 +2522,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get totalCbm => 'Total CBM';
+
+  @override
+  String get goodsReceiptHint => 'Goods receipts registered in storages.';
 }

@@ -275,7 +275,7 @@ class _DesktopViewState extends State<_DesktopView> {
                       ),
                     ),
                     Text(
-                      'GOODS RECEIPTS REGISTERED IN STORAGE',
+                      tr.goodsReceiptHint.toUpperCase(),
                       style: textTheme.bodySmall?.copyWith(
                         color: color.outline,
                         fontSize: 11,
