@@ -663,7 +663,40 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       },
     );
   }
+  Future<void> _confirmAndDelete() async {
+    final id = _editingId;
+    if (id == null) return;
 
+    final bloc = context.read<ShpGoodsBloc>();
+    final auth = context.read<AuthBloc>().state;
+    final user = (auth is AuthenticatedState)
+        ? (auth.loginData.usrName ?? '')
+        : '';
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete receipt?'),
+        content: Text('Receipt #$id will be permanently removed.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton.tonal(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    if (ok != true) return;
+
+    setState(() => _isSubmitting = true);
+    bloc.add(DeleteGoodsEvent(user: user, itrID: id));
+  }
 
   // ── Build ──────────────────────────────────────────────────────────────
   @override
@@ -774,7 +807,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               IconButton(
                 tooltip: 'Delete',
                 icon: const Icon(Icons.delete, size: 22),
-                onPressed: null,
+                onPressed: (_isSubmitting || _isFetching) ? null : _confirmAndDelete,
               ),
             IconButton(
               tooltip: _showFetchBar ? 'Hide ID lookup' : 'Show ID lookup',

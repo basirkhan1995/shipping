@@ -32,3 +32,11 @@ class UpdateGoodsEvent extends ShpGoodsEvent {
   @override
   List<Object?> get props => [request];
 }
+
+class DeleteGoodsEvent extends ShpGoodsEvent {
+  final String user;
+  final int itrID;
+  const DeleteGoodsEvent({required this.user, required this.itrID});
+  @override
+  List<Object?> get props => [user, itrID];
+}

@@ -15,18 +15,28 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
     on<FetchGoodsByIdEvent>(_onFetchById);
     on<AddGoodsEvent>(_onAdd);
     on<UpdateGoodsEvent>(_onUpdate);
+    on<DeleteGoodsEvent>(_onDelete);   // ← registered
   }
 
+  // Unified success predicate — check every shape your API uses.
+  bool _ok(Map<String, dynamic> res) =>
+      res['success'] == true ||
+          res['status'] == 'success' ||
+          res['msg'] == 'success';
+
+  // ── List ────────────────────────────────────────────────────────────────
   Future<void> _onLoad(LoadGoodsEvent _, Emitter<ShpGoodsState> emit) async {
-    emit(ShpGoodsLoadingState());
+    emit(ShpGoodsReceivingsLoadingState());
     try {
-      final list = await repo.getGoods();
+      // Use the same loader that feeds the list view (GoodsReceivingModel).
+      final list = await repo.getGoods();       // ← if renamed, keep it here
       emit(ShpGoodsReceivingsLoadedState(list));
     } catch (e) {
       emit(ShpGoodsErrorState(e.toString()));
     }
   }
 
+  // ── Fetch single ────────────────────────────────────────────────────────
   Future<void> _onFetchById(
       FetchGoodsByIdEvent e, Emitter<ShpGoodsState> emit) async {
     emit(ShpGoodsLoadingState());
@@ -42,46 +52,92 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
     }
   }
 
+  // ── Add ─────────────────────────────────────────────────────────────────
   Future<void> _onAdd(AddGoodsEvent e, Emitter<ShpGoodsState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
       final res = await repo.addGoods(newItem: e.request);
-      if (res['msg'] == "success") {
-        final data = Map<String, dynamic>.from(res['data'] as Map? ?? {});
-        emit(ShpGoodsSubmittedState(
-          data,
-          goods: _modelFromSubmit(data, request: e.request),
-          wasUpdate: false,
+      if (!_ok(res)) {
+        emit(ShpGoodsErrorState(
+          res['message']?.toString() ??
+              res['error']?.toString() ??
+              'Add failed',
         ));
-      } else {
-        emit(ShpGoodsErrorState(res['error']?.toString() ?? 'Add failed'));
+        return;
       }
+      final data = Map<String, dynamic>.from(res['data'] as Map? ?? {});
+      emit(ShpGoodsSubmittedState(
+        data,
+        goods: _modelFromSubmit(data, request: e.request),
+        wasUpdate: false,
+      ));
+      // Refresh list (non-fatal if it fails).
+      try {
+        final list = await repo.getGoods();
+        emit(ShpGoodsReceivingsLoadedState(list));
+      } catch (_) {}
     } catch (err) {
       emit(ShpGoodsErrorState(err.toString()));
     }
   }
 
+  // ── Update ──────────────────────────────────────────────────────────────
   Future<void> _onUpdate(UpdateGoodsEvent e, Emitter<ShpGoodsState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
       final res = await repo.updateGoods(newItem: e.request);
-      if (res['msg'] == "success") {
-        final data = Map<String, dynamic>.from(res['data'] as Map? ?? {});
-        emit(ShpGoodsSubmittedState(
-          data,
-          goods: _modelFromSubmit(data, request: e.request),
-          wasUpdate: true,
+      if (!_ok(res)) {
+        emit(ShpGoodsErrorState(
+          res['message']?.toString() ??
+              res['error']?.toString() ??
+              'Update failed',
         ));
-      } else {
-        emit(ShpGoodsErrorState(res['error']?.toString() ?? 'Update failed'));
+        return;
       }
+      final data = Map<String, dynamic>.from(res['data'] as Map? ?? {});
+      emit(ShpGoodsSubmittedState(
+        data,
+        goods: _modelFromSubmit(data, request: e.request),
+        wasUpdate: true,
+      ));
+      try {
+        final list = await repo.getGoods();
+        emit(ShpGoodsReceivingsLoadedState(list));
+      } catch (_) {}
     } catch (err) {
       emit(ShpGoodsErrorState(err.toString()));
     }
   }
 
+  // ── Delete ──────────────────────────────────────────────────────────────
+  Future<void> _onDelete(DeleteGoodsEvent e, Emitter<ShpGoodsState> emit) async {
+    emit(ShpGoodsLoadingState());
+    try {
+      final res = await repo.deleteGoodReceiving(
+        user: e.user,
+        id: e.itrID,
+      );
+      if (!_ok(res)) {
+        emit(ShpGoodsErrorState(
+          res['message']?.toString() ??
+              res['error']?.toString() ??
+              'Delete failed',
+        ));
+        return;
+      }
+      emit(ShpGoodsDeletedState(e.itrID));
 
+      // Refresh the list — non-fatal if the reload fails.
+      try {
+        final list = await repo.getGoods();
+        emit(ShpGoodsReceivingsLoadedState(list));
+      } catch (_) {}
+    } catch (err) {
+      emit(ShpGoodsErrorState(err.toString()));
+    }
+  }
 
+  // ── Helper ──────────────────────────────────────────────────────────────
   GoodsModel _modelFromSubmit(
       Map<String, dynamic> data, {
         required AddItemRequest request,
@@ -98,17 +154,14 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
       receivingNo: (data['receivingNo'] as num?)?.toInt() ??
           request.itrID ??
           0,
-      perID: (data['perID'] as num?)?.toInt() ??
-          request.itrCustomer,
+      perID: (data['perID'] as num?)?.toInt() ?? request.itrCustomer,
       fullName: data['fullName']?.toString() ?? '',
       customerCode: data['customerCode']?.toString() ??
           request.itrReferalCode,
       stgName: data['stgName']?.toString() ?? '',
-      remarks: data['itrRemarks']?.toString() ??
-          request.irtRemarks,
+      remarks: data['itrRemarks']?.toString() ?? request.irtRemarks,
       entryDate: request.itrEntryDate,
       items: items,
     );
   }
-
 }

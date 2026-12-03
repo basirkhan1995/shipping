@@ -72,55 +72,86 @@ class _MobileView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Expanded(
-            child: BlocBuilder<ShpGoodsBloc, ShpGoodsState>(
-              builder: (context, state) {
-                if (state is ShpGoodsLoadingState ||
-                    state is ShpGoodsInitial) {
-                  return Center(
-                    child: UniversalShimmer.dataList(
-                      itemCount: 6,
-                      numberOfColumns: 3,
-                    ),
-                  );
-                }
-                if (state is ShpGoodsErrorState) {
-                  return _GoodsErrorView(
-                    message: state.error,
-                    onRetry: () =>
-                        context.read<ShpGoodsBloc>().add(const LoadGoodsEvent()),
-                  );
-                }
-                if (state is ShpGoodsReceivingsLoadedState) {
-                  if (state.receivings.isEmpty) {
-                    return const Center(
-                      child: NoDataWidget(
-                        title: 'No receipts',
-                        message: 'There are no goods receipts yet.',
-                        enableAction: false,
-                      ),
-                    );
-                  }
-                  return ListView.separated(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    itemCount: state.receivings.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, i) {
-                      final r = state.receivings[i];
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () => _openEditForm(context, r.receivingNo),
-                        child: _ReceiptCard(receipt: r),
-                      );
-                    },
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
+          const Expanded(child: _MobileListBody()),
         ],
       ),
+    );
+  }
+}
+
+/// Stateful so we can cache the last list and keep showing it while the
+/// bloc is busy with a form-only operation (row tap → fetch-by-id).
+class _MobileListBody extends StatefulWidget {
+  const _MobileListBody();
+
+  @override
+  State<_MobileListBody> createState() => _MobileListBodyState();
+}
+
+class _MobileListBodyState extends State<_MobileListBody> {
+  List<GoodsReceivingModel>? _cache;
+
+  void _reload() =>
+      context.read<ShpGoodsBloc>().add(const LoadGoodsEvent());
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<ShpGoodsBloc, ShpGoodsState>(
+      listener: (context, state) {
+        if (state is ShpGoodsReceivingsLoadedState) {
+          _cache = state.receivings;
+        }
+      },
+      builder: (context, state) {
+        // List-only loading: shimmer
+        if (state is ShpGoodsInitial ||
+            state is ShpGoodsReceivingsLoadingState) {
+          return Center(
+            child: UniversalShimmer.dataList(
+              itemCount: 6,
+              numberOfColumns: 3,
+            ),
+          );
+        }
+
+        if (state is ShpGoodsErrorState && _cache == null) {
+          return _GoodsErrorView(message: state.error, onRetry: _reload);
+        }
+
+        // Prefer live list; otherwise fall back to the cached one.
+        final list = (state is ShpGoodsReceivingsLoadedState)
+            ? state.receivings
+            : _cache;
+
+        if (list == null) {
+          // No cache yet and no list state — nothing sensible to show.
+          return const SizedBox.shrink();
+        }
+
+        if (list.isEmpty) {
+          return const Center(
+            child: NoDataWidget(
+              title: 'No receipts',
+              message: 'There are no goods receipts yet.',
+              enableAction: false,
+            ),
+          );
+        }
+
+        return ListView.separated(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          itemCount: list.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          itemBuilder: (context, i) {
+            final r = list[i];
+            return InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => _openEditForm(context, r.receivingNo),
+              child: _ReceiptCard(receipt: r),
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -136,6 +167,8 @@ class _DesktopView extends StatefulWidget {
 }
 
 class _DesktopViewState extends State<_DesktopView> {
+  List<GoodsReceivingModel>? _cache;
+
   @override
   void initState() {
     super.initState();
@@ -235,16 +268,22 @@ class _DesktopViewState extends State<_DesktopView> {
             width: 110,
             child: Text('WEIGHT', style: style, textAlign: TextAlign.end),
           ),
-          // Removed the trailing 40px spacer — no more action column
         ],
       ),
     );
   }
 
   Widget _buildBody(ColorScheme color) {
-    return BlocBuilder<ShpGoodsBloc, ShpGoodsState>(
+    return BlocConsumer<ShpGoodsBloc, ShpGoodsState>(
+      listener: (context, state) {
+        if (state is ShpGoodsReceivingsLoadedState) {
+          _cache = state.receivings;
+        }
+      },
       builder: (context, state) {
-        if (state is ShpGoodsLoadingState || state is ShpGoodsInitial) {
+        // List-only loading: shimmer
+        if (state is ShpGoodsInitial ||
+            state is ShpGoodsReceivingsLoadingState) {
           return Center(
             child: UniversalShimmer.dataList(
               itemCount: 8,
@@ -252,22 +291,30 @@ class _DesktopViewState extends State<_DesktopView> {
             ),
           );
         }
-        if (state is ShpGoodsErrorState) {
+
+        if (state is ShpGoodsErrorState && _cache == null) {
           return _GoodsErrorView(message: state.error, onRetry: _reload);
         }
-        if (state is ShpGoodsReceivingsLoadedState) {
-          if (state.receivings.isEmpty) {
-            return const Center(
-              child: NoDataWidget(
-                title: 'No receipts',
-                message: 'There are no goods receipts yet.',
-                enableAction: false,
-              ),
-            );
-          }
-          return _buildList(state.receivings, color);
+
+        final list = (state is ShpGoodsReceivingsLoadedState)
+            ? state.receivings
+            : _cache;
+
+        if (list == null) {
+          return const SizedBox.shrink();
         }
-        return const SizedBox.shrink();
+
+        if (list.isEmpty) {
+          return const Center(
+            child: NoDataWidget(
+              title: 'No receipts',
+              message: 'There are no goods receipts yet.',
+              enableAction: false,
+            ),
+          );
+        }
+
+        return _buildList(list, color);
       },
     );
   }
@@ -339,7 +386,6 @@ class _ReceiptRow extends StatelessWidget {
       child: Row(
         children: [
           cell('#${receipt.receivingNo}', width: 100, weight: FontWeight.w700),
-
           SizedBox(
             width: 200,
             child: Text(
@@ -353,9 +399,7 @@ class _ReceiptRow extends StatelessWidget {
               ),
             ),
           ),
-
           cell(receipt.customerCode, width: 150),
-
           Expanded(
             child: Text(
               receipt.itrRemarks.isEmpty ? '—' : receipt.itrRemarks,
@@ -367,7 +411,6 @@ class _ReceiptRow extends StatelessWidget {
               ),
             ),
           ),
-
           cell(receipt.totalQty,
               width: 90, align: TextAlign.end, weight: FontWeight.bold),
           cell(receipt.totalCbm,
@@ -375,8 +418,6 @@ class _ReceiptRow extends StatelessWidget {
               textColor: color.primary),
           cell('${receipt.totalWeight} kg',
               width: 110, align: TextAlign.end, weight: FontWeight.w700),
-
-          // Removed: trailing SizedBox(width: 40) + IconButton
         ],
       ),
     );
@@ -384,7 +425,7 @@ class _ReceiptRow extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MOBILE CARD (kept unchanged, just visually tappable via parent InkWell)
+// MOBILE CARD
 // ─────────────────────────────────────────────────────────────────────────────
 class _ReceiptCard extends StatelessWidget {
   final GoodsReceivingModel receipt;
@@ -529,7 +570,7 @@ class _ReceiptCard extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// HEADER PILL BUTTON (unchanged)
+// HEADER PILL BUTTON
 // ─────────────────────────────────────────────────────────────────────────────
 class _GoodsPillButton extends StatefulWidget {
   final IconData icon;
@@ -591,7 +632,7 @@ class _GoodsPillButtonState extends State<_GoodsPillButton> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ERROR VIEW (unchanged)
+// ERROR VIEW
 // ─────────────────────────────────────────────────────────────────────────────
 class _GoodsErrorView extends StatelessWidget {
   final String message;

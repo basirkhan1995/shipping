@@ -3726,5 +3726,19 @@ class Repositories {
     return response.data;
   }
 
+  Future<Map<String, dynamic>> deleteGoodReceiving({
+    required String user,
+    required int id,
+  }) async {
+    final response = await _api.delete(
+      endpoint: "/shipment/items.php",
+      data: {
+        "user":user,
+        "itemID": id
+      },
+    );
+    return response.data;
+  }
+
 
 }
