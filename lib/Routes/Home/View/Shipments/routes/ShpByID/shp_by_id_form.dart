@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shipping/Features/Date/shamsi_converter.dart';
 import 'package:shipping/Features/Widgets/ztextfield.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 import '../../../../../../Features/Other/form_dialog.dart';
@@ -132,10 +131,10 @@ class _ShpItemFormState extends State<ShpItemForm> {
     final e = widget.existing;
 
     // Controllers — all 8 assigned
-    _accountNo    = TextEditingController(text: e?.accountNo ?? '');
+    _accountNo    = TextEditingController(text: e?.sPayAccount ?? '');
     _description  = TextEditingController(text: e?.itemDescription ?? '');
     _qty           = TextEditingController(text: e?.qty.toAmountInt() ?? '');
-    _cbm           = TextEditingController(text: e?.cbm.toAmount(decimal: 4) ?? '');
+    _cbm           = TextEditingController(text: e?.unitCBM.toAmount(decimal: 4) ?? '');
     _weight        = TextEditingController(text: e?.weight.toAmount(decimal: 3) ?? '');
     _ratePerCbm    = TextEditingController(text: e?.ratePerCbm.toAmount(decimal: 4) ?? '');
     _ratePerWeight = TextEditingController(text: e?.ratePerWeight.toAmount(decimal: 4) ?? '');
@@ -398,7 +397,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
                     spacing: 5,
                     children: [
                       Text(tr.entryUpdated,style: TextStyle(color: Theme.of(context).colorScheme.outline),),
-                      Text("${widget.existing?.entryDate?.toFormattedDateTime()??"_"} - ${widget.existing?.updatedAt?.toFormattedDateTime()??"_"}"),
+                   //   Text("${widget.existing?.entryDate?.toFormattedDateTime()??"_"} - ${widget.existing?.updatedAt?.toFormattedDateTime()??"_"}"),
                     ],
                   ),
                   const SizedBox(height: 10),

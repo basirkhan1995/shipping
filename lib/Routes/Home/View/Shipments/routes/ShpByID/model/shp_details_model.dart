@@ -1,8 +1,6 @@
 
-import '../../Shippings/model/shp_model.dart';
-
 class ShipmentDetailsModel {
-  final ShipmentModel shipment;
+  final ShipmentHeaderModel shipment;
   final List<ShipmentItemModel> items;
 
   const ShipmentDetailsModel({
@@ -10,21 +8,18 @@ class ShipmentDetailsModel {
     required this.items,
   });
 
-  /// Parses the flat response:
-  /// {
-  ///   "shpId": 1, "portName": "...", "containerNo": "...", ...,
-  ///   "items": [ {...}, {...} ]
-  /// }
   factory ShipmentDetailsModel.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic> shipmentJson =
-    Map<String, dynamic>.from(json)..remove('items'); // root IS the shipment
+    Map<String, dynamic>.from(json)..remove('items');
 
     return ShipmentDetailsModel(
-      shipment: ShipmentModel.fromJson(shipmentJson),
+      shipment: ShipmentHeaderModel.fromJson(shipmentJson),
       items: (json['items'] as List? ?? const [])
-          .map((e) => ShipmentItemModel.fromJson(
-        Map<String, dynamic>.from(e as Map),
-      ))
+          .map(
+            (e) => ShipmentItemModel.fromJson(
+          Map<String, dynamic>.from(e as Map),
+        ),
+      )
           .toList(),
     );
   }
@@ -35,147 +30,231 @@ class ShipmentDetailsModel {
   };
 }
 
+// ======================================================
+// SEPARATE HEADER MODEL FOR CURRENT API RESPONSE
+// ======================================================
+
+class ShipmentHeaderModel {
+  final int shpId;
+  final String shpPortName;
+  final String shpContainerNo;
+  final String shpSequenceNo;
+  final DateTime shpLoadingDate;
+  final DateTime? shpUnloadingDate;
+  final String shpDescription;
+  final String shpEntryDate;
+  final DateTime? shpUpdatedAt;
+  final int shpCreatedBy;
+  final String shpStatus;
+
+  const ShipmentHeaderModel({
+    required this.shpId,
+    required this.shpPortName,
+    required this.shpContainerNo,
+    required this.shpSequenceNo,
+    required this.shpLoadingDate,
+    required this.shpUnloadingDate,
+    required this.shpDescription,
+    required this.shpEntryDate,
+    required this.shpUpdatedAt,
+    required this.shpCreatedBy,
+    required this.shpStatus,
+  });
+
+  factory ShipmentHeaderModel.fromJson(Map<String, dynamic> json) {
+    return ShipmentHeaderModel(
+      shpId: _toInt(json['shpID']),
+      shpPortName: json['shpPortName']?.toString() ?? '',
+      shpContainerNo: json['shpContainerNo']?.toString() ?? '',
+      shpSequenceNo: json['shpSequenceNo']?.toString() ?? '',
+      shpLoadingDate:
+      _parseDate(json['shpLoadingDate']) ?? DateTime.now(),
+      shpUnloadingDate: _parseDate(json['shpUnloadingDate']),
+      shpDescription: json['shpDescription']?.toString() ?? '',
+      shpEntryDate: json['shpEntryDate']?.toString() ?? '',
+      shpUpdatedAt: _parseDate(json['shpUpdatedAt']),
+      shpCreatedBy: _toInt(json['shpCreatedBy']),
+      shpStatus: json['shpStatus']?.toString() ?? 'pending',
+    );
+  }
+
+  static int _toInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+
+    return int.tryParse(value.toString()) ??
+        double.tryParse(value.toString())?.toInt() ??
+        0;
+  }
+
+  static DateTime? _parseDate(dynamic value) {
+    if (value == null || value.toString().isEmpty) return null;
+    if (value is DateTime) return value;
+
+    return DateTime.tryParse(value.toString());
+  }
+
+  static String _formatDate(DateTime? date) {
+    if (date == null) return '';
+
+    return '${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
+  }
+
+  Map<String, dynamic> toJson() => {
+    'shpID': shpId,
+    'shpPortName': shpPortName,
+    'shpContainerNo': shpContainerNo,
+    'shpSequenceNo': shpSequenceNo,
+    'shpLoadingDate': _formatDate(shpLoadingDate),
+    'shpUnloadingDate': _formatDate(shpUnloadingDate),
+    'shpDescription': shpDescription,
+    'shpEntryDate': shpEntryDate,
+    'shpUpdatedAt': _formatDate(shpUpdatedAt),
+    'shpCreatedBy': shpCreatedBy,
+    'shpStatus': shpStatus,
+  };
+}
+
+// ======================================================
+// SHIPMENT ITEM MODEL
+// ======================================================
+
 class ShipmentItemModel {
   final int shpItmId;
   final int shpId;
-  final String? itemDescription;
-  final String accountNo;       // API sends number, model keeps it as String
-  final double qty;
-  final double cbm;
-  final double weight;
-  final double ratePerCbm;
-  final double ratePerWeight;
-  final double extraCharges;
-  final String? status;
-  final int? payReference;      // API sends int
-  final String? entryDate;
-  final String? updatedAt;
-  final double weightAvg;       // JSON key: weightAVG
-  final double itemRent;
+  final int? shiItem;
   final int? perID;
-  final String? perCode;
-  final String? perName;
-  final String? perLastName;
+
+  final String? fullName;
   final String? perPhone;
+  final String? customerCode;
+
+  final String? itemName;
+  final String? itemDescription;
+  final String? itemUnit;
+
+  final double qty;
+  final double weight;
+  final double weightAvg;
+  final double unitCBM;
+  final double totalCBM;
+
+  final double ratePerWeight;
+  final double ratePerCbm;
+  final double extraCharges;
+  final double itemRent;
+
+  final int? payReference;
+  final int? sPayTrnReference;
+  final String? sPayAccount;
+  final String? status;
 
   const ShipmentItemModel({
     required this.shpItmId,
     required this.shpId,
-    this.itemDescription,
-    required this.accountNo,
-    required this.qty,
-    required this.cbm,
-    required this.weight,
-    required this.ratePerCbm,
-    required this.ratePerWeight,
-    required this.extraCharges,
-    this.status,
-    this.payReference,
-    this.entryDate,
-    this.updatedAt,
-    required this.weightAvg,
-    required this.itemRent,
+    this.shiItem,
     this.perID,
-    this.perCode,
-    this.perName,
-    this.perLastName,
+    this.fullName,
     this.perPhone,
+    this.customerCode,
+    this.itemName,
+    this.itemDescription,
+    this.itemUnit,
+    required this.qty,
+    required this.weight,
+    required this.weightAvg,
+    required this.unitCBM,
+    required this.totalCBM,
+    required this.ratePerWeight,
+    required this.ratePerCbm,
+    required this.extraCharges,
+    required this.itemRent,
+    this.payReference,
+    this.sPayTrnReference,
+    this.sPayAccount,
+    this.status,
   });
 
   factory ShipmentItemModel.fromJson(Map<String, dynamic> json) {
     return ShipmentItemModel(
-      shpItmId: _toInt(json['shpItmId']),
-      shpId: _toInt(json['shpId']),
-      itemDescription: json['itemDescription']?.toString(),
-
-      // ✅ API key is `accountNo` (camelCase). Kept as String for the UI.
-      accountNo: json['accountNo']?.toString() ?? '',
-
-      qty: _toDouble(json['qty']),
-      cbm: _toDouble(json['cbm']),
-      weight: _toDouble(json['weight']),
-      ratePerCbm: _toDouble(json['ratePerCbm']),
-      ratePerWeight: _toDouble(json['ratePerWeight']),
-      extraCharges: _toDouble(json['extraCharges']),
-
-      status: json['status']?.toString(),
-
-      // ✅ API sends `payReference` as int.
-      payReference: _toNullableInt(json['payReference']),
-
-      entryDate: json['entryDate']?.toString(),
-      updatedAt: json['updatedAt']?.toString(),
-
-      // ✅ API key is `weightAVG` (uppercase AVG).
-      weightAvg: _toDouble(json['weightAVG']),
-      itemRent: _toDouble(json['itemRent']),
-
+      shpItmId: _toInt(json['shiID']),
+      shpId: _toInt(json['shiShippingID']),
+      shiItem: _toNullableInt(json['shiItem']),
       perID: _toNullableInt(json['perID']),
-      perCode: json['perCode']?.toString(),
-      perName: json['perName']?.toString(),
-      perLastName: json['perLastName']?.toString(),
+
+      fullName: json['fullName']?.toString(),
       perPhone: json['perPhone']?.toString(),
+      customerCode: json['customerCode']?.toString(),
+
+      itemName: json['itemName']?.toString(),
+      itemDescription: json['itemDescription']?.toString(),
+      itemUnit: json['itemUnit']?.toString(),
+
+      qty: _toDouble(json['itemQty']),
+      weight: _toDouble(json['itemWeight']),
+      weightAvg: _toDouble(json['weightAvg']),
+      unitCBM: _toDouble(json['unitCBM']),
+      totalCBM: _toDouble(json['totalCBM']),
+
+      ratePerWeight: _toDouble(json['shiTotalWeightPrice']),
+      ratePerCbm: _toDouble(json['shiTotalCBMPrice']),
+      extraCharges: _toDouble(json['shiExtraCharges']),
+      itemRent: _toDouble(json['totalRent']),
+
+      payReference: _toNullableInt(json['shiPayReference']),
+      sPayTrnReference: _toNullableInt(json['sPayTrnReference']),
+      sPayAccount: json['sPayAccount']?.toString(),
+      status: json['shiStatus']?.toString(),
     );
   }
 
-  /// Convenience getter (not in JSON, computed) — use in the table.
-  String get fullName {
-    final first = (perName ?? '').trim();
-    final last = (perLastName ?? '').trim();
-    return [if (first.isNotEmpty) first, if (last.isNotEmpty) last].join(' ');
+  String get itemFullName {
+    return (fullName ?? '').trim();
   }
 
   Map<String, dynamic> toJson() => {
-    'shpItmId': shpItmId,
-    'shpId': shpId,
-    'itemDescription': itemDescription,
-    'accountNo': accountNo,
-    'qty': qty,
-    'cbm': cbm,
-    'weight': weight,
-    'ratePerCbm': ratePerCbm,
-    'ratePerWeight': ratePerWeight,
-    'extraCharges': extraCharges,
-    'status': status,
-    'payReference': payReference,
-    'entryDate': entryDate,
-    'updatedAt': updatedAt,
-    'weightAVG': weightAvg,
-    'itemRent': itemRent,
+    'shiID': shpItmId,
+    'shiShippingID': shpId,
+    'shiItem': shiItem,
     'perID': perID,
-    'perCode': perCode,
-    'perName': perName,
-    'perLastName': perLastName,
+    'fullName': fullName,
     'perPhone': perPhone,
+    'customerCode': customerCode,
+    'itemName': itemName,
+    'itemDescription': itemDescription,
+    'itemUnit': itemUnit,
+    'itemQty': qty,
+    'itemWeight': weight,
+    'weightAvg': weightAvg,
+    'unitCBM': unitCBM,
+    'totalCBM': totalCBM,
+    'shiTotalWeightPrice': ratePerWeight,
+    'shiTotalCBMPrice': ratePerCbm,
+    'shiExtraCharges': extraCharges,
+    'totalRent': itemRent,
+    'shiPayReference': payReference,
+    'sPayTrnReference': sPayTrnReference,
+    'sPayAccount': sPayAccount,
+    'shiStatus': status,
   };
-}
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Safe numeric parsers (tolerate null, int, double, "1.5000", "1,500")
-// ─────────────────────────────────────────────────────────────────────────────
-int _toInt(dynamic value) {
-  if (value == null) return 0;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
+  static int _toInt(dynamic value) {
+    if (value == null) return 0;
 
-  final s = value.toString().trim().replaceAll(',', '');
-  return int.tryParse(s) ?? double.tryParse(s)?.toInt() ?? 0;
-}
+    return int.tryParse(value.toString()) ??
+        double.tryParse(value.toString())?.toInt() ??
+        0;
+  }
 
-int? _toNullableInt(dynamic value) {
-  if (value == null) return null;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
+  static int? _toNullableInt(dynamic value) {
+    if (value == null || value.toString().isEmpty) return null;
+    return _toInt(value);
+  }
 
-  final s = value.toString().trim().replaceAll(',', '');
-  return int.tryParse(s) ?? double.tryParse(s)?.toInt();
-}
-
-double _toDouble(dynamic value) {
-  if (value == null) return 0.0;
-  if (value is double) return value;
-  if (value is num) return value.toDouble();
-
-  final s = value.toString().trim().replaceAll(',', '');
-  return double.tryParse(s) ?? 0.0;
+  static double _toDouble(dynamic value) {
+    if (value == null) return 0.0;
+    return double.tryParse(value.toString()) ?? 0.0;
+  }
 }

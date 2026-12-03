@@ -417,8 +417,8 @@ class ShpByIdPrintSettings extends PrintServices {
         : "${item.ratePerWeight.toAmount()} ${tr(text: 'weight', tr: language)}";
 
     final avgDisplay = _safeAmount(item.weightAvg);
-    final customer = "${item.perName ?? ''} ${item.perLastName ?? ''}".trim();
-    final accountNo = "${item.accountNo} - ${item.perCode}";
+    final customer = (item.fullName ?? '').trim();
+    final accountNo = "${item.sPayAccount} - ${item.customerCode}";
 
     return pw.Container(
       padding: const pw.EdgeInsets.symmetric(vertical: 2, horizontal: 4),
@@ -451,7 +451,7 @@ class ShpByIdPrintSettings extends PrintServices {
             ]
           ),
           cell(item.qty.toAmount(decimal: 0), widths['qty']!),
-          cell(item.cbm.toAmount(decimal: 3), widths['cbm']!),
+          cell(item.unitCBM.toAmount(decimal: 3), widths['cbm']!),
           cell(item.weight.toAmount(decimal: 2), widths['weight']!),
           cell(avgDisplay, widths['avg']!),
           cell(rate, widths['rate']!),
@@ -471,7 +471,7 @@ class ShpByIdPrintSettings extends PrintServices {
 
     // ── Column totals ─────────────────────────────────────────────
     final totalQty    = items.fold<double>(0, (s, i) => s + i.qty);
-    final totalCbm    = items.fold<double>(0, (s, i) => s + i.cbm);
+    final totalCbm    = items.fold<double>(0, (s, i) => s + i.unitCBM);
     final totalWeight = items.fold<double>(0, (s, i) => s + i.weight);
     final totalAvg    = items.fold<double>(
       0.0, (s, i) => s + (i.weightAvg.isFinite ? i.weightAvg : 0.0),

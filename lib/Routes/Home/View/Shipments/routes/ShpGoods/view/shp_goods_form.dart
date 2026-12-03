@@ -921,7 +921,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               width: 230,
               child:ZDateFieldEntitled(
                 title: tr.entryDate.toUpperCase(),
-                vertical: 9,
+                vertical: 8.5,
                 isRequired: true,
                 initialGregorianDate: _itrEntryDateCtrl.text.toFormattedDate(),
                 onDateChanged: (gregorian) {

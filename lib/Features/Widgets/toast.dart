@@ -434,7 +434,7 @@ class ToastManager {
     String? title,
     required String message,
     required ToastType type,
-    int durationInSeconds = 3,
+    int durationInSeconds = 1,
     ToastPosition position = ToastPosition.top,
   }) {
     final overlay = Overlay.of(context);

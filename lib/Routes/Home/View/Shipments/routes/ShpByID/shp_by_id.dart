@@ -14,7 +14,6 @@ import '../../../../../../l10n/app_localizations.dart';
 import '../../../../../Auth/bloc/auth_bloc.dart';
 import '../../../../../Auth/features/com_logo.dart';
 import '../../../Settings/Visibility/bloc/settings_visible_bloc.dart';
-import '../Shippings/model/shp_model.dart';
 import '../ShpExpenses/shp_expenses.dart';
 import 'bloc/shp_by_id_bloc.dart';
 import 'PDF/container_pdf.dart';
@@ -331,7 +330,7 @@ class _Cols {
 // HEADER STRIP (includes container number, radius 5)
 // ─────────────────────────────────────────────────────────────────────────────
 class _ShipmentHeaderStrip extends StatelessWidget {
-  final ShipmentModel shipment;
+  final ShipmentHeaderModel shipment;
   const _ShipmentHeaderStrip({required this.shipment});
 
   @override
@@ -377,14 +376,14 @@ class _ShipmentHeaderStrip extends StatelessWidget {
             _stat(
               Icons.date_range_rounded,
               tr.loadingDate,
-              shipment.shpLoadingDate.toFullDateTime,
+              shipment.shpLoadingDate.toFormattedDate(),
               context,
             ),
             _vDivider(color),
             _stat(
               Icons.event_available_outlined,
               tr.unloadingDate,
-              shipment.shpUnloadingDate.toFullDateTime,
+              shipment.shpUnloadingDate.toFormattedDate(),
               context,
             ),
             if ((shipment.shpDescription).isNotEmpty) ...[
@@ -788,7 +787,7 @@ class _ItemRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.itemDescription ?? 'Untitled item',
+                    item.itemName ?? 'Untitled item',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyMedium?.copyWith(
@@ -807,7 +806,7 @@ class _ItemRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.fullName,
+                    item.fullName??"",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall?.copyWith(
@@ -818,7 +817,7 @@ class _ItemRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 1),
                   Text(
-                    '${item.perCode ?? '—'} · ${item.accountNo}',
+                    '${item.customerCode ?? '—'} · ${item.sPayAccount}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall?.copyWith(
@@ -830,7 +829,7 @@ class _ItemRow extends StatelessWidget {
               ),
             ),
             numCell(_fmt(item.qty), _Cols.qtyW),
-            numCell(_fmt(item.cbm, decimals: 3), _Cols.cbmW),
+            numCell(_fmt(item.unitCBM, decimals: 3), _Cols.cbmW),
             numCell('${_fmt(item.weight, decimals: 2)} kg', _Cols.weightW),
             numCell('${_fmt(item.weightAvg, decimals: 2)} kg', _Cols.weightAvgW,weight: FontWeight.w600),
             numCell(_fmt(item.ratePerCbm, decimals: 2), _Cols.rateCbmW),
@@ -1008,7 +1007,7 @@ class _TotalRentBar extends StatelessWidget {
     );
 
     final totalCbm = items.fold<double>(
-      0, (sum, item) => sum + item.cbm,
+      0, (sum, item) => sum + item.unitCBM,
     );
 
     final totalWeight = items.fold<double>(
@@ -1228,8 +1227,8 @@ Future<void> _updateItemStatus(
       ),
       content: Text(
         isDelivered
-            ? 'Set "${item.itemDescription ?? 'this item'}" status to Delivered?'
-            : 'Reopen "${item.itemDescription ?? 'this item'}" and set its status to Pending?',
+            ? 'Set "${item.itemName ?? 'this item'}" status to Delivered?'
+            : 'Reopen "${item.itemName ?? 'this item'}" and set its status to Pending?',
       ),
       actions: [
         TextButton(
@@ -1270,7 +1269,7 @@ Future<void> _confirmDelete(BuildContext context, ShipmentItemModel item) async 
         title: const Text('Delete item?'),
         content: Text(
           'Are you sure you want to delete '
-              '"${item.itemDescription ?? 'this item'}"? This cannot be undone.',
+              '"${item.itemName ?? 'this item'}"? This cannot be undone.',
         ),
         actions: [
           TextButton(

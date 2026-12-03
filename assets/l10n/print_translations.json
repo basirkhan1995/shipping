@@ -218,12 +218,12 @@
   "currencyBreakdown": {
     "en": "Currency Breakdown",
     "ar": "حسابونه خلاصه",
-    "fa": "خلاصه حسابها"
+    "fa": "خلاصه حساب ها"
   },
   "totalAccounts": {
     "en": "Total Accounts",
     "ar": "تول حسابونه",
-    "fa": "همه حسابها"
+    "fa": "همه حساب ها"
   },
   "activeAccounts": {
     "en": "Active Accounts",
