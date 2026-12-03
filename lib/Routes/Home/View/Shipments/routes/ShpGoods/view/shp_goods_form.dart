@@ -681,11 +681,11 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           FilledButton.tonal(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(context)!.delete),
           ),
         ],
       ),
@@ -708,8 +708,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
     return BlocListener<ShpGoodsBloc, ShpGoodsState>(
       listener: (context, state) {
-
-        final trLocal = AppLocalizations.of(context)!;
+        final tr = AppLocalizations.of(context)!;
 
         // ── fetch results ──────────────────────────────────────────────
         if (state is ShpGoodsFetchedByIdState && _isFetching) {
@@ -717,8 +716,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           setState(() => _isFetching = false);
           ToastManager.show(
             context: context,
-            title: 'Loaded',
-            message: 'Goods #${state.goods.receivingNo} loaded for editing.',
+            title: tr.successTitle,
+            message: '${tr.items} #${state.goods.receivingNo}',
             type: ToastType.success,
           );
           return;
@@ -727,7 +726,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           setState(() => _isFetching = false);
           ToastManager.show(
             context: context,
-            title: 'Not Found',
+            title: tr.notFound,
             message: 'No goods with ID ${state.id}.',
             type: ToastType.error,
           );
@@ -761,19 +760,15 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
           ToastManager.show(
             context: context,
-            title: trLocal.successTitle,
+            title: tr.successTitle,
             message: 'Goods ${state.wasUpdate ? 'updated' : 'added'} successfully.',
             type: ToastType.success,
           );
 
           _pdfPreview(_currentFormAsModel());
-
-          final navigator = Navigator.of(context);
-
           Future.delayed(const Duration(milliseconds: 400), () {
             if (!mounted) return;
             _resetForm();
-            navigator.maybePop();
           });
           return;
         }
@@ -800,7 +795,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             IconButton(
               tooltip: 'Print',
               icon: const Icon(Icons.print, size: 22),
-              // ✅ guarded, uses _openPdfPreview (no args), not _pdfPreview
               onPressed: _canPrint ? _openPdfPreview : null,
             ),
             if (isEdit)
@@ -893,14 +887,14 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               controller: _idCtrl,
               trailing: _isFetching
                   ? const SizedBox(
-                  width: 15,
-                  height: 15,
-                  child: CircularProgressIndicator())
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2.5))
                   : null,
               focusNode: _idFocus,
               showClearButton: true,
               icon: Icons.qr_code_2_rounded,
-              hint: "0001",
+              hint: "#01",
               keyboardType: TextInputType.number,
               inputFormat: [FilteringTextInputFormatter.digitsOnly],
               textInputAction: TextInputAction.search,

@@ -825,5 +825,6 @@
   "addNew": "Add New",
   "receiptNo": "Receipt No.",
   "totalCbm": "Total CBM",
-  "goodsReceiptHint": "Goods receipts registered in storages."
+  "goodsReceiptHint": "Goods receipts registered in storages.",
+  "notFound": "Not Found"
 }

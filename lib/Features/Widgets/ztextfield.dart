@@ -100,7 +100,7 @@ class ZTextFieldEntitled extends StatelessWidget {
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (showClearButton && value.text.isNotEmpty)
+                  if (showClearButton && value.text.isNotEmpty)...[
                     GestureDetector(
                       onTap: () {
                         ctrl.clear();
@@ -111,10 +111,10 @@ class ZTextFieldEntitled extends StatelessWidget {
                         child: Icon(Icons.close, size: 18),
                       ),
                     ),
-
+                  ],
                   if (trailing != null)
                     Padding(
-                      padding: const EdgeInsets.only(right: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: trailing!,
                     ),
                 ],
@@ -123,7 +123,6 @@ class ZTextFieldEntitled extends StatelessWidget {
               counterText: '',
               suffixIconConstraints:
               const BoxConstraints(maxWidth: 80, maxHeight: 40),
-
               disabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(3),
                 borderSide: BorderSide(

@@ -2525,4 +2525,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goodsReceiptHint => 'Goods receipts registered in storages.';
+
+  @override
+  String get notFound => 'Not Found';
 }

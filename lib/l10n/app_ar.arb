@@ -825,5 +825,6 @@
   "addNew": "ثبت جدید",
   "receiptNo": "نمبر سند",
   "totalCbm": "کل حجم",
-  "goodsReceiptHint": "په ګودامونو کې ثبت شوي د اجناسو رسیدونه"
+  "goodsReceiptHint": "په ګودامونو کې ثبت شوي د اجناسو رسیدونه",
+  "notFound": "یافت نشد"
 }

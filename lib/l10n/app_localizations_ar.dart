@@ -2514,4 +2514,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goodsReceiptHint => 'په ګودامونو کې ثبت شوي د اجناسو رسیدونه';
+
+  @override
+  String get notFound => 'یافت نشد';
 }

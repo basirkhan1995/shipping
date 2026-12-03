@@ -4977,6 +4977,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goods receipts registered in storages.'**
   String get goodsReceiptHint;
+
+  /// No description provided for @notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Found'**
+  String get notFound;
 }
 
 class _AppLocalizationsDelegate

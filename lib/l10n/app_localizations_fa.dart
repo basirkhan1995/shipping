@@ -2516,4 +2516,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get goodsReceiptHint => 'رسید های اجناس ثبت‌ شده در گدام‌ ها';
+
+  @override
+  String get notFound => 'یافت نشد';
 }

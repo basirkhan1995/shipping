@@ -825,5 +825,6 @@
   "addNew": "ثبت جدید",
   "receiptNo": "نمبر سند",
   "totalCbm": "کل حجم",
-  "goodsReceiptHint": "رسید های اجناس ثبت‌ شده در گدام‌ ها"
+  "goodsReceiptHint": "رسید های اجناس ثبت‌ شده در گدام‌ ها",
+  "notFound": "یافت نشد"
 }
