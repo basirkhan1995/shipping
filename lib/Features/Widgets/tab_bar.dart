@@ -357,6 +357,7 @@ class _ZRoundedTab<T> extends StatelessWidget {
 class _ZUnderlineTab<T> extends StatelessWidget {
   final ZTabItem<T> tab;
   final bool isSelected;
+  final bool selectedColor;
   final VoidCallback onTap;
 
   final Color activeColor;
@@ -366,6 +367,7 @@ class _ZUnderlineTab<T> extends StatelessWidget {
     required this.tab,
     required this.isSelected,
     required this.onTap,
+    this.selectedColor = false,
     required this.activeColor,
     required this.inactiveColor,
   });
@@ -374,19 +376,21 @@ class _ZUnderlineTab<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).colorScheme;
 
+    final idleLine = theme.outline.withValues(alpha: .1);
+
     return InkWell(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: isSelected
+          color: selectedColor ? ( isSelected
               ? theme.primary.withValues(alpha: .1)
-              : Colors.transparent,
+              : Colors.transparent) : null,
           border: Border(
             bottom: BorderSide(
-              color: isSelected ? activeColor : Colors.transparent,
-              width: 2.5,
+              color: isSelected ? activeColor : idleLine,
+              width: isSelected ? 2.5 : 2,
             ),
           ),
         ),
@@ -402,7 +406,9 @@ class _ZUnderlineTab<T> extends StatelessWidget {
             Text(
               tab.label,
               style: TextStyle(
-                fontSize: context.scaledFont(0.010),
+                fontSize: context.scaledFont(0.011),
+                fontWeight: isSelected? FontWeight.w500 : FontWeight.w400,
+                letterSpacing: 0.6,
                 color: isSelected ? activeColor : inactiveColor,
               ),
             ),

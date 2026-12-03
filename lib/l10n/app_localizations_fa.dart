@@ -1576,7 +1576,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get transportCargo => 'حمل و نقل و باربری';
 
   @override
-  String get shipments => 'محموله‌ها';
+  String get shipments => 'محموله‌ ها';
 
   @override
   String get shipmentsHint => 'فهرست کانتینرهای واردشده.';

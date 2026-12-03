@@ -528,7 +528,7 @@
   "userLogHint": "فعالیت‌ها و گزارش‌های کاربران.",
   "attendanceHint": "سوابق حضور و غیاب.",
   "transportCargo": "حمل و نقل و باربری",
-  "shipments": "محموله‌ها",
+  "shipments": "محموله‌ ها",
   "shipmentsHint": "فهرست کانتینرهای واردشده.",
   "shipmentInvoice": "فاکتور محموله",
   "shipmentInvoiceHint": "فاکتور PDF یا اکسل مشتری بر اساس کانتینرها.",

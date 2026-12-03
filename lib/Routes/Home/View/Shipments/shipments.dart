@@ -116,7 +116,7 @@ class _Desktop extends StatelessWidget {
             tabs: tabs,
             selectedValue: selected,
             onChanged: (val) => context.read<ShpTabBloc>().add(ShpOnchangeEvent(val)),
-            style: ZTabStyle.rounded,
+            style: ZTabStyle.underline,
             tabBarPadding: const EdgeInsets.symmetric(horizontal: 8),
             borderRadius: 0,
             selectedColor: Theme.of(context).colorScheme.primary,
@@ -141,12 +141,14 @@ List<ZTabItem<ShpTabName>> _buildTabs(
     if (login.hasPermission(36) ?? false)
       ZTabItem(
         value: ShpTabName.shipping,
-        label: AppLocalizations.of(context)!.shipping,
+        label: AppLocalizations.of(context)!.shipments,
+        icon: Icons.local_shipping_rounded,
         screen: const ShipmentsView(),
       ),
     if (login.hasPermission(37) ?? false)
       ZTabItem(
         value: ShpTabName.goods,
+        icon: Icons.storage_rounded,
         label: AppLocalizations.of(context)!.items,
         screen: const ShpGoodsView(),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Other/responsive_widget.dart';
 import 'package:shipping/Features/Widgets/no_data_widget.dart';
+import 'package:shipping/Features/Widgets/search_field.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/goods_rece_model.dart';
@@ -36,7 +37,6 @@ void _openAddForm(BuildContext context) {
   );
 }
 
-/// Opens the form in edit mode: pre-fills the ID and triggers fetch.
 void _openEditForm(BuildContext context, int receivingNo) {
   showDialog(
     context: context,
@@ -47,6 +47,25 @@ void _openEditForm(BuildContext context, int receivingNo) {
     ),
   );
 }
+
+/// Filter one row against a free-text query.
+bool _matches(GoodsReceivingModel r, String q) {
+  if (q.isEmpty) return true;
+  final t = q.toLowerCase();
+  return r.receivingNo.toString().contains(t) ||
+      r.fullName.toLowerCase().contains(t) ||
+      r.customerCode.toLowerCase().contains(t) ||
+      r.itrRemarks.toLowerCase().contains(t);
+}
+
+double _sumQty(List<GoodsReceivingModel> rows) =>
+    rows.fold(0, (s, r) => s + (double.tryParse(r.totalQty) ?? 0));
+
+double _sumCbm(List<GoodsReceivingModel> rows) =>
+    rows.fold(0, (s, r) => s + (double.tryParse(r.totalCbm) ?? 0));
+
+double _sumWeight(List<GoodsReceivingModel> rows) =>
+    rows.fold(0, (s, r) => s + (double.tryParse(r.totalWeight) ?? 0));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MOBILE
@@ -79,8 +98,6 @@ class _MobileView extends StatelessWidget {
   }
 }
 
-/// Stateful so we can cache the last list and keep showing it while the
-/// bloc is busy with a form-only operation (row tap → fetch-by-id).
 class _MobileListBody extends StatefulWidget {
   const _MobileListBody();
 
@@ -90,12 +107,22 @@ class _MobileListBody extends StatefulWidget {
 
 class _MobileListBodyState extends State<_MobileListBody> {
   List<GoodsReceivingModel>? _cache;
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   void _reload() =>
       context.read<ShpGoodsBloc>().add(const LoadGoodsEvent());
 
   @override
   Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme;
+
     return BlocConsumer<ShpGoodsBloc, ShpGoodsState>(
       listener: (context, state) {
         if (state is ShpGoodsReceivingsLoadedState) {
@@ -103,7 +130,6 @@ class _MobileListBodyState extends State<_MobileListBody> {
         }
       },
       builder: (context, state) {
-        // List-only loading: shimmer
         if (state is ShpGoodsInitial ||
             state is ShpGoodsReceivingsLoadingState) {
           return Center(
@@ -118,17 +144,12 @@ class _MobileListBodyState extends State<_MobileListBody> {
           return _GoodsErrorView(message: state.error, onRetry: _reload);
         }
 
-        // Prefer live list; otherwise fall back to the cached one.
-        final list = (state is ShpGoodsReceivingsLoadedState)
+        final source = (state is ShpGoodsReceivingsLoadedState)
             ? state.receivings
             : _cache;
 
-        if (list == null) {
-          // No cache yet and no list state — nothing sensible to show.
-          return const SizedBox.shrink();
-        }
-
-        if (list.isEmpty) {
+        if (source == null) return const SizedBox.shrink();
+        if (source.isEmpty) {
           return const Center(
             child: NoDataWidget(
               title: 'No receipts',
@@ -138,18 +159,56 @@ class _MobileListBodyState extends State<_MobileListBody> {
           );
         }
 
-        return ListView.separated(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: list.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 10),
-          itemBuilder: (context, i) {
-            final r = list[i];
-            return InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => _openEditForm(context, r.receivingNo),
-              child: _ReceiptCard(receipt: r),
-            );
-          },
+        final filtered =
+        source.where((r) => _matches(r, _query)).toList(growable: false);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ── Search bar ─────────────────────────────────────
+            ReusableSearchBar(
+              controller: _searchCtrl,
+              hintText: AppLocalizations.of(context)!.search,
+              onChanged: (q) => setState(() => _query = q.trim()),
+              onChangedImmediate: (q) =>
+                  setState(() => _query = q.trim()),
+            ),
+            const SizedBox(height: 8),
+
+            // ── List ───────────────────────────────────────────
+            Expanded(
+              child: filtered.isEmpty
+                  ? const Center(
+                child: NoDataWidget(
+                  title: 'No matches',
+                  message: 'No receipts match your search.',
+                  enableAction: false,
+                ),
+              )
+                  : ListView.separated(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                itemCount: filtered.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, i) {
+                  final r = filtered[i];
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => _openEditForm(context, r.receivingNo),
+                    child: _ReceiptCard(receipt: r),
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(height: 8),
+            _TotalsBar(
+              qty: _sumQty(filtered),
+              cbm: _sumCbm(filtered),
+              weight: _sumWeight(filtered),
+              count: filtered.length,
+              color: color,
+            ),
+          ],
         );
       },
     );
@@ -168,6 +227,8 @@ class _DesktopView extends StatefulWidget {
 
 class _DesktopViewState extends State<_DesktopView> {
   List<GoodsReceivingModel>? _cache;
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _query = '';
 
   @override
   void initState() {
@@ -177,6 +238,12 @@ class _DesktopViewState extends State<_DesktopView> {
         context.read<ShpGoodsBloc>().add(const LoadGoodsEvent());
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
   }
 
   void _reload() => context.read<ShpGoodsBloc>().add(const LoadGoodsEvent());
@@ -192,6 +259,7 @@ class _DesktopViewState extends State<_DesktopView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // ── Header ─────────────────────────────────────────────
           Row(
             children: [
               Expanded(
@@ -226,13 +294,28 @@ class _DesktopViewState extends State<_DesktopView> {
               _GoodsPillButton(
                 icon: Icons.add,
                 label: tr.addItem,
+                status: true,
                 onPressed: () => _openAddForm(context),
               ),
             ],
           ),
           const SizedBox(height: 14),
+
+          // ── Search bar ─────────────────────────────────────────
+          ReusableSearchBar(
+            height: 41,
+            controller: _searchCtrl,
+            hintText: tr.search,
+            onChanged: (q) => setState(() => _query = q.trim()),
+            onChangedImmediate: (q) => setState(() => _query = q.trim()),
+          ),
+          const SizedBox(height: 10),
+
+          // ── Table header ───────────────────────────────────────
           _buildTableHeader(color, textTheme),
           const SizedBox(height: 6),
+
+          // ── Body (list + totals) ───────────────────────────────
           Expanded(child: _buildBody(color)),
         ],
       ),
@@ -253,21 +336,31 @@ class _DesktopViewState extends State<_DesktopView> {
       ),
       child: Row(
         children: [
-          SizedBox(width: 100, child: Text(tr.receiptNo.toUpperCase(), style: style)),
-          SizedBox(width: 200, child: Text(tr.customer.toUpperCase(), style: style)),
-          SizedBox(width: 150, child: Text(tr.referralCode.toUpperCase(), style: style)),
+          SizedBox(
+              width: 100,
+              child: Text(tr.receiptNo.toUpperCase(), style: style)),
+          SizedBox(
+              width: 200,
+              child: Text(tr.customer.toUpperCase(), style: style)),
+          SizedBox(
+              width: 150,
+              child:
+              Text(tr.referralCode.toUpperCase(), style: style)),
           Expanded(child: Text(tr.remark.toUpperCase(), style: style)),
           SizedBox(
             width: 100,
-            child: Text(tr.totalQty.toUpperCase(), style: style, textAlign: TextAlign.center),
+            child: Text(tr.totalQty.toUpperCase(),
+                style: style, textAlign: TextAlign.center),
           ),
           SizedBox(
             width: 120,
-            child: Text(tr.totalCbm.toUpperCase(), style: style, textAlign: TextAlign.center),
+            child: Text(tr.totalCbm.toUpperCase(),
+                style: style, textAlign: TextAlign.center),
           ),
           SizedBox(
             width: 130,
-            child: Text(tr.totalWeight.toUpperCase(), style: style, textAlign: TextAlign.center),
+            child: Text(tr.totalWeight.toUpperCase(),
+                style: style, textAlign: TextAlign.center),
           ),
         ],
       ),
@@ -282,7 +375,6 @@ class _DesktopViewState extends State<_DesktopView> {
         }
       },
       builder: (context, state) {
-
         if (state is ShpGoodsInitial ||
             state is ShpGoodsReceivingsLoadingState) {
           return Center(
@@ -297,15 +389,13 @@ class _DesktopViewState extends State<_DesktopView> {
           return _GoodsErrorView(message: state.error, onRetry: _reload);
         }
 
-        final list = (state is ShpGoodsReceivingsLoadedState)
+        final source = (state is ShpGoodsReceivingsLoadedState)
             ? state.receivings
             : _cache;
 
-        if (list == null) {
-          return const SizedBox.shrink();
-        }
+        if (source == null) return const SizedBox.shrink();
 
-        if (list.isEmpty) {
+        if (source.isEmpty) {
           return const Center(
             child: NoDataWidget(
               title: 'No receipts',
@@ -315,7 +405,33 @@ class _DesktopViewState extends State<_DesktopView> {
           );
         }
 
-        return _buildList(list, color);
+        final filtered =
+        source.where((r) => _matches(r, _query)).toList(growable: false);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: filtered.isEmpty
+                  ? const Center(
+                child: NoDataWidget(
+                  title: 'No matches',
+                  message: 'No receipts match your search.',
+                  enableAction: false,
+                ),
+              )
+                  : _buildList(filtered, color),
+            ),
+            const SizedBox(height: 8),
+            _TotalsBar(
+              qty: _sumQty(filtered),
+              cbm: _sumCbm(filtered),
+              weight: _sumWeight(filtered),
+              count: filtered.length,
+              color: color,
+            ),
+          ],
+        );
       },
     );
   }
@@ -348,7 +464,101 @@ class _DesktopViewState extends State<_DesktopView> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ROW — no trailing 3-dot
+// TOTALS BAR (shared desktop + mobile)
+// ─────────────────────────────────────────────────────────────────────────────
+class _TotalsBar extends StatelessWidget {
+  final double qty;
+  final double cbm;
+  final double weight;
+  final int count;
+  final ColorScheme color;
+
+  const _TotalsBar({
+    required this.qty,
+    required this.cbm,
+    required this.weight,
+    required this.count,
+    required this.color,
+  });
+
+  String _fmt(double v, {int decimals = 2}) {
+    // Trim trailing zeros for readability: 8.120 → 8.12, 8.000 → 8
+    final s = v.toStringAsFixed(decimals);
+    if (!s.contains('.')) return s;
+    return s
+        .replaceAll(RegExp(r'0+$'), '')
+        .replaceAll(RegExp(r'\.$'), '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tr = AppLocalizations.of(context)!;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.primary.withValues(alpha: .06),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.primary.withValues(alpha: .2)),
+      ),
+      child: Row(
+        children: [
+          _cell('RECEIPTS', '$count', color),
+          _divider(color),
+          _cell(tr.totalQty.toUpperCase(), _fmt(qty, decimals: 0), color),
+          _divider(color),
+          _cell(tr.totalCbm.toUpperCase(), _fmt(cbm, decimals: 3), color,
+              highlight: true),
+          _divider(color),
+          _cell(tr.totalWeight.toUpperCase(), '${_fmt(weight)} kg', color,
+              highlight: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _cell(String label, String value, ColorScheme color,
+      {bool highlight = false}) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
+              color: color.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: highlight ? color.primary : color.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _divider(ColorScheme color) {
+    return Container(
+      width: 1,
+      height: 30,
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      color: color.outlineVariant.withValues(alpha: .5),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROW
 // ─────────────────────────────────────────────────────────────────────────────
 class _ReceiptRow extends StatelessWidget {
   final GoodsReceivingModel receipt;
@@ -573,61 +783,26 @@ class _ReceiptCard extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 // HEADER PILL BUTTON
 // ─────────────────────────────────────────────────────────────────────────────
-class _GoodsPillButton extends StatefulWidget {
+class _GoodsPillButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
+  final bool status;
 
   const _GoodsPillButton({
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.status = false,
   });
 
   @override
-  State<_GoodsPillButton> createState() => _GoodsPillButtonState();
-}
-
-class _GoodsPillButtonState extends State<_GoodsPillButton> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    final color     = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return InkWell(
-      onTap: widget.onPressed,
-      onHover: (v) => setState(() => _hover = v),
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        height: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: _hover
-              ? color.primary.withValues(alpha: .08)
-              : color.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: color.outlineVariant.withValues(alpha: .3),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(widget.icon, size: 16, color: color.primary),
-            const SizedBox(width: 6),
-            Text(
-              widget.label,
-              style: textTheme.labelMedium?.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return ZOutlineButton(
+      icon: icon,
+      isActive: status,
+      onPressed: onPressed,
+      label: Text(label),
     );
   }
 }

@@ -362,6 +362,7 @@ class _DesktopViewState extends State<_DesktopView> {
         const SizedBox(width: 8),
         _ShipmentPillButton(
           icon: Icons.add,
+          status: true,
           label: tr.addShipment,
           onPressed: () {
             ShipmentContainerDialog.show(context);
@@ -859,62 +860,27 @@ class _ShipmentStatusOption {
 // HEADER PILL BUTTON
 // -----------------------------------------------------------------------------
 
-class _ShipmentPillButton extends StatefulWidget {
+class _ShipmentPillButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
+  final bool status;
 
   const _ShipmentPillButton({
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.status = false,
   });
 
   @override
-  State<_ShipmentPillButton> createState() => _ShipmentPillButtonState();
-}
-
-class _ShipmentPillButtonState extends State<_ShipmentPillButton> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
-    return InkWell(
-      onTap: widget.onPressed,
-      onHover: (value) => setState(() => _hover = value),
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        height: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: _hover
-              ? color.primary.withValues(alpha: .08)
-              : color.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: color.outlineVariant.withValues(alpha: .3),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(widget.icon, size: 16, color: color.primary),
-            const SizedBox(width: 6),
-            Text(
-              widget.label,
-              style: textTheme.labelMedium?.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return ZOutlineButton(
+        icon: icon,
+        isActive: status,
+        onPressed: onPressed,
+        label: Text(label));
   }
 }
 
