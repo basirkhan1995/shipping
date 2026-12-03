@@ -345,7 +345,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       _itrEntryDateCtrl.text = g.entryDate!;
     }
     customerId = g.perID;
-    selectedStorageId = null;
+    selectedStorageId = g.stgId;
 
     for (final r in _rows) {
       r.dispose();
@@ -470,7 +470,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     setState(() => _addRow(focus: false));
   }
 
-  // ✅ Build a GoodsModel from the current form state (used by print)
   GoodsModel _currentFormAsModel() {
     final items = <GoodsItemModel>[];
     final fetchedItems = _lastFetched?.items ?? const <GoodsItemModel>[];
@@ -510,9 +509,9 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         itemCategory: src?.itemCategory ?? '1',
         itemQty: q,
         itemQtyPerPeice: int.tryParse(r.qtyPerPiece.text.trim()) ?? 1,
-        cbm: perUnitCbm.toStringAsFixed(4),
-        totalCBM: rowCbm.toStringAsFixed(4),
-        status: src?.status ?? 'Godown',
+        cbm: perUnitCbm.toStringAsFixed(3),
+        totalCBM: rowCbm.toStringAsFixed(3),
+        status: src?.status ?? '',
       ));
     }
 
@@ -540,9 +539,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     );
   }
 
-  // ✅ Print readiness
-  bool get _canPrint =>
-      _rows.any((r) => r.name.text.trim().isNotEmpty) || _lastFetched != null;
+
+  bool get _canPrint => _rows.any((r) => r.name.text.trim().isNotEmpty) || _lastFetched != null;
 
   void _openPdfPreview() {
     if (!_canPrint) {
@@ -557,90 +555,104 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     _pdfPreview(_currentFormAsModel());
   }
 
-  // ✅ Hydrated _pdfPreview
-  void _pdfPreview(GoodsModel goods) {
+
+  Future<void> _pdfPreview(GoodsModel goods) async {
     final visibilityState = context.read<SettingsVisibleBloc>().state;
     final authState = context.read<AuthBloc>().state;
 
     final settings = ReportModel();
+
     if (authState is AuthenticatedState) {
       final auth = authState.loginData;
-      settings.comName      = auth.company?.comName ?? '';
-      settings.comAddress   = auth.company?.comAddress ?? '';
+
+      settings.comName = auth.company?.comName ?? '';
+      settings.comAddress = auth.company?.comAddress ?? '';
       settings.usrPrintedBy = auth.usrName ?? '';
-      settings.compPhone    = auth.company?.comPhone ?? '';
-      settings.comEmail     = auth.company?.comEmail ?? '';
-      settings.comWhatsApp  = auth.company?.comWhatsapp ?? '';
-      settings.comWebsite   = auth.company?.comWebsite ?? '';
-      settings.comFacebook  = auth.company?.comFb ?? '';
+      settings.compPhone = auth.company?.comPhone ?? '';
+      settings.comEmail = auth.company?.comEmail ?? '';
+      settings.comWhatsApp = auth.company?.comWhatsapp ?? '';
+      settings.comWebsite = auth.company?.comWebsite ?? '';
+      settings.comFacebook = auth.company?.comFb ?? '';
       settings.comInstagram = auth.company?.comInsta ?? '';
-      settings.slogan       = auth.company?.comDetails ?? '';
+      settings.slogan = auth.company?.comDetails ?? '';
       settings.statementDate = DateTime.now().toFullDateTime;
+
       final logo = CompanyLogoUtils.safeBytes(auth.company?.comLogo);
-      settings.comLogo = (logo == null || logo.isEmpty) ? null : logo;
+      settings.comLogo =
+      (logo == null || logo.isEmpty) ? null : logo;
     }
 
     final company = settings.copyWith(
       visible: visibilityState,
-      customTermsAndConditions: visibilityState.customTermsAndConditions,
+      customTermsAndConditions:
+      visibilityState.customTermsAndConditions,
     );
 
-    showDialog(
+    if (!mounted) return;
+
+    await showDialog<void>(
       context: context,
-      builder: (_) => PrintPreviewDialog<GoodsModel>(
-        data: goods,
-        company: company,
-        buildPreview: ({
-          required data,
-          required language,
-          required orientation,
-          required pageFormat,
-        }) {
-          return GoodsReceiptPrintSettings().printPreview(
-            company: company,
-            language: language,
-            orientation: orientation,
-            pageFormat: pageFormat,
-            info: goods,
-          );
-        },
-        onPrint: ({
-          required data,
-          required language,
-          required orientation,
-          required pageFormat,
-          required selectedPrinter,
-          required copies,
-          required pages,
-        }) {
-          return GoodsReceiptPrintSettings().printDocument(
-            info: goods,
-            company: company,
-            language: language,
-            orientation: orientation,
-            pageFormat: pageFormat,
-            selectedPrinter: selectedPrinter,
-            copies: copies,
-            pages: pages,
-          );
-        },
-        onSave: ({
-          required data,
-          required language,
-          required orientation,
-          required pageFormat,
-        }) {
-          return GoodsReceiptPrintSettings().createDocument(
-            info: goods,
-            company: company,
-            language: language,
-            orientation: orientation,
-            pageFormat: pageFormat,
-          );
-        },
-      ),
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return PrintPreviewDialog<GoodsModel>(
+          data: goods,
+          company: company,
+
+          buildPreview: ({
+            required data,
+            required language,
+            required orientation,
+            required pageFormat,
+          }) {
+            return GoodsReceiptPrintSettings().printPreview(
+              company: company,
+              language: language,
+              orientation: orientation,
+              pageFormat: pageFormat,
+              info: data,
+            );
+          },
+
+          onPrint: ({
+            required data,
+            required language,
+            required orientation,
+            required pageFormat,
+            required selectedPrinter,
+            required copies,
+            required pages,
+          }) {
+            return GoodsReceiptPrintSettings().printDocument(
+              info: data,
+              company: company,
+              language: language,
+              orientation: orientation,
+              pageFormat: pageFormat,
+              selectedPrinter: selectedPrinter,
+              copies: copies,
+              pages: pages,
+            );
+          },
+
+          onSave: ({
+            required data,
+            required language,
+            required orientation,
+            required pageFormat,
+          }) {
+            return GoodsReceiptPrintSettings().createDocument(
+              info: data,
+              company: company,
+              language: language,
+              orientation: orientation,
+              pageFormat: pageFormat,
+            );
+          },
+        );
+      },
     );
   }
+
 
   // ── Build ──────────────────────────────────────────────────────────────
   @override
@@ -652,7 +664,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
     return BlocListener<ShpGoodsBloc, ShpGoodsState>(
       listener: (context, state) {
-        // ✅ tr is NOT available inside listener — get it from the listener's context
+
         final trLocal = AppLocalizations.of(context)!;
 
         // ── fetch results ──────────────────────────────────────────────
@@ -712,13 +724,12 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
 
           _pdfPreview(_currentFormAsModel());
 
-          // ✅ Capture the navigator BEFORE the async gap.
           final navigator = Navigator.of(context);
 
           Future.delayed(const Duration(milliseconds: 400), () {
             if (!mounted) return;
             _resetForm();
-            navigator.maybePop();          // ✅ no context used here
+            navigator.maybePop();
           });
           return;
         }

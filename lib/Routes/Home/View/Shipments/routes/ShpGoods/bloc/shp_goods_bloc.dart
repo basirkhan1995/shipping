@@ -80,29 +80,34 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
   }
 
 
+
   GoodsModel _modelFromSubmit(
       Map<String, dynamic> data, {
         required AddItemRequest request,
       }) {
-    // 1) Parse what the server gave us (works for the parts it returns).
-    final parsed = GoodsModel.fromJson(data);
-
-    // 2) Merge header fields the response doesn't include but the request has.
     final items = (data['items'] as List?)
-        ?.whereType<Map<String, dynamic>>()
-        .map(GoodsItemModel.fromJson)
+        ?.whereType<Map>()
+        .map((item) => GoodsItemModel.fromJson(
+      Map<String, dynamic>.from(item),
+    ))
         .toList() ??
-        const <GoodsItemModel>[];
+        <GoodsItemModel>[];
 
     return GoodsModel(
-      receivingNo: (data['itrID'] as num?)?.toInt() ?? request.itrID ?? 0,
-      perID: request.itrCustomer,
-      fullName: parsed.fullName,                    // '' if server doesn't send it
-      customerCode: request.itrReferalCode,
-      stgName: parsed.stgName,                      // '' if server doesn't send it
-      remarks: request.irtRemarks.isEmpty ? null : request.irtRemarks,
-      entryDate: request.itrEntryDate.isEmpty ? null : request.itrEntryDate,
+      receivingNo: (data['receivingNo'] as num?)?.toInt() ??
+          request.itrID ??
+          0,
+      perID: (data['perID'] as num?)?.toInt() ??
+          request.itrCustomer,
+      fullName: data['fullName']?.toString() ?? '',
+      customerCode: data['customerCode']?.toString() ??
+          request.itrReferalCode,
+      stgName: data['stgName']?.toString() ?? '',
+      remarks: data['itrRemarks']?.toString() ??
+          request.irtRemarks,
+      entryDate: request.itrEntryDate,
       items: items,
     );
   }
+
 }
