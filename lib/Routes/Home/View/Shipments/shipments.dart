@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/Shippings/shipping.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/Shipping/shipping.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/view/shp_goods.dart';
 import '../../../../Features/Other/responsive_widget.dart';
 import '../../../../Features/Widgets/tab_bar.dart';

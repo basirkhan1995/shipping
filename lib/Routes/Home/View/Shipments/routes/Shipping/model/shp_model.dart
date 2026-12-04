@@ -58,7 +58,7 @@ class ShipmentModel {
     shpCreatedBy:    json["shpCreatedBy"] ?? 0,
     shpStatus:       json["shpStatus"] ?? 'pending',
     createdByName:   json["createdByName"] ?? '',
-    totalQuantity:   json["totalQuantity"] ?? 0,
+    totalQuantity:   json["totalQuantity"].toString(),
     totalWeight:     json["totalWeight"]  ?? '0',
     totalCbm:        json["totalCBM"]     ?? '0',
     totalItems:      json["totalItems"]   ?? 0,

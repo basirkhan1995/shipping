@@ -133,14 +133,14 @@ class _ReportBody extends StatelessWidget {
                 ZNavigator.goto(context: ctx, TxnByReferenceView()),
           ),
           _ReportData(
-            icon: Icons.point_of_sale_outlined,
+            icon: Icons.money,
             title: tr.cashBalance,
             description: tr.cashBalanceHint,
             onTap: (ctx) =>
                 ZNavigator.goto(context: ctx, CashBalancesBranchWiseView()),
           ),
           _ReportData(
-            icon: Icons.account_balance_wallet_outlined,
+            icon: Icons.monetization_on_outlined,
             title: tr.cashBalance.toUpperCase(),
             description: tr.treasuryHint,
             onTap: (ctx) => ZNavigator.goto(context: ctx, TreasuryView()),
@@ -257,7 +257,7 @@ class _ReportBody extends StatelessWidget {
       // ── TRANSPORT SECTION ─────────────────────────────────
       if(visibility.shipping)
       _ReportSection(
-        title: tr.transportCargo,
+        title: tr.transportCargo.toUpperCase(),
         reports: [
           _ReportData(
             icon: Icons.verified_user_rounded,
@@ -476,7 +476,7 @@ class _ReportCardState extends State<_ReportCard> {
     final iconSize = widget.compact ? 44.0 : 52.0;
     final innerIconSize = widget.compact ? 24.0 : 28.0;
     final titleSize = widget.compact ? 15.0 : 17.0;
-    final descSize = widget.compact ? 13.0 : 13.5;
+    final descSize = widget.compact ? 10.0 : 12.5;
     final pad = widget.compact ? 12.0 : 14.0;
 
     return MouseRegion(
@@ -549,11 +549,11 @@ class _ReportCardState extends State<_ReportCard> {
                     widget.title.toUpperCase(),
                     style: TextStyle(
                       fontSize: titleSize,
-                      letterSpacing: 1,
+                      letterSpacing: 0.6,
                       fontWeight: FontWeight.w700,
                       height: 1.25,
                     ),
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
@@ -566,7 +566,7 @@ class _ReportCardState extends State<_ReportCard> {
                       color: scheme.onSurfaceVariant,
                       height: 1.35,
                     ),
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],

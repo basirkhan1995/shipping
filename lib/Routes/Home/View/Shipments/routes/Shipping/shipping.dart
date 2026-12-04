@@ -9,7 +9,7 @@ import 'package:shipping/Features/Widgets/no_data_widget.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
 import 'package:shipping/Features/Date/z_range_picker.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/Shippings/shp_form.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/Shipping/shp_form.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpByID/shp_by_id.dart';
 import 'package:shipping/Routes/Home/View/Stock/Orders/features/status_method.dart';
 import 'package:shipping/l10n/app_localizations.dart';
@@ -477,16 +477,12 @@ class _DesktopViewState extends State<_DesktopView> {
               width: 130,
               child: Text(tr.entryDate.toUpperCase(), style: style)),
           SizedBox(
-              width: 180, // Increased from 155 to accommodate the copy button
+              width: 180,
               child: Text(tr.containerNo.toUpperCase(), style: style)),
-          SizedBox(
-              width: 125,
-              child: Text(tr.sequence.toUpperCase(),
-                  style: style, textAlign: TextAlign.start)),
           Expanded(child: Text(tr.port.toUpperCase(), style: style)),
           SizedBox(
-            width: 75,
-            child: Text(tr.totalQty, textAlign: TextAlign.center, style: style),
+            width: 80,
+            child: Text(tr.totalQty.toUpperCase(), textAlign: TextAlign.center, style: style),
           ),
           SizedBox(
             width: 100,
@@ -699,7 +695,7 @@ class _ShipmentRowWidget extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    shipment.shpContainerNo,
+                    "${shipment.shpContainerNo} | ${shipment.shpSequenceNo}",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall?.copyWith(
@@ -712,12 +708,10 @@ class _ShipmentRowWidget extends StatelessWidget {
               ],
             ),
           ),
-
-          cell(shipment.shpSequenceNo, width: 125),
           cell(shipment.shpPortName),
           cell(
-            shipment.totalItems.toAmount(decimal: 0),
-            width: 75,
+            shipment.totalQuantity.toAmount(decimal: 0),
+            width: 80,
             weight: FontWeight.bold,
             align: TextAlign.center,
           ),

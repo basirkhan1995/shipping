@@ -5007,6 +5007,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Expenses'**
   String get noExpenses;
+
+  /// No description provided for @closeContainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing'**
+  String get closeContainer;
 }
 
 class _AppLocalizationsDelegate

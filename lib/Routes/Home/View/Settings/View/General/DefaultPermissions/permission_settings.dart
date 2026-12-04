@@ -328,7 +328,7 @@ class _PermissionSettingsContentState
           'Users',
           'User Role and Permission',
           'User Log',
-          'Shippings',
+          'Shipping',
           'Vehicles',
           'Drivers',
           'Stakeholders',

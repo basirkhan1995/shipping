@@ -830,5 +830,6 @@
   "min": "Min",
   "max": "Max",
   "average": "Average",
-  "noExpenses": "No Expenses"
+  "noExpenses": "No Expenses",
+  "closeContainer": "Closing"
 }

@@ -414,7 +414,7 @@ class _PermissionRow extends StatelessWidget {
       95: 'Trial Balance', 96: 'Transaction Details',
       97: 'Transactions Report', 98: 'All Balances', 99: 'Users',
       100: 'User Role and Permission', 101: 'User Log',
-      102: 'Shippings', 103: 'Vehicles', 104: 'Drivers',
+      102: 'Shipping', 103: 'Vehicles', 104: 'Drivers',
       105: 'Stakeholders', 106: 'Employees', 107: 'Stakeholders Account',
       108: 'GL Accounts', 109: 'Currencies', 110: 'Attendance',
       111: 'Reminders', 112: 'Payroll', 113: 'Balance Sheet',

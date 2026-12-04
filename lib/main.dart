@@ -77,7 +77,7 @@ import 'Routes/Home/View/Report/AllTransactions/TxnTypes/bloc/txn_types_bloc.dar
 import 'Routes/Home/View/Report/AllTransactions/bloc/txn_report_bloc.dart';
 import 'Routes/Home/View/Settings/View/General/UserProfile/bloc/user_profile_bloc.dart';
 import 'Routes/Home/View/Settings/bloc/settings_tab_bloc.dart';
-import 'Routes/Home/View/Shipments/routes/Shippings/bloc/shipment_bloc.dart';
+import 'Routes/Home/View/Shipments/routes/Shipping/bloc/shipment_bloc.dart';
 import 'Routes/Home/View/Stakeholder/View/StakeholderById/bloc/stakeholder_by_id_bloc.dart';
 import 'Routes/Home/View/Stock/Sale/features/sale_product_field.dart';
 import 'Routes/Home/bloc/menu_bloc.dart';

@@ -81,7 +81,7 @@ class _ShipmentContainerDialogState
     );
 
     _sequenceNoCtrl = TextEditingController(
-      text: shipment?.shpContainerNo ?? '',
+      text: shipment?.shpSequenceNo ?? '',
     );
 
     _loadingDateCtrl = TextEditingController(
@@ -468,8 +468,7 @@ class _ShipmentContainerDialogState
 
 
           if (_isEditing) ...[
-            Spacer(),
-
+            SizedBox(width: 8),
             ZOutlineButton(
               icon: Icons.delete_outline_rounded,
               backgroundHover: Theme.of(context).colorScheme.error,
@@ -478,10 +477,9 @@ class _ShipmentContainerDialogState
             ),
             const SizedBox(width: 8),
             ZOutlineButton(
-              icon: Icons.check_circle_outline_rounded,
+              icon: Icons.verified_rounded,
               onPressed: _isBusy ? null : _delete,
-              isActive: true,
-              label: Text(AppLocalizations.of(context)!.delivered),
+              label: Text(AppLocalizations.of(context)!.closeContainer),
             ),
           ],
         ],

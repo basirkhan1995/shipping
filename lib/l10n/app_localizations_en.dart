@@ -2540,4 +2540,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noExpenses => 'No Expenses';
+
+  @override
+  String get closeContainer => 'Closing';
 }

@@ -49,7 +49,7 @@ import '../Routes/Home/View/Settings/View/General/DefaultPermissions/model/permi
 import '../Routes/Home/View/Settings/View/General/UserProfile/model/user_profile_model.dart';
 import '../Routes/Home/View/Settings/View/General/UserRole/model/role_model.dart';
 import '../Routes/Home/View/Settings/View/ProductCategory/model/pro_cat_model.dart';
-import '../Routes/Home/View/Shipments/routes/Shippings/model/shp_model.dart';
+import '../Routes/Home/View/Shipments/routes/Shipping/model/shp_model.dart';
 import '../Routes/Home/View/Shipments/routes/ShpByID/model/shp_details_model.dart';
 import '../Routes/Home/View/Stakeholder/model/stk_model.dart';
 import '../Routes/Home/View/Stock/GoodsShift/model/shift_model.dart';

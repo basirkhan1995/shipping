@@ -830,5 +830,6 @@
   "min": "کمترین",
   "max": "بلندترین",
   "average": "اوسط",
-  "noExpenses": "مصارف یافت نشد"
+  "noExpenses": "مصارف یافت نشد",
+  "closeContainer": "بستن"
 }

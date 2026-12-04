@@ -2531,4 +2531,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noExpenses => 'مصارف یافت نشد';
+
+  @override
+  String get closeContainer => 'بستن';
 }
