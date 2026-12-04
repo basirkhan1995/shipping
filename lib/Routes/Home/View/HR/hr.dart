@@ -117,9 +117,8 @@ class _Desktop extends StatelessWidget {
               description: AppLocalizations.of(context)!.hrTitle,
               tabs: tabs,
               selectedValue: selected,
-              onChanged: (val) =>
-                  context.read<HrTabBloc>().add(HrOnchangeEvent(val)),
-              style: ZTabStyle.rounded,
+              onChanged: (val) => context.read<HrTabBloc>().add(HrOnchangeEvent(val)),
+              style: ZTabStyle.underline,
               tabBarPadding: const EdgeInsets.symmetric(horizontal: 8),
               borderRadius: 0,
               selectedColor: Theme.of(context).colorScheme.primary,

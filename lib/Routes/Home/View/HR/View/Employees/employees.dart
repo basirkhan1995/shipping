@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shipping/Features/Widgets/no_data_widget.dart';
 import 'package:shipping/Features/Widgets/toast.dart';
 import '../../../../../../Features/Other/responsive_widget.dart';
 import '../../../../../../Features/Widgets/search_field.dart';
@@ -387,28 +388,11 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tr = AppLocalizations.of(context)!;
+
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.badge_outlined,
-            size: 48,
-            color: scheme.onSurface.withValues(alpha: .3),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            tr.noDataFound,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: scheme.onSurface.withValues(alpha: .6),
-            ),
-          ),
-        ],
-      ),
+      child: NoDataWidget(
+        enableAction: false,
+      )
     );
   }
 }

@@ -27,9 +27,6 @@ class StakeholderView extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// Controller / logic
-// ═══════════════════════════════════════════════════════════════════
 class _StakeholderController {
   static void refresh(BuildContext context) {
     context.read<StakeholderBloc>().add(const GetStakeholdersEvent());
@@ -39,12 +36,7 @@ class _StakeholderController {
     context.read<StakeholderBloc>().add(SearchStakeholdersEvent(query));
   }
 
-  /// Open the detail screen. Locked stakeholders require admin
-  /// verification first.
-  static Future<void> openView(
-      BuildContext context,
-      StakeholdersModel model,
-      ) async {
+  static Future<void> openView(BuildContext context, StakeholdersModel model) async {
     final ok = await ensureStakeholderUnlocked(context, stakeholder: model);
     if (!ok || !context.mounted) return;
 
@@ -70,9 +62,6 @@ class _StakeholderController {
       context.read<StakeholderBloc>().add(AddStakeholderEvent(result));
     }
   }
-
-  /// Open the edit dialog. Locked stakeholders require admin
-  /// verification first.
   static Future<void> openEditDialog(
       BuildContext context,
       StakeholdersModel model,
@@ -122,9 +111,6 @@ class _StakeholderController {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// Snackbar listener — unchanged from your version
-// ═══════════════════════════════════════════════════════════════════
 class _StakeholderListener extends StatelessWidget {
   final Widget child;
   const _StakeholderListener({required this.child});
@@ -169,20 +155,13 @@ class _StakeholderListener extends StatelessWidget {
 
         if (message != null) {
           ToastManager.show(context: context, message: message, type: type);
-          context
-              .read<StakeholderBloc>()
-              .add(const ClearStakeholderMessagesEvent());
+          context.read<StakeholderBloc>().add(const ClearStakeholderMessagesEvent());
         }
       },
       child: child,
     );
   }
 }
-
-// ── MOBILE / TABLET / DESKTOP ─────────────────────────────────────
-// Everything below is byte-identical to your existing version. The
-// only thing that changes is that `onTapView` / `onTapEdit` now hit
-// the controller above, which asks for verification when locked.
 
 class _StakeholderMobile extends StatelessWidget {
   const _StakeholderMobile();
@@ -320,17 +299,13 @@ class _StakeholderDesktopState extends State<_StakeholderDesktop> {
                     children: [
                       Text(
                         tr.stakeholders.toUpperCase(),
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
-                            ?.copyWith(
-                            fontWeight: FontWeight.w700, letterSpacing: .5),
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: .5),
                       ),
                       SizedBox(height: 1),
                       Text(
                         tr.stakeholderHint.toUpperCase(),
                         style:
-                        TextStyle(letterSpacing: 1.3, fontSize: 10),
+                        TextStyle(letterSpacing: 0.5, fontSize: 10),
                       ),
                     ],
                   ),

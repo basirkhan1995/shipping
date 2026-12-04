@@ -27,18 +27,6 @@ class ImageHelper {
     }
   }
 
-  /// ---------------------------------------------------------------
-  /// Main helper: renders an image with a camera overlay + tap zones.
-  ///
-  /// Sources (in priority order):
-  ///   1. `localImageBytes`  — Uint8List from crop / picker (in-memory)
-  ///   2. `imageName`        — file name resolved against `ApiServices.imageUrl`
-  ///   3. neither            — placeholder icon
-  ///
-  /// Every source is validated before display, so `Invalid image data`
-  /// can never crash the widget tree. Network fetches are cached in
-  /// memory, so revisiting a screen renders instantly.
-  /// ---------------------------------------------------------------
   static Widget stakeholderProfile({
     required String? imageName,
     Uint8List? localImageBytes,
@@ -87,7 +75,7 @@ class ImageHelper {
       );
     } else if (imageName == null || imageName.isEmpty) {
       mainImage = Container(
-        color: Colors.blueGrey,
+        color: Colors.blueGrey.withValues(alpha: .5),
         child: Icon(
           placeholderIcon,
           size: size * 0.5,

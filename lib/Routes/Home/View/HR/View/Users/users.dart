@@ -395,9 +395,6 @@ class _UsersList extends StatefulWidget {
 class _UsersListState extends State<_UsersList> {
   final _query = ValueNotifier<String>('');
 
-  /// Last known-good user list. Preserved across LoadingState,
-  /// UserStatusToggledState, UsersErrorState, and UsersInitial so the
-  /// grid never blanks out mid-action.
   List<UsersModel> _lastUsers = const [];
 
   @override
@@ -430,9 +427,6 @@ class _UsersListState extends State<_UsersList> {
                 );
               }
 
-              // Error: only show the error routes if we have no data to
-              // display behind it. Otherwise keep the list and let the
-              // page-level listener surface a SnackBar.
               if (state is UsersErrorState && _lastUsers.isEmpty) {
                 return _ErrorView(
                   message: state.message,
@@ -440,8 +434,6 @@ class _UsersListState extends State<_UsersList> {
                 );
               }
 
-              // Use the state's list when available, otherwise fall
-              // back to the last known-good list.
               final users =
               state is UsersLoadedState ? state.users : _lastUsers;
 
@@ -560,8 +552,8 @@ class _UserRowState extends State<_UserRow> {
     final radius = BorderRadius.circular(10);
 
     final baseColor = widget.isEven
-        ? scheme.surfaceContainerLow
-        : scheme.surfaceContainerHighest;
+        ? scheme.surface
+        : scheme.surfaceContainerHighest.withValues(alpha: .3);
     final bg = _hovered
         ? Color.alphaBlend(scheme.primary.withValues(alpha: .01), baseColor)
         : baseColor;

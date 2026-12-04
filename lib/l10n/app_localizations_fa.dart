@@ -2519,4 +2519,16 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get notFound => 'یافت نشد';
+
+  @override
+  String get min => 'کمترین';
+
+  @override
+  String get max => 'بلندترین';
+
+  @override
+  String get average => 'اوسط';
+
+  @override
+  String get noExpenses => 'مصارف یافت نشد';
 }

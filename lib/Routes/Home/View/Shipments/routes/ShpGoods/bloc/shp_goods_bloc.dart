@@ -29,7 +29,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
     emit(ShpGoodsReceivingsLoadingState());
     try {
       // Use the same loader that feeds the list view (GoodsReceivingModel).
-      final list = await repo.getGoods();       // ← if renamed, keep it here
+      final list = await repo.getAllGoods();       // ← if renamed, keep it here
       emit(ShpGoodsReceivingsLoadedState(list));
     } catch (e) {
       emit(ShpGoodsErrorState(e.toString()));
@@ -73,7 +73,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
       ));
       // Refresh list (non-fatal if it fails).
       try {
-        final list = await repo.getGoods();
+        final list = await repo.getAllGoods();
         emit(ShpGoodsReceivingsLoadedState(list));
       } catch (_) {}
     } catch (err) {
@@ -101,7 +101,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
         wasUpdate: true,
       ));
       try {
-        final list = await repo.getGoods();
+        final list = await repo.getAllGoods();
         emit(ShpGoodsReceivingsLoadedState(list));
       } catch (_) {}
     } catch (err) {
@@ -129,7 +129,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
 
       // Refresh the list — non-fatal if the reload fails.
       try {
-        final list = await repo.getGoods();
+        final list = await repo.getAllGoods();
         emit(ShpGoodsReceivingsLoadedState(list));
       } catch (_) {}
     } catch (err) {

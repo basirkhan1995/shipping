@@ -203,10 +203,7 @@ class _DesktopView extends StatelessWidget {
           selectedTextColor:
           Theme.of(context).colorScheme.primary.withAlpha(230),
           unselectedTextColor: Theme.of(context).colorScheme.secondary,
-
-          // ── Company logo + name at the top of the sidebar ──
-          menuHeaderBuilder: (isExpanded) =>
-              _CompanyHeader(isExpanded: isExpanded),
+          menuHeaderBuilder: (isExpanded) => _CompanyHeader(isExpanded: isExpanded),
         ),
       ),
     );

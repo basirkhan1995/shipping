@@ -28,6 +28,7 @@ import '../Routes/Home/View/Report/AccountStatement/model/stmt_model.dart';
 import '../Routes/Home/View/Report/AllBalances/model/all_balances_model.dart';
 import '../Routes/Home/View/Report/ArAndAp/model/ar_ap_model.dart';
 import '../Routes/Home/View/Report/BalanceSheet/model/bs_model.dart';
+import '../Routes/Home/View/Report/ExpenseReport/exp_report_model.dart';
 import '../Routes/Home/View/Report/GLStatement/model/gl_statement_model.dart';
 import '../Routes/Home/View/Report/CashBalances/model/cash_balance_model.dart';
 import '../Routes/Home/View/Report/IncomeStatement/model/income_stmt_model.dart';
@@ -50,7 +51,6 @@ import '../Routes/Home/View/Settings/View/General/UserRole/model/role_model.dart
 import '../Routes/Home/View/Settings/View/ProductCategory/model/pro_cat_model.dart';
 import '../Routes/Home/View/Shipments/routes/Shippings/model/shp_model.dart';
 import '../Routes/Home/View/Shipments/routes/ShpByID/model/shp_details_model.dart';
-import '../Routes/Home/View/Shipments/routes/ShpExpenses/model/shp_exp_model.dart';
 import '../Routes/Home/View/Stakeholder/model/stk_model.dart';
 import '../Routes/Home/View/Stock/GoodsShift/model/shift_model.dart';
 import '../Routes/Home/View/Stock/Orders/model/orders_model.dart';
@@ -3290,28 +3290,24 @@ class Repositories {
     throw ApiException('Container created, but shpId was not returned.');
   }
 
-// PUT — update container
-  Future<void> updateContainer(UpdateContainerRequest req) async {
+  Future<Map<String, dynamic>> updateContainer(UpdateContainerRequest req) async {
     final response = await _api.put(
       endpoint: '/shipment/shipping.php',
       data: req.toJson(),
     );
-    _requireSuccess(response.data, fallback: 'Failed to update container');
+   return response.data;
   }
 
-// DELETE — delete container
-  Future<void> deleteContainer(DeleteContainerRequest req) async {
+
+  Future<Map<String, dynamic>> deleteContainer(DeleteContainerRequest req) async {
     final response = await _api.delete(
       endpoint: '/shipment/shipping.php',
       data: req.toJson(),
     );
-    _requireSuccess(response.data, fallback: 'Failed to delete container');
+    return response.data;
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // ADD SHIPMENT ITEM
-  // ─────────────────────────────────────────────────────────────
-
+  ///Shipping Items.............................................................
   Future<Map<String, dynamic>> addShpItem({
     required String usrName,
     required int shpId,
@@ -3339,17 +3335,9 @@ class Repositories {
         'extraCharges': extraCharges,
       },
     );
-
     final data = response.data;
-    if (data is Map) return Map<String, dynamic>.from(data);
-    if (data is String) return {'msg': data};
-    return {'msg': 'failed'};
+    return data;
   }
-
-
-  // ─────────────────────────────────────────────────────────────
-  // UPDATE SHIPMENT ITEM
-  // ─────────────────────────────────────────────────────────────
 
   Future<Map<String, dynamic>> updateShpItem({
     required String user,
@@ -3382,22 +3370,11 @@ class Repositories {
       endpoint: "/shipment/shippingItem.php",
       data: payload,
     );
-
     final data = response.data;
-    if (data is Map) return Map<String, dynamic>.from(data);
-    if (data is String) return {'msg': data};
-    return {'msg': 'failed'};
+    return data;
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // DELETE SHIPMENT ITEM
-  // ─────────────────────────────────────────────────────────────
-
-  Future<dynamic> deleteShpItem({
-    required String usrName,
-    required int shpItmId,
-    required int? shpId,
-  }) async {
+  Future<dynamic> deleteShpItem({required String usrName, required int shpItmId, required int? shpId}) async {
     final response = await _api.delete(
       endpoint: "/shipment/shippingItem.php",
       data: {
@@ -3408,18 +3385,7 @@ class Repositories {
     );
     return response.data;
   }
-
-
-  Future<String> updateShpItemStatus({
-    required String usrName,
-    required int shpItmId,
-    required String status,
-  }) async {
-    if (status != 'pending' && status != 'delivered') {
-      throw ApiException('Invalid shipment item status.');
-    }
-
-    try {
+  Future<Map<String, dynamic>> updateShpItemStatus({required String usrName, required int shpItmId, required String status}) async {
       final response = await _api.post(
         endpoint: "/shipment/shipment.php",
         data: {
@@ -3429,24 +3395,9 @@ class Repositories {
           'status': status,
         },
       );
-
-      final data = _validateResponse(response.data);
-      final updatedStatus = data['status']?.toString();
-
-      if (updatedStatus != 'pending' && updatedStatus != 'delivered') {
-        throw ApiException('Invalid shipment item status returned by server.');
-      }
-
-      return updatedStatus!;
-    } on DioException catch (e) {
-      throw ApiException(
-        e.message ?? 'Failed to update shipment item status.',
-        statusCode: e.response?.statusCode,
-      );
-    }
+      return response.data;
   }
 
-  // ── EXPORT CONTAINER ITEMS TO CSV ──────────────────────────────────────────
   Future<String> exportContainerItems({required int shpId}) async {
     // 1. Determine the save path
     Directory baseDir;
@@ -3480,166 +3431,7 @@ class Repositories {
 
     return filePath;
   }
-
-  static const String _expenseEndpoint = '/shipment/shipment_expense.php';
-
-  /// GET shipment_expense.php?action=listExpenses&shpId=…
-  Future<ShipmentExpenseListResult> getExpenses({
-    required int shpId,
-    CancelToken? cancelToken,
-  }) async {
-    final response = await _api.get(
-      endpoint: _expenseEndpoint,
-      queryParams: {
-        'action': 'listExpenses',
-        'shpId': shpId.toString(),
-      },
-      cancelToken: cancelToken,
-    );
-
-    final body = _asMap(response.data);
-    if (body == null) throw ApiException('Invalid server response');
-    if (body['ok'] != true) {
-      _fail(body, fallback: 'Failed to load expenses');
-    }
-    return ShipmentExpenseListResult.fromMap(body);
-  }
-
-  /// Same as getExpenses but keyed by container reference.
-  Future<ShipmentExpenseListResult> getExpensesByReference({
-    required String shpReference,
-    CancelToken? cancelToken,
-  }) async {
-    final response = await _api.get(
-      endpoint: _expenseEndpoint,
-      queryParams: {
-        'action': 'listExpenses',
-        'shpReference': shpReference,
-      },
-      cancelToken: cancelToken,
-    );
-
-    final body = _asMap(response.data);
-    if (body == null) throw ApiException('Invalid server response');
-    if (body['ok'] != true) {
-      _fail(body, fallback: 'Failed to load expenses');
-    }
-    return ShipmentExpenseListResult.fromMap(body);
-  }
-
-  /// GET shipment_expense.php?action=getExpense&expId=…
-  Future<ShipmentExpenseModel> getExpenseById({
-    required int expId,
-    CancelToken? cancelToken,
-  }) async {
-    final response = await _api.get(
-      endpoint: _expenseEndpoint,
-      queryParams: {
-        'action': 'getExpense',
-        'expId': expId.toString(),
-      },
-      cancelToken: cancelToken,
-    );
-
-    final body = _asMap(response.data);
-    if (body == null) throw ApiException('Invalid server response');
-    if (body['ok'] != true) {
-      _fail(body, fallback: 'Expense not found');
-    }
-    return ShipmentExpenseModel.fromMap(body);
-  }
-
-  Future<ShipmentExpenseWriteResult> addExpense({
-    required String usrName,
-    required int shpId,
-    required String accountNo,
-    required double amount,
-    String? narration,
-    CancelToken? cancelToken,
-  }) async {
-    final response = await _api.post(
-      endpoint: _expenseEndpoint,
-      data: {
-        'action': 'addExpense',
-        'usrName': usrName,
-        'shpId': shpId,
-        'AccountNo': accountNo,
-        'amount': amount,
-        if (narration != null && narration.trim().isNotEmpty)
-          'narration': narration.trim(),
-      },
-      cancelToken: cancelToken,
-    );
-
-    final body = _asMap(response.data);
-    if (body == null) throw ApiException('Invalid server response');
-    if (body['ok'] != true) {
-      _fail(body, fallback: 'Failed to add expense');
-    }
-    return ShipmentExpenseWriteResult.fromMap(body);
-  }
-
-  Future<ShipmentExpenseWriteResult> updateExpense({
-    required String usrName,
-    required int expId,
-    String? accountNo,
-    double? amount,
-    String? narration,
-    CancelToken? cancelToken,
-  }) async {
-    final response = await _api.post(
-      endpoint: _expenseEndpoint,
-      data: {
-        'action': 'updateExpense',
-        'usrName': usrName,
-        'expId': expId,
-        'AccountNo': ?accountNo,
-        'amount': ?amount,
-        if (narration != null) 'narration': narration.trim(),
-      },
-      cancelToken: cancelToken,
-    );
-
-    final body = _asMap(response.data);
-    if (body == null) throw ApiException('Invalid server response');
-    if (body['ok'] != true) {
-      _fail(body, fallback: 'Failed to update expense');
-    }
-    return ShipmentExpenseWriteResult.fromMap(body);
-  }
-
-  /// POST shipment_expense.php?action=deleteExpense
-  Future<ShipmentExpenseDeleteResult> deleteExpense({
-    required String usrName,
-    required int expId,
-    CancelToken? cancelToken,
-  }) async {
-    final response = await _api.post(
-      endpoint: _expenseEndpoint,
-      data: {
-        'action': 'deleteExpense',
-        'usrName': usrName,
-        'expId': expId,
-      },
-      cancelToken: cancelToken,
-    );
-
-    final body = _asMap(response.data);
-    if (body == null) throw ApiException('Invalid server response');
-    if (body['ok'] != true) {
-      _fail(body, fallback: 'Failed to delete expense');
-    }
-    return ShipmentExpenseDeleteResult.fromMap(body);
-  }
-
-
-
-  /// Shipping print — all customers in a container
-  Future<ContainerInvoices> printContainerInvoices({
-    String? containerNo,
-    String? sequenceNo,
-    CancelToken? cancelToken,
-  }) async {
+  Future<ContainerInvoices> printContainerInvoices({String? containerNo, String? sequenceNo, CancelToken? cancelToken}) async {
     final response = await _api.post(
       endpoint: '/shipment/containerInvoices.php',
       data: {
@@ -3670,10 +3462,7 @@ class Repositories {
   }
 
   ///Shipping -----------------------------------------------------------------
-  Future<List<GoodsReceivingModel>> getGoods({
-     int? id,
-    CancelToken? cancelToken,
-  }) async {
+  Future<List<GoodsReceivingModel>> getAllGoods({int? id, CancelToken? cancelToken}) async {
     final response = await _api.get(
       endpoint: '/shipment/receivings.php',
       cancelToken: cancelToken,
@@ -3685,7 +3474,6 @@ class Repositories {
       fallback: 'Failed to load containers',
     );
   }
-
   Future<GoodsModel?> getGoodsById(int id, {CancelToken? cancelToken}) async {
     final response = await _api.get(
       endpoint: '/shipment/items.php',
@@ -3705,31 +3493,21 @@ class Repositories {
     }
     return null;
   }
-
-  Future<Map<String, dynamic>> addGoods({
-    required AddItemRequest newItem,
-  }) async {
+  Future<Map<String, dynamic>> addGoods({required AddItemRequest newItem}) async {
     final response = await _api.post(
       endpoint: "/shipment/items.php",
       data: newItem.toJson(),
     );
     return response.data;
   }
-
-  Future<Map<String, dynamic>> updateGoods({
-    required AddItemRequest newItem,
-  }) async {
+  Future<Map<String, dynamic>> updateGoods({required AddItemRequest newItem}) async {
     final response = await _api.put(
       endpoint: "/shipment/items.php",
       data: newItem.toJson(),
     );
     return response.data;
   }
-
-  Future<Map<String, dynamic>> deleteGoodReceiving({
-    required String user,
-    required int id,
-  }) async {
+  Future<Map<String, dynamic>> deleteGoodReceiving({required String user, required int id}) async {
     final response = await _api.delete(
       endpoint: "/shipment/items.php",
       data: {
@@ -3741,4 +3519,33 @@ class Repositories {
   }
 
 
+  /// Expense Report
+  Future<ExpenseReportModel> getExpenseReport({
+    String? dateFrom,
+    String? dateTo,
+    String? currency,
+    int? accountNumber,
+  }) async {
+      final response = await _api.post(
+        endpoint: "/reports/expenseReport.php",
+        data: {
+          "date_from": dateFrom,
+          "date_to": dateTo,
+          "currency": currency,
+          "account_number": accountNumber,
+        },
+      );
+
+      // Check if response has error
+      if (response.data is Map<String, dynamic> &&
+          response.data['error'] != null) {
+        throw Exception(response.data['message'] ?? 'Failed to fetch expense report');
+      }
+
+      // Parse response
+      if (response.data is Map<String, dynamic>) {
+        return ExpenseReportModel.fromMap(response.data);
+      }
+      throw Exception('Invalid response format');
+  }
 }

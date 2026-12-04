@@ -718,6 +718,7 @@ class _TabletState extends State<_Tablet> {
       appBar: AppBar(
         title: Text(header(widget.orderName)),
         titleSpacing: 0,
+        actionsPadding: EdgeInsets.all(15),
         actions: [
           IconButton(
             icon: Icon(_showFilters ? Icons.filter_alt_off : Icons.filter_alt),
@@ -732,10 +733,6 @@ class _TabletState extends State<_Tablet> {
               icon: const Icon(Icons.clear_all),
               onPressed: _clearFilters,
             ),
-          IconButton(
-            icon: const Icon(Icons.print),
-            onPressed: () {},
-          ),
           IconButton(
             icon: const Icon(Icons.check),
             onPressed: () {
@@ -1120,9 +1117,8 @@ class _DesktopState extends State<_Desktop> {
   }
   @override
   Widget build(BuildContext context) {
-    TextStyle? titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
-      color: Theme.of(context).colorScheme.surface,
-    );
+    final color = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final tr = AppLocalizations.of(context)!;
     String header(String? orderName) {
       if (orderName == null) return "";
@@ -1139,7 +1135,7 @@ class _DesktopState extends State<_Desktop> {
       appBar: AppBar(
         title: Text(header(widget.orderName??"")),
         titleSpacing: 0,
-        actionsPadding: EdgeInsets.symmetric(horizontal: 10),
+        actionsPadding: EdgeInsets.symmetric(horizontal: 15),
         actions: [
           if(hasFilter)...[
             ZOutlineButton(
@@ -1161,12 +1157,6 @@ class _DesktopState extends State<_Desktop> {
             ),
             SizedBox(width: 8),
           ],
-          ZOutlineButton(
-            onPressed: () {},
-            icon: Icons.print,
-            label: Text(tr.print),
-          ),
-          SizedBox(width: 8),
           ZOutlineButton(
             onPressed: () {
               if(widget.orderName !=null){
@@ -1297,40 +1287,7 @@ class _DesktopState extends State<_Desktop> {
             ),
           ),
           SizedBox(height: 15),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 15,vertical: 8),
-            margin: EdgeInsets.symmetric(horizontal: 15),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: .8),
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                    width: 50,
-                    child: Text("#",style: titleStyle)),
-
-                SizedBox(
-                    width: 100,
-                    child: Text(tr.date,style: titleStyle)),
-
-                if(widget.orderName != "Estimate")
-                SizedBox(
-                    width: 180,
-                    child: Text(tr.reference,style: titleStyle)),
-                SizedBox(
-                  width: 180,
-                    child: Text(tr.party,style: titleStyle)),
-                Expanded(
-                    child: Text(tr.narration,style: titleStyle)),
-                SizedBox(
-                    width: 150,
-                    child: Text(tr.branch,style: titleStyle,)),
-                SizedBox(
-                    width: 150,
-                    child: Text(tr.totalTitle,style: titleStyle,textAlign: TextAlign.end)),
-              ],
-            ),
-          ),
+          _buildTableHeader(color, textTheme),
           Expanded(
             child: BlocBuilder<OrderReportBloc, OrderReportState>(
               builder: (context, state) {
@@ -1406,6 +1363,62 @@ class _DesktopState extends State<_Desktop> {
                 }
                 return const SizedBox();
               },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── TABLE HEADER — same design as ExpenseReportView ───────────
+  Widget _buildTableHeader(ColorScheme color, TextTheme textTheme) {
+    final titleStyle = textTheme.titleSmall?.copyWith(
+      letterSpacing: 1,
+      fontSize: 13,
+      fontWeight: FontWeight.bold,
+    );
+    final tr = AppLocalizations.of(context)!;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 15),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: color.primary, width: 1.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 50,
+            child: Text("#", style: titleStyle),
+          ),
+          SizedBox(
+            width: 100,
+            child: Text(tr.date.toUpperCase(), style: titleStyle),
+          ),
+          if (widget.orderName != "Estimate")
+            SizedBox(
+              width: 200,
+              child: Text(tr.reference.toUpperCase(), style: titleStyle),
+            ),
+          SizedBox(
+            width: 180,
+            child: Text(tr.party.toUpperCase(), style: titleStyle),
+          ),
+          Expanded(
+            child: Text(tr.narration.toUpperCase(), style: titleStyle),
+          ),
+          SizedBox(
+            width: 150,
+            child: Text(tr.branch.toUpperCase(), style: titleStyle),
+          ),
+          SizedBox(
+            width: 150,
+            child: Text(
+              tr.totalTitle.toUpperCase(),
+              textAlign: TextAlign.end,
+              style: titleStyle,
             ),
           ),
         ],

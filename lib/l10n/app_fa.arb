@@ -826,5 +826,9 @@
   "receiptNo": "نمبر سند",
   "totalCbm": "کل حجم",
   "goodsReceiptHint": "رسید های اجناس ثبت‌ شده در گدام‌ ها",
-  "notFound": "یافت نشد"
+  "notFound": "یافت نشد",
+  "min": "کمترین",
+  "max": "بلندترین",
+  "average": "اوسط",
+  "noExpenses": "مصارف یافت نشد"
 }

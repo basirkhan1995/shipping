@@ -376,7 +376,7 @@ class _ZUnderlineTab<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).colorScheme;
 
-    final idleLine = theme.outline.withValues(alpha: .1);
+    final idleLine = theme.outline.withValues(alpha: .05);
 
     return InkWell(
       onTap: onTap,

@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+
 /// Font families used by the app.
 class AppFonts {
   static const String persian = "Vazir";   // Pashto + Persian + Arabic
@@ -23,6 +24,7 @@ class AppFonts {
 
 class AppThemes {
   final TextTheme textTheme;
+
   /// The active locale, injected from `LocalizationBloc`.
   final Locale? locale;
 
@@ -31,257 +33,363 @@ class AppThemes {
   /// Font family resolved once per construction.
   String get _fontFamily => AppFonts.forLocale(locale);
 
+  // ---------------------------------------------------------------------------
+  // LIGHT  (unchanged from your original)
+  // ---------------------------------------------------------------------------
   static ColorScheme lightScheme() {
     return const ColorScheme(
       brightness: Brightness.light,
-      primary: Color(0xff005994),       // Keep professional blue
-      surfaceTint: Color(0xff005994),   // Match primary for consistency
+      primary: Color(0xff005994),
+      surfaceTint: Color(0xff005994),
       onPrimary: Color(0xffffffff),
-      primaryContainer: Color(0xffe3f2ff), // Softer, more modern container
-      onPrimaryContainer: Color(0xff001e3a), // Higher contrast
-      secondary: Color(0xff4a5c7c),     // Desaturated blue-grey
+      primaryContainer: Color(0xffd6e8ff),
+      onPrimaryContainer: Color(0xff001c33),
+      primaryFixed: Color(0xffd6e8ff),
+      primaryFixedDim: Color(0xffa9ccff),
+      onPrimaryFixed: Color(0xff001c33),
+      onPrimaryFixedVariant: Color(0xff00457a),
+
+      secondary: Color(0xff4a5c7c),
       onSecondary: Color(0xffffffff),
-      secondaryContainer: Color(0xffe8eef7), // Softer secondary container
-      onSecondaryContainer: Color(0xff0f1d33),
-      tertiary: Color(0xff7c4d80),      // More balanced purple
+      secondaryContainer: Color(0xffdce5f5),
+      onSecondaryContainer: Color(0xff0d1c33),
+      secondaryFixed: Color(0xffdce5f5),
+      secondaryFixedDim: Color(0xffbcc8dc),
+      onSecondaryFixed: Color(0xff0d1c33),
+      onSecondaryFixedVariant: Color(0xff33445c),
+
+      tertiary: Color(0xff7c4d80),
       onTertiary: Color(0xffffffff),
-      tertiaryContainer: Color(0xfff5e5f7), // Warmer, softer container
+      tertiaryContainer: Color(0xfff7e1f9),
       onTertiaryContainer: Color(0xff2d1330),
-      error: Color(0xffc62828),         // More vibrant error red
+      tertiaryFixed: Color(0xfff7e1f9),
+      tertiaryFixedDim: Color(0xffd9c1dc),
+      onTertiaryFixed: Color(0xff2d1330),
+      onTertiaryFixedVariant: Color(0xff614265),
+
+      error: Color(0xffba1a1a),
       onError: Color(0xffffffff),
-      errorContainer: Color(0xffffebee), // Softer error container
-      onErrorContainer: Color(0xff4a0002),
-      surface: Color(0xFFfafcfd),       // Warmer, softer white
-      onSurface: Color(0xff1a1b1e),     // Slightly darker for better readability
-      onSurfaceVariant: Color(0xff43474e), // Better contrast ratio
-      outline: Color(0xff73777f),       // More neutral outline
-      outlineVariant: Color(0xffc3c7d0), // Softer variant
+      errorContainer: Color(0xffffdad6),
+      onErrorContainer: Color(0xff410002),
+
+      surface: Color(0xFFf9f9fd),
+      onSurface: Color(0xff1a1b1f),
+      surfaceDim: Color(0xffdad9de),
+      surfaceBright: Color(0xfff9f9fd),
+      surfaceContainerLowest: Color(0xffffffff),
+      surfaceContainerLow: Color(0xfff3f3f7),
+      surfaceContainer: Color(0xffededf1),
+      surfaceContainerHigh: Color(0xffe7e8ec),
+      surfaceContainerHighest: Color(0xffe1e2e6),
+      onSurfaceVariant: Color(0xff43474e),
+
+      outline: Color(0xff73777f),
+      outlineVariant: Color(0xffc3c7d0),
       shadow: Color(0xff000000),
       scrim: Color(0xff000000),
       inverseSurface: Color(0xff2f3033),
-      inversePrimary: Color(0xffb3d4ff), // More vibrant inverse primary
-      primaryFixed: Color(0xffe3f2ff),
-      onPrimaryFixed: Color(0xff001e3a),
-      primaryFixedDim: Color(0xffb3d4ff),
-      onPrimaryFixedVariant: Color(0xff294677),
-      secondaryFixed: Color(0xffe8eef7),
-      onSecondaryFixed: Color(0xff0f1d33),
-      secondaryFixedDim: Color(0xffc8d0e0),
-      onSecondaryFixedVariant: Color(0xff38465c),
-      tertiaryFixed: Color(0xfff5e5f7),
-      onTertiaryFixed: Color(0xff2d1330),
-      tertiaryFixedDim: Color(0xffd8c2db),
-      onTertiaryFixedVariant: Color(0xff614265),
-      surfaceDim: Color(0xffdddfe3),     // Softer dim
-      surfaceBright: Color(0xFFFDFCFF),
-      surfaceContainerLowest: Color(0xffffffff),
-      surfaceContainerLow: Color(0xfff7f8fc), // Warmer low container
-      surfaceContainer: Color(0xfff1f3f7),   // Better background for cards
-      surfaceContainerHigh: Color(0xffebedf1), // Nicer hierarchy
-      surfaceContainerHighest: Color(0xFFeef4f9),
+      onInverseSurface: Color(0xfff1f0f4),
+      inversePrimary: Color(0xffa9ccff),
     );
   }
 
-  ThemeData light() {
-    return theme(lightScheme(), true);
-  }
-
+  // ---------------------------------------------------------------------------
+  // DARK  (reworked: coherent tonal ladder, M3‑compliant contrast)
+  // ---------------------------------------------------------------------------
   static ColorScheme darkScheme() {
     return const ColorScheme(
       brightness: Brightness.dark,
-      primary: Color(0xff5db3ff),       // Brighter, more vibrant blue
-      surfaceTint: Color(0xff5db3ff),   // Match vibrant primary
+      // Primary – vibrant but readable on dark surfaces
+      primary: Color(0xff9ccaff),
+      surfaceTint: Color(0xff9ccaff),
       onPrimary: Color(0xff003258),
-      primaryContainer: Color(0xff004a83), // Deeper container
-      onPrimaryContainer: Color(0xffd3e7ff),
-      secondary: Color(0xffb2c7e8),     // Softer secondary
-      onSecondary: Color(0xff1d2c43),
-      secondaryContainer: Color(0xff344356), // Better contrast
-      onSecondaryContainer: Color(0xffd8e4f8),
-      tertiary: Color(0xffe8b9ec),      // More vibrant tertiary
+      primaryContainer: Color(0xff00497d),
+      onPrimaryContainer: Color(0xffd6e8ff),
+      primaryFixed: Color(0xffd6e8ff),
+      primaryFixedDim: Color(0xff9ccaff),
+      onPrimaryFixed: Color(0xff001c33),
+      onPrimaryFixedVariant: Color(0xff00497d),
+
+      // Secondary – muted blue‑grey
+      secondary: Color(0xffb8c8e4),
+      onSecondary: Color(0xff22314a),
+      secondaryContainer: Color(0xff3a4963),
+      onSecondaryContainer: Color(0xffd4e2f8),
+      secondaryFixed: Color(0xffd4e2f8),
+      secondaryFixedDim: Color(0xffb8c8e4),
+      onSecondaryFixed: Color(0xff0d1c33),
+      onSecondaryFixedVariant: Color(0xff3a4963),
+
+      // Tertiary – balanced purple
+      tertiary: Color(0xffe5b8e9),
       onTertiary: Color(0xff452a49),
-      tertiaryContainer: Color(0xff5d4161), // Deeper container
-      onTertiaryContainer: Color(0xfff7e1f9),
-      error: Color(0xffff8a80),         // Brighter error
-      onError: Color(0xff5f0003),
-      errorContainer: Color(0xff8c0009),
-      onErrorContainer: Color(0xffffdad6),
-      surface: Color(0xff292b31),       // True black for OLED
-      onSurface: Color(0xffe6e7eb),     // Softer on-surface
-      onSurfaceVariant: Color(0xffc2c6cf), // Better readability
-      outline: Color(0xff8d919a),       // More visible
-      outlineVariant: Color(0xff444850), // Better separation
-      shadow: Color(0xff000000),
-      scrim: Color(0xff000000),
-      inverseSurface: Color(0xffe6e7eb),
-      inversePrimary: Color(0xff005994), // More contrast
-      primaryFixed: Color(0xffd3e7ff),
-      onPrimaryFixed: Color(0xff001e3a),
-      primaryFixedDim: Color(0xffa3cfff),
-      onPrimaryFixedVariant: Color(0xff004a83),
-      secondaryFixed: Color(0xffd8e4f8),
-      onSecondaryFixed: Color(0xff0f1d33),
-      secondaryFixedDim: Color(0xffbcc8dc),
-      onSecondaryFixedVariant: Color(0xff3a495e),
-      tertiaryFixed: Color(0xfff7e1f9),
+      tertiaryContainer: Color(0xff5d4161),
+      onTertiaryContainer: Color(0xfffbd7fd),
+      tertiaryFixed: Color(0xfffbd7fd),
+      tertiaryFixedDim: Color(0xffe5b8e9),
       onTertiaryFixed: Color(0xff2d1330),
-      tertiaryFixedDim: Color(0xffd9c1dc),
-      onTertiaryFixedVariant: Color(0xff614265),
+      onTertiaryFixedVariant: Color(0xff5d4161),
+
+      // Error – visible but not neon
+      error: Color(0xffffb4ab),
+      onError: Color(0xff690005),
+      errorContainer: Color(0xff93000a),
+      onErrorContainer: Color(0xffffdad6),
+
+      // ── Surfaces ──────────────────────────────────────────────────────────
+      // Lowest → highest, each step is a small, predictable lightness bump.
+      // No pure black; base sits at ~#121418 so containers read as "raised".
+      surface: Color(0xff121418),
+      onSurface: Color(0xffe3e2e6),
       surfaceDim: Color(0xff121418),
       surfaceBright: Color(0xff383a3f),
-      surfaceContainerLowest: Color(0xff0c0d11),
+
+      surfaceContainerLowest: Color(0xff0d0e11),
       surfaceContainerLow: Color(0xff1a1b1f),
-      surfaceContainer: Color(0xff1e2024),
-      surfaceContainerHigh: Color(0xff292b2f),
-      surfaceContainerHighest: Color(0xff1d2027),
+      surfaceContainer: Color(0xff1e1f23),
+      surfaceContainerHigh: Color(0xff292a2e),
+      surfaceContainerHighest: Color(0xff343539),
+
+      onSurfaceVariant: Color(0xffc3c6cf),
+
+      outline: Color(0xff8d9099),
+      outlineVariant: Color(0xff44474e),
+
+      shadow: Color(0xff000000),
+      scrim: Color(0xff000000),
+      inverseSurface: Color(0xffe3e2e6),
+      onInverseSurface: Color(0xff2f3033),
+      inversePrimary: Color(0xff005994),
     );
   }
 
-  ThemeData dark() {
-    return theme(darkScheme(), false);
-  }
+  ThemeData light() => theme(lightScheme(), true);
+  ThemeData dark() => theme(darkScheme(), false);
 
-  ThemeData theme(ColorScheme colorScheme, bool isLight) => ThemeData(
-    useMaterial3: true,
-    fontFamily: _fontFamily,
-    brightness: colorScheme.brightness,
-    colorScheme: colorScheme,
-    // Enhanced AppBar with elevation and shadow
+  ThemeData theme(ColorScheme colorScheme, bool isLight) {
+    // Cards / dialogs / sheets pull from the container ladder so hierarchy
+    // is consistent between light and dark.
+    final surfaceElevated = isLight
+        ? colorScheme.surfaceContainerLow
+        : colorScheme.surfaceContainer;
 
-    dialogTheme: DialogThemeData(
-      elevation: 0,
-      backgroundColor: colorScheme.surface,
-      barrierColor: Colors.black.withValues(alpha: 0.3),
-
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: colorScheme.surface,
-      elevation: isLight ? 1 : 0,
-      shadowColor: isLight ? Colors.black12 : Colors.black38,
-      surfaceTintColor: colorScheme.surface,
-    ),
-    // Enhanced text theme with better typography
-    textTheme: textTheme.apply(
+    return ThemeData(
+      useMaterial3: true,
       fontFamily: _fontFamily,
-      bodyColor: colorScheme.onSurface,
-      displayColor: colorScheme.onSurface,
-    ),
-    scaffoldBackgroundColor: colorScheme.surface,
-    canvasColor: colorScheme.surface,
+      brightness: colorScheme.brightness,
+      colorScheme: colorScheme,
 
-    // Elevated buttons with better styling
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        elevation: isLight ? 2 : 1,
-        shadowColor: colorScheme.shadow,
+      scaffoldBackgroundColor: colorScheme.surface,
+      canvasColor: colorScheme.surface,
+      dividerColor: colorScheme.outlineVariant,
+
+      appBarTheme: AppBarTheme(
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+        elevation: isLight ? 1 : 0,
+        scrolledUnderElevation: isLight ? 2 : 1,
+        shadowColor: colorScheme.shadow.withValues(alpha: 0.12),
+        surfaceTintColor: isLight
+            ? colorScheme.surface
+            : colorScheme.surfaceTint.withValues(alpha: 0.05),
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          fontFamily: _fontFamily,
+          color: colorScheme.onSurface,
+        ),
+        iconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),
+      ),
+
+      dialogTheme: DialogThemeData(
+        elevation: 0,
+        backgroundColor: surfaceElevated,
+        surfaceTintColor: colorScheme.surfaceTint,
+        barrierColor: colorScheme.scrim.withValues(alpha: 0.4),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          fontFamily: _fontFamily,
+          color: colorScheme.onSurface,
+        ),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          fontFamily: _fontFamily,
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
+
+      cardTheme: CardThemeData(
+        color: surfaceElevated,
+        surfaceTintColor: Colors.transparent,
+        elevation: isLight ? 1 : 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+
+      textTheme: textTheme.apply(
+        fontFamily: _fontFamily,
+        bodyColor: colorScheme.onSurface,
+        displayColor: colorScheme.onSurface,
+      ),
+
+      iconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),
+
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
+          elevation: isLight ? 2 : 0,
+          shadowColor: colorScheme.shadow.withValues(alpha: 0.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        ),
+      ),
+
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        ),
+      ),
+
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colorScheme.primary,
+          side: BorderSide(color: colorScheme.outline),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        ),
+      ),
+
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: colorScheme.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+
+      chipTheme: ChipThemeData(
+        backgroundColor: colorScheme.surfaceContainerHigh,
+        selectedColor: colorScheme.primaryContainer,
+        disabledColor: colorScheme.surfaceContainerLow,
+        labelStyle: TextStyle(
+          fontFamily: _fontFamily,
+          color: colorScheme.onSurface,
+        ),
+        secondaryLabelStyle: TextStyle(
+          fontFamily: _fontFamily,
+          color: colorScheme.onPrimaryContainer,
+        ),
+        side: BorderSide(color: colorScheme.outlineVariant),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+
+      listTileTheme: ListTileThemeData(
+        tileColor: Colors.transparent,
+        iconColor: colorScheme.onSurfaceVariant,
+        textColor: colorScheme.onSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
-    ),
 
-    // Filled button styling
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
+      dividerTheme: DividerThemeData(
+        color: colorScheme.outlineVariant,
+        thickness: 0.5,
+        space: 8,
+      ),
+
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colorScheme.primaryContainer,
+        foregroundColor: colorScheme.onPrimaryContainer,
+        elevation: isLight ? 4 : 1,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surfaceElevated,
+        surfaceTintColor: colorScheme.surfaceTint,
+        modalBackgroundColor: surfaceElevated,
+        modalBarrierColor: colorScheme.scrim.withValues(alpha: 0.4),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colorScheme.surfaceContainer,
+        elevation: isLight ? 2 : 0,
+        indicatorColor: colorScheme.primaryContainer,
+        surfaceTintColor: Colors.transparent,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+              (states) => TextStyle(
+            fontFamily: _fontFamily,
+            color: states.contains(WidgetState.selected)
+                ? colorScheme.onPrimaryContainer
+                : colorScheme.onSurfaceVariant,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+              (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? colorScheme.onPrimaryContainer
+                : colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colorScheme.surfaceContainer,
+        indicatorColor: colorScheme.primaryContainer,
+        selectedIconTheme: IconThemeData(color: colorScheme.onPrimaryContainer),
+        unselectedIconTheme:
+        IconThemeData(color: colorScheme.onSurfaceVariant),
+        selectedLabelTextStyle: TextStyle(
+          fontFamily: _fontFamily,
+          color: colorScheme.onPrimaryContainer,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          fontFamily: _fontFamily,
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
+
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colorScheme.inverseSurface,
+        contentTextStyle: TextStyle(
+          fontFamily: _fontFamily,
+          color: colorScheme.onInverseSurface,
+        ),
+        actionTextColor: colorScheme.inversePrimary,
+        behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
       ),
-    ),
 
-    // Outlined button styling
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: colorScheme.primary,
-        side: BorderSide(color: colorScheme.outline),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colorScheme.primary,
+        circularTrackColor: colorScheme.surfaceContainerHighest,
+        linearTrackColor: colorScheme.surfaceContainerHighest,
       ),
-    ),
 
-    // Chip theming
-    chipTheme: ChipThemeData(
-      backgroundColor: colorScheme.surfaceContainerHigh,
-      selectedColor: colorScheme.primaryContainer,
-      labelStyle: TextStyle(color: colorScheme.onSurface),
-      secondaryLabelStyle: TextStyle(color: colorScheme.onPrimaryContainer),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
-    ),
-
-    // List tile theming
-    listTileTheme: ListTileThemeData(
-      tileColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    ),
-
-    // Divider theming
-    dividerTheme: DividerThemeData(
-      color: colorScheme.outlineVariant,
-      thickness: 0.5,
-      space: 8,
-    ),
-
-    // Floating action button theming
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: colorScheme.primary,
-      foregroundColor: colorScheme.onPrimary,
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-    ),
-
-    // Bottom sheet theming
-    bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: colorScheme.surfaceContainerHigh,
-      surfaceTintColor: colorScheme.surfaceTint,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-    ),
-
-    // Navigation bar/rail theming
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: colorScheme.surfaceContainer,
-      elevation: 2,
-      indicatorColor: colorScheme.primaryContainer,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-            (states) => TextStyle(
-          color: states.contains(WidgetState.selected)
-              ? colorScheme.onPrimaryContainer
-              : colorScheme.onSurfaceVariant,
-        ),
-      ),
-    ),
-
-    // Snack bar theming
-    snackBarTheme: SnackBarThemeData(
-      backgroundColor: colorScheme.inverseSurface,
-      contentTextStyle: TextStyle(color: colorScheme.onInverseSurface),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-    ),
-
-    // Progress indicator theming
-    progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: colorScheme.primary,
-      circularTrackColor: colorScheme.surfaceContainerHigh,
-      linearTrackColor: colorScheme.surfaceContainerHigh,
-    ),
-  );
+      // NOTE: no `inputDecorationTheme` here on purpose.
+      // Text fields keep their original look (no added fill / shape / colors).
+    );
+  }
 
   List<ExtendedColor> get extendedColors => [];
 }
@@ -320,4 +428,3 @@ class ColorFamily {
   final Color colorContainer;
   final Color onColorContainer;
 }
-

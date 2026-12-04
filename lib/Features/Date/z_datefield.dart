@@ -128,14 +128,12 @@ class _ZDateFieldEntitledState extends State<ZDateFieldEntitled> {
 
           if (widget.title.isNotEmpty) const SizedBox(height: 4),
 
-          // ----- Field -----
           Row(
             children: [
               Flexible(child: _buildDateField(context)),
             ],
           ),
 
-          // ----- Error / info message -----
           if (widget.errorMessage.isNotEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -158,8 +156,6 @@ class _ZDateFieldEntitledState extends State<ZDateFieldEntitled> {
     );
   }
 
-  /// A real bordered field matching ZTextFieldEntitled's InputDecoration,
-  /// showing Gregorian | Shamsi | icon in one row.
   Widget _buildDateField(BuildContext context) {
     final color = Theme.of(context).colorScheme;
     final borderColor = widget.errorMessage.isNotEmpty
@@ -228,12 +224,11 @@ class _ZDateFieldEntitledState extends State<ZDateFieldEntitled> {
               ),
             ),
 
-            // ---- Calendar icon (opens Gregorian) ----
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _showGregorianDatePicker,
               child: Padding(
-                padding: const EdgeInsets.only(left: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 3),
                 child: Icon(
                   Icons.calendar_month_rounded,
                   size: 18,

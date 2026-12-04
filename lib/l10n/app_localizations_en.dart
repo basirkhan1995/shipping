@@ -2528,4 +2528,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notFound => 'Not Found';
+
+  @override
+  String get min => 'Min';
+
+  @override
+  String get max => 'Max';
+
+  @override
+  String get average => 'Average';
+
+  @override
+  String get noExpenses => 'No Expenses';
 }

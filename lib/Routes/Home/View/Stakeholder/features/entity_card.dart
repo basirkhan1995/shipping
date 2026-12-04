@@ -35,7 +35,7 @@ class EntityWidget extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final rowBg = isEven ? scheme.surface : scheme.surfaceContainerHighest;
+    final rowBg = isEven ? scheme.surface : scheme.surfaceContainerHighest.withValues(alpha: .3);
 
     final balances = stakeholder.balancesByCurrency;
     final hasActive = stakeholder.hasActiveAccount;
@@ -149,7 +149,7 @@ class EntityWidget extends StatelessWidget {
                 child: _balanceStack(balances, scheme, textTheme,context),
               ),
               const SizedBox(width: 10),
-              StatusDotIndicator(status: hasActive,size: 10),
+              StatusDotIndicator(status: hasActive,size: 13),
               const SizedBox(width: 3),
 
               // ── Menu ──
@@ -252,7 +252,7 @@ class EntityWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (masked) ...[
-                  Icon(Icons.lock, size: 12, color: scheme.onSurfaceVariant),
+                  Icon(Icons.visibility_off_rounded, size: 12, color: scheme.onSurfaceVariant),
                   const SizedBox(width: 3),
                   Text(
                     '••••••',

@@ -142,13 +142,11 @@ List<ZTabItem<ShpTabName>> _buildTabs(
       ZTabItem(
         value: ShpTabName.shipping,
         label: AppLocalizations.of(context)!.shipments,
-        icon: Icons.local_shipping_rounded,
         screen: const ShipmentsView(),
       ),
     if (login.hasPermission(37) ?? false)
       ZTabItem(
         value: ShpTabName.goods,
-        icon: Icons.storage_rounded,
         label: AppLocalizations.of(context)!.items,
         screen: const ShpGoodsView(),
       ),

@@ -4983,6 +4983,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not Found'**
   String get notFound;
+
+  /// No description provided for @min.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get min;
+
+  /// No description provided for @max.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get max;
+
+  /// No description provided for @average.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get average;
+
+  /// No description provided for @noExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'No Expenses'**
+  String get noExpenses;
 }
 
 class _AppLocalizationsDelegate

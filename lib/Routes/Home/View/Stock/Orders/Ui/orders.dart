@@ -325,27 +325,29 @@ class _DesktopOrdersViewState extends State<_DesktopOrdersView> {
               children: [
                 // ── Middle: title + subtitle fills the empty band ──
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        tr.orders,
+                        tr.orders.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.titleMedium?.copyWith(
                           fontSize: 30,
+                          letterSpacing: 0.8,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
-                        tr.orderSubtitle,
+                        tr.orderSubtitle.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
-                          fontSize: 14,
+                          fontSize: 13,
+                          letterSpacing: 0.5,
                           color: color.onSurfaceVariant,
                         ),
                       ),
@@ -356,7 +358,7 @@ class _DesktopOrdersViewState extends State<_DesktopOrdersView> {
                   children: [
                     // ── Right: search + refresh ────────────────────────
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 300),
+                      constraints: const BoxConstraints(maxWidth: 350),
                       child: ReusableSearchBar(
                         showClearButton: true,
                         controller: searchController,
@@ -371,19 +373,19 @@ class _DesktopOrdersViewState extends State<_DesktopOrdersView> {
                         },
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    ZOutlineButton(
-                      toolTip: "F5",
-                      height: 44,
-                      isActive: true,
-                      icon: isRefreshing ? null : Icons.refresh,
-                      onPressed: isRefreshing ? null : onRefresh,
-                      label: isRefreshing ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ) : Text(tr.refresh),
-                    ),
+                    // const SizedBox(width: 8),
+                    // ZOutlineButton(
+                    //   toolTip: "F5",
+                    //   height: 44,
+                    //   isActive: true,
+                    //   icon: isRefreshing ? null : Icons.refresh,
+                    //   onPressed: isRefreshing ? null : onRefresh,
+                    //   label: isRefreshing ? const SizedBox(
+                    //     width: 18,
+                    //     height: 18,
+                    //     child: CircularProgressIndicator(strokeWidth: 2),
+                    //   ) : Text(tr.refresh),
+                    // ),
                   ],
                 )
               ],
@@ -399,14 +401,6 @@ class _DesktopOrdersViewState extends State<_DesktopOrdersView> {
                   specs: primary,
                   labelBuilder: (c) => _ribbonLabel(c, tr),
                   onTap: _onRibbonTapped,
-                ),
-
-              if (primary.isNotEmpty && reports.isNotEmpty)
-                Container(
-                  width: 1,
-                  height: _RibbonButton.height + 18,
-                  margin: const EdgeInsets.symmetric(horizontal: 12),
-                  color: color.outlineVariant.withValues(alpha: .4),
                 ),
 
               if (reports.isNotEmpty)

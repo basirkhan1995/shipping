@@ -826,5 +826,9 @@
   "receiptNo": "Receipt No.",
   "totalCbm": "Total CBM",
   "goodsReceiptHint": "Goods receipts registered in storages.",
-  "notFound": "Not Found"
+  "notFound": "Not Found",
+  "min": "Min",
+  "max": "Max",
+  "average": "Average",
+  "noExpenses": "No Expenses"
 }

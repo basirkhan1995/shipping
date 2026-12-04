@@ -229,6 +229,7 @@ class TrialBalancePrintSettings extends PrintServices {
               // Account Name
               pw.Expanded(
                 child: zText(
+                  textAlign: pw.TextAlign.start,
                   text: tr(text: 'accountName', tr: language),
                   fontSize: 8,
                   fontWeight: pw.FontWeight.bold,
@@ -292,6 +293,7 @@ class TrialBalancePrintSettings extends PrintServices {
                 pw.SizedBox(
                   width: accountNumberWidth,
                   child: zText(
+                    textAlign: language == "en"? pw.TextAlign.start : pw.TextAlign.end,
                     text: item.accountNumber,
                     fontSize: 8,
                   ),
@@ -299,6 +301,7 @@ class TrialBalancePrintSettings extends PrintServices {
                 // Account Name
                 pw.Expanded(
                   child: zText(
+                    textAlign: language == "en"? pw.TextAlign.start : pw.TextAlign.end,
                     text: item.accountName,
                     fontSize: 8,
                   ),

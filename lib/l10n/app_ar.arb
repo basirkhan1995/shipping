@@ -826,5 +826,9 @@
   "receiptNo": "نمبر سند",
   "totalCbm": "کل حجم",
   "goodsReceiptHint": "په ګودامونو کې ثبت شوي د اجناسو رسیدونه",
-  "notFound": "یافت نشد"
+  "notFound": "یافت نشد",
+  "min": "کمترین",
+  "max": "بلندترین",
+  "average": "اوسط",
+  "noExpenses": "مصارف یافت نشد"
 }

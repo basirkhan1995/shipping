@@ -117,7 +117,7 @@ class _DesktopView extends StatelessWidget {
           icon: Icons.settings,
           title: AppLocalizations.of(context)!.settings,
           description: AppLocalizations.of(context)!.settingsHint,
-          style: ZTabStyle.rounded,
+          style: ZTabStyle.underline,
           tabBarPadding:
           const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
           borderRadius: 0,

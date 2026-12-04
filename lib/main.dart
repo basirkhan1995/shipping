@@ -19,16 +19,20 @@ import 'package:shipping/Routes/Home/View/HR/View/Users/bloc/users_bloc.dart';
 import 'package:shipping/Routes/Home/View/HR/bloc/hrtab_bloc.dart';
 import 'package:shipping/Routes/Home/View/Products/SingleProduct/single_product_bloc.dart';
 import 'package:shipping/Routes/Home/View/Products/bloc/products_bloc.dart';
+import 'package:shipping/Routes/Home/View/Report/AccountStatement/acc_statement.dart';
 import 'package:shipping/Routes/Home/View/Report/AccountStatement/bloc/acc_statement_bloc.dart';
 import 'package:shipping/Routes/Home/View/Report/AllBalances/bloc/all_balances_bloc.dart';
 import 'package:shipping/Routes/Home/View/Report/ArAndAp/bloc/ar_ap_report_bloc.dart';
+import 'package:shipping/Routes/Home/View/Report/BalanceSheet/balance_sheet.dart';
 import 'package:shipping/Routes/Home/View/Report/CashBalances/bloc/cash_balances_bloc.dart';
+import 'package:shipping/Routes/Home/View/Report/ExpenseReport/bloc/expense_report_bloc.dart';
 import 'package:shipping/Routes/Home/View/Report/IncomeStatement/bloc/income_statement_bloc.dart';
 import 'package:shipping/Routes/Home/View/Report/Inventory/Cardx/bloc/stock_record_bloc.dart';
 import 'package:shipping/Routes/Home/View/Report/Inventory/StockAvailability/bloc/product_report_bloc.dart';
 import 'package:shipping/Routes/Home/View/Report/Shipping/ContainerInvoices/bloc/container_invoices_bloc.dart';
 import 'package:shipping/Routes/Home/View/Report/TrialBalance/bloc/trial_balance_bloc.dart';
 import 'package:shipping/Routes/Home/View/Report/TxnByReference/bloc/txn_ref_report_bloc.dart';
+import 'package:shipping/Routes/Home/View/Report/TxnByReference/transaction_ref.dart';
 import 'package:shipping/Routes/Home/View/Report/UserLog/bloc/user_log_bloc.dart';
 import 'package:shipping/Routes/Home/View/Settings/View/Backup/bloc/backup_bloc.dart';
 import 'package:shipping/Routes/Home/View/Settings/View/Company/Branch/Ui/BranchLimits/bloc/branch_limit_bloc.dart';
@@ -61,6 +65,7 @@ import 'Features/PrintSettings/bloc/PageOrientation/page_orientation_cubit.dart'
 import 'Features/PrintSettings/bloc/PageSize/paper_size_cubit.dart';
 import 'Features/PrintSettings/bloc/Printer/printer_cubit.dart';
 import 'Features/PrintSettings/print_services.dart';
+import 'Features/Widgets/znavigator.dart';
 import 'Routes/Home/View/Dashboard/DailyPnL/bloc/pnl_stats_event.dart';
 import 'Routes/Home/View/Dashboard/bloc/dashboard_stats_bloc.dart';
 import 'Routes/Home/View/Products/Features/stock_overlay.dart';
@@ -96,6 +101,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     return RepositoryProvider(
       create: (_) => Repositories(ApiServices()),
       child: MultiBlocProvider(
@@ -113,7 +119,6 @@ class MyApp extends StatelessWidget {
           BlocProvider(create: (_) => ShpTabBloc()),
           BlocProvider(create: (_) => GeneralTabBloc()),
           BlocProvider(create: (_) => SettingsVisibleBloc()..add(LoadSettingsEvent())),
-          BlocProvider(create: (_) => PrintLanguageCubit()),
           BlocProvider(create: (_) => BackupBloc(Repositories(ApiServices()))..add(LoadBackupsEvent())),
           BlocProvider(create: (_) => ShpGoodsBloc(Repositories(ApiServices()))),
           ///Print Services ............................................................
@@ -188,6 +193,7 @@ class MyApp extends StatelessWidget {
           BlocProvider(create: (_) => GoodsShiftBloc(Repositories(ApiServices()))),
           BlocProvider(create: (context) => PnLChartBloc(Repositories(ApiServices()))..add(const LoadPnLChartEvent(days: 30))),
           BlocProvider(create: (context) => ShipmentBloc(Repositories(ApiServices()))),
+          BlocProvider(create: (context) => ExpenseReportBloc(Repositories(ApiServices()))),
           BlocProvider(create: (context) => ContainerInvoicesBloc(Repositories(ApiServices()))),
         ],
         child: BlocBuilder<LocalizationBloc, Locale>(
@@ -195,18 +201,16 @@ class MyApp extends StatelessWidget {
            return BlocBuilder<ThemeBloc, ThemeMode>(
              builder: (context, themeMode) {
                final theme = AppThemes(TextTheme.of(context),locale: locale);
-               final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
                return GlobalShortcuts(
                  shortcuts: {
-                   const SingleActivator(
-                     LogicalKeyboardKey.keyR,
-                     shift: true,
-                     control: true,
-                   ): () => ProductSearchFieldController.of<ProductsStockModel>().open(),
+                   const SingleActivator(LogicalKeyboardKey.keyF, shift: true, control: true): () => ZNavigator.goto(TxnByReferenceView()),
+                   const SingleActivator(LogicalKeyboardKey.keyS, shift: true, control: true): () => ZNavigator.goto(AccountStatementView()),
+                   const SingleActivator(LogicalKeyboardKey.f9, shift: true, control: true): () => ZNavigator.goto(BalanceSheetView()),
+                   const SingleActivator(LogicalKeyboardKey.keyR, shift: true, control: true): () => ProductSearchFieldController.of<ProductsStockModel>().open(),
                  },
                  child: MaterialApp(
                    themeMode: themeMode,
-                  // navigatorKey: navigatorKey,
+                   navigatorKey: ZNavigator.navigatorKey,
                    locale: locale,
                    title: 'ZShipping',
                    darkTheme: theme.dark(),
@@ -232,7 +236,7 @@ class MyApp extends StatelessWidget {
                            shift: true,
                            control: true,
                          ): () {
-                           final ctx = navigatorKey.currentContext;
+                           final ctx = ZNavigator.navigatorKey.currentContext;
                            if (ctx != null) showProductPriceChecker(ctx);
                          },
                        },

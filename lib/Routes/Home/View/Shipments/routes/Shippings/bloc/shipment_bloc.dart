@@ -8,7 +8,6 @@ import 'shipment_state.dart';
 class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
   final Repositories _repository;
 
-  // Remember last filter so RefreshShipments can replay it.
   String _status = 'pending';
   String? _search;
   String? _containerNo;
@@ -16,29 +15,19 @@ class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
   String? _from;
   String? _to;
 
-  // Kept so ResolveShipmentByInput can restore the list after emitting
-  // a one-shot ShipmentResolved / ShipmentResolveNotFound.
   List<ShipmentModel> _lastShipments = const [];
   String _lastStatusFilter = 'pending';
 
   ShipmentBloc(this._repository) : super(const ShipmentInitial()) {
     on<LoadShipments>(_onLoadShipments);
     on<RefreshShipments>(_onRefreshShipments);
-
     on<CreateShipment>(_onCreateShipment);
     on<UpdateShipment>(_onUpdateShipment);
     on<DeleteShipment>(_onDeleteShipment);
-
     on<ResolveShipmentByInput>(_onResolveByInput);
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // LOAD
-  // ─────────────────────────────────────────────────────────────
-  Future<void> _onLoadShipments(
-      LoadShipments event,
-      Emitter<ShipmentState> emit,
-      ) async {
+  Future<void> _onLoadShipments(LoadShipments event, Emitter<ShipmentState> emit) async {
     _status = event.status;
     _search = event.search;
     _containerNo = event.containerNo;
@@ -70,13 +59,7 @@ class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // REFRESH
-  // ─────────────────────────────────────────────────────────────
-  Future<void> _onRefreshShipments(
-      RefreshShipments event,
-      Emitter<ShipmentState> emit,
-      ) async {
+  Future<void> _onRefreshShipments(RefreshShipments event, Emitter<ShipmentState> emit) async {
     add(LoadShipments(
       status: _status,
       search: _search,
@@ -86,28 +69,15 @@ class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
       to: _to,
     ));
   }
-
-  // ─────────────────────────────────────────────────────────────
-  // RESOLVE INPUT → shpId (search-Enter)
-  // ─────────────────────────────────────────────────────────────
-  Future<void> _onResolveByInput(
-      ResolveShipmentByInput event,
-      Emitter<ShipmentState> emit,
-      ) async {
+  Future<void> _onResolveByInput(ResolveShipmentByInput event, Emitter<ShipmentState> emit) async {
     final query = event.input.trim();
 
     if (query.isEmpty) {
-      // Nothing to resolve — restore the list.
-      emit(ShipmentLoaded(
-        shipments: _lastShipments,
-        statusFilter: _lastStatusFilter,
-      ));
+      emit(ShipmentLoaded(shipments: _lastShipments, statusFilter: _lastStatusFilter));
       return;
     }
 
     try {
-      // Search across ALL statuses so a shipped/delivered
-      // container can still be opened by its number.
       final results = await _repository.getContainers(
         status: 'all',
         search: query,
@@ -147,14 +117,7 @@ class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
       ));
     }
   }
-
-  // ─────────────────────────────────────────────────────────────
-  // CREATE
-  // ─────────────────────────────────────────────────────────────
-  Future<void> _onCreateShipment(
-      CreateShipment event,
-      Emitter<ShipmentState> emit,
-      ) async {
+  Future<void> _onCreateShipment(CreateShipment event, Emitter<ShipmentState> emit,) async {
     emit(const ShipmentOperationLoading('create'));
 
     try {
@@ -182,13 +145,7 @@ class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // UPDATE
-  // ─────────────────────────────────────────────────────────────
-  Future<void> _onUpdateShipment(
-      UpdateShipment event,
-      Emitter<ShipmentState> emit,
-      ) async {
+  Future<void> _onUpdateShipment(UpdateShipment event, Emitter<ShipmentState> emit) async {
     emit(const ShipmentOperationLoading('update'));
 
     try {

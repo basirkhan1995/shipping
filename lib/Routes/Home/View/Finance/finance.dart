@@ -122,7 +122,7 @@ class _Desktop extends StatelessWidget {
             ),
 
             /// Colors and style
-            style: ZTabStyle.rounded,
+            style: ZTabStyle.underline,
             tabBarPadding: EdgeInsets.symmetric(horizontal: 5,vertical: 5),
             borderRadius: 0,
             selectedColor: Theme.of(context).colorScheme.primary,

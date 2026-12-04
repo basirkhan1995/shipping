@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Widgets/znavigator.dart';
 import 'package:shipping/Routes/Home/View/Report/AllBalances/all_balances.dart';
 import 'package:shipping/Routes/Home/View/Report/CashBalances/all_cash.dart';
+import 'package:shipping/Routes/Home/View/Report/ExpenseReport/expense_report.dart';
 import 'package:shipping/Routes/Home/View/Report/IncomeStatement/income_statement.dart';
 import 'package:shipping/Routes/Home/View/Report/Inventory/Cardx/Ui/cardx.dart';
 import 'package:shipping/Routes/Home/View/Report/Inventory/OrdersReport/Ui/order_report.dart';
@@ -187,6 +188,15 @@ class _ReportBody extends StatelessWidget {
               const AllTransactionReportView(),
             ),
           ),
+          _ReportData(
+            icon: Icons.trending_down_rounded,
+            title: tr.expenses,
+            description: tr.expenses,
+            onTap: (ctx) => ZNavigator.goto(
+              context: ctx,
+              const ExpenseReportView(),
+            ),
+          ),
         ],
       ),
 
@@ -365,8 +375,10 @@ class _ReportBody extends StatelessWidget {
   }
 
   int _columnsFor(double width) {
-    if (width >= 1000) return 3;
-    if (width >= 600) return 2;
+    if (width >= 1500) return 5;
+    if (width >= 950) return 4;
+    if (width >= 700) return 3;
+    if (width >= 480) return 2;
     return 1;
   }
 }
