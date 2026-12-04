@@ -104,8 +104,6 @@ class _DesktopView extends StatelessWidget {
       builder: (context, blocState) {
         final availableValues = tabs.map((tab) => tab.value).toList();
 
-        // If the currently-selected tab is hidden (e.g. an admin logged out
-        // and a non-admin logged in), fall back to the first available tab.
         final selected = availableValues.contains(blocState.tabs)
             ? blocState.tabs
             : availableValues.first;
@@ -114,15 +112,14 @@ class _DesktopView extends StatelessWidget {
           tabs: tabs,
           selectedValue: selected,
           onChanged: (val) => context.read<SettingsTabBloc>().add(SettingsOnChangeEvent(val)),
-          icon: Icons.settings,
           title: AppLocalizations.of(context)!.settings,
-          description: AppLocalizations.of(context)!.settingsHint,
+          description: AppLocalizations.of(context)!.settingsHint.toUpperCase(),
           style: ZTabStyle.underline,
           tabBarPadding:
           const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
           borderRadius: 0,
           selectedColor: Theme.of(context).colorScheme.primary,
-          unselectedTextColor: Theme.of(context).colorScheme.secondary,
+          unselectedTextColor: Theme.of(context).colorScheme.secondary.withValues(alpha: .8),
           selectedTextColor: Theme.of(context).colorScheme.surface,
         );
       },

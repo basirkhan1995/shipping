@@ -197,9 +197,10 @@ class _ZTabContainerState<T> extends State<ZTabContainer<T>> {
                               if (widget.icon != null) Icon(widget.icon),
                               if (widget.icon != null) const SizedBox(width: 5),
                               Text(
-                                widget.title!,
+                                widget.title!.toUpperCase(),
                                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.8,
                                   fontSize: context.scaledFont(0.04)
                                 ),
                               ),

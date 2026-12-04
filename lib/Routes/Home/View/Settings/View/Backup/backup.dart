@@ -133,15 +133,16 @@ class _BackupContent extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
-                letterSpacing: 1.2,
+                letterSpacing: .6,
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
             Text(
-              tr.downloadBackupMsg,
+              tr.downloadBackupMsg.toUpperCase(),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.outline,
-                fontSize: context.scaledFont(0.008),
+                letterSpacing: 0.5,
+                fontSize: context.scaledFont(0.005),
               ),
             ),
             const SizedBox(height: 15),

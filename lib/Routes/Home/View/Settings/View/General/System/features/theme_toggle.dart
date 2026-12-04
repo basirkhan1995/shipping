@@ -395,70 +395,60 @@ class ThemeToggleSelector extends StatelessWidget {
                 ),
               ),
             ),
-          Container(
-            decoration: BoxDecoration(
-              color: color.surface,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: color.outline.withValues(alpha: 0.25),
-              ),
-            ),
-            child: Row(
-              children: themeOptions.map((option) {
-                final bool isSelected = option.mode == currentTheme;
-
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      themeCubit.add(ChangeThemeEvent(option.mode));
-                    },
-                    child: Container(
-
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 12,
+          Row(
+            children: themeOptions.map((option) {
+              final bool isSelected = option.mode == currentTheme;
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    themeCubit.add(ChangeThemeEvent(option.mode));
+                  },
+                  child: Container(
+                    margin: EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: isSelected? color.primary : color.outline.withValues(alpha: 0.25),
+                        width: 1.2
                       ),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: isSelected? color.primary : Colors.transparent,
-                          width: 0.8
+                      color: isSelected
+                          ? color.primaryContainer.withValues(alpha: 0.7)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          option.icon,
+                          size: 26,
+                          color: isSelected
+                              ? color.primary
+                              : color.onSurface.withValues(alpha: 0.6),
                         ),
-                        color: isSelected
-                            ? color.primaryContainer.withValues(alpha: 0.5)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            option.icon,
-                            size: 26,
+                        const SizedBox(height: 6),
+                        Text(
+                          option.label,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: isSelected
+                                ? FontWeight.w500
+                                : FontWeight.w400,
                             color: isSelected
                                 ? color.primary
-                                : color.onSurface.withValues(alpha: 0.6),
+                                : color.onSurface.withValues(alpha: 0.7),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            option.label,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              color: isSelected
-                                  ? color.primary
-                                  : color.onSurface.withValues(alpha: 0.7),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              }).toList(),
-            ),
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),

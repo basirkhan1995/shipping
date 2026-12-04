@@ -174,12 +174,12 @@ class _ThemeSelectorState extends State<ThemeSelector> {
               });
             },
             child: Container(
-              color: Colors.transparent, // Makes it transparent and tappable
+              color: Colors.transparent,
             ),
           ),
           Positioned(
-            left: offset.dx, // Align it exactly with the button's left edge
-            top: offset.dy + renderBox.size.height + 8, // Position below button
+            left: offset.dx,
+            top: offset.dy + renderBox.size.height + 8,
             child: Material(
               color: Colors.transparent,
               child: Container(
@@ -201,7 +201,7 @@ class _ThemeSelectorState extends State<ThemeSelector> {
                   children: _themeModes.map((theme) {
                     bool isSelected =
                         theme['mode'] ==
-                        selectedTheme; // Check if this is the selected theme
+                        selectedTheme;
 
                     return GestureDetector(
                       onTap: () {

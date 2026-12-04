@@ -120,7 +120,7 @@ class _Desktop extends StatelessWidget {
             tabBarPadding: const EdgeInsets.symmetric(horizontal: 8),
             borderRadius: 0,
             selectedColor: Theme.of(context).colorScheme.primary,
-            unselectedTextColor: Theme.of(context).colorScheme.secondary,
+            unselectedTextColor: Theme.of(context).colorScheme.secondary.withValues(alpha: .8),
             selectedTextColor: Theme.of(context).colorScheme.surface,
             tabContainerColor: Theme.of(context).colorScheme.surface,
           );
