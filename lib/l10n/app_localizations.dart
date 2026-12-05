@@ -5013,6 +5013,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closing'**
   String get closeContainer;
+
+  /// No description provided for @accountOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Owner'**
+  String get accountOwner;
+
+  /// No description provided for @totalReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Receivables'**
+  String get totalReceivables;
+
+  /// No description provided for @totalPayables.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Payables'**
+  String get totalPayables;
 }
 
 class _AppLocalizationsDelegate

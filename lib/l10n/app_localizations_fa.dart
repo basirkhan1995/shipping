@@ -1104,7 +1104,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get transactionsReport => 'راپور معاملات';
 
   @override
-  String get allBalances => 'همه بیلانس‌ها';
+  String get allBalances => 'همه بیلانس‌ ها';
 
   @override
   String get userRoleAndPermission => 'نقش کاربر و دسترسی';
@@ -1549,13 +1549,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get profitAndLossHint => 'گزارش درآمد و هزینه.';
 
   @override
-  String get receivables => 'حساب‌های دریافتنی';
+  String get receivables => 'حساب‌ های دریافتنی';
 
   @override
   String get receivablesHint => 'حساب‌هایی که مشتریان به شرکت بدهکار هستند.';
 
   @override
-  String get payables => 'حساب‌های پرداختنی';
+  String get payables => 'حساب‌ های پرداختنی';
 
   @override
   String get payablesHint => 'حساب‌هایی که شرکت به تأمین‌کنندگان بدهکار است.';
@@ -2534,4 +2534,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get closeContainer => 'بستن';
+
+  @override
+  String get accountOwner => 'دارنده حساب';
+
+  @override
+  String get totalReceivables => 'کل دریافتنی ها';
+
+  @override
+  String get totalPayables => 'کل پرداختنی ها';
 }

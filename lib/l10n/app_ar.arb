@@ -484,7 +484,7 @@
   "about": "درباره",
   "adjustment": "تعدیل",
   "adjustmentTab": "تب تعدیلات",
-  "allBalances": "همه بیلانس‌ها",
+  "allBalances": "تول بیلانسونه",
   "allInvoices": "همه بل‌ها",
   "allUsers": "همه یوزرها",
   "allTransactions": "همه معاملات",
@@ -831,5 +831,8 @@
   "max": "بلندترین",
   "average": "اوسط",
   "noExpenses": "مصارف یافت نشد",
-  "closeContainer": "بستن"
+  "closeContainer": "بستن",
+  "accountOwner": "دارنده حساب",
+  "totalReceivables": "کل دریافتنی ها",
+  "totalPayables": "کل پرداختنی ها"
 }

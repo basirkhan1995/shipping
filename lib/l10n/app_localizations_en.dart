@@ -2543,4 +2543,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeContainer => 'Closing';
+
+  @override
+  String get accountOwner => 'Account Owner';
+
+  @override
+  String get totalReceivables => 'Total Receivables';
+
+  @override
+  String get totalPayables => 'Total Payables';
 }

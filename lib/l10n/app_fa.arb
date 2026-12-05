@@ -372,7 +372,7 @@
   "trialBalance": "بیلانس آزمایشی",
   "transactionDetails": "جزئیات معامله",
   "transactionsReport": "راپور معاملات",
-  "allBalances": "همه بیلانس‌ها",
+  "allBalances": "همه بیلانس‌ ها",
   "userRoleAndPermission": "نقش کاربر و دسترسی",
   "stakeholderAccount": "حساب سهامدار",
   "currencies": "اسعار",
@@ -519,9 +519,9 @@
   "cashBalanceHint": "وضعیت نقدی شعبه فعلی.",
   "treasuryHint": "وضعیت نقدی در تمام شعب.",
   "profitAndLossHint": "گزارش درآمد و هزینه.",
-  "receivables": "حساب‌های دریافتنی",
+  "receivables": "حساب‌ های دریافتنی",
   "receivablesHint": "حساب‌هایی که مشتریان به شرکت بدهکار هستند.",
-  "payables": "حساب‌های پرداختنی",
+  "payables": "حساب‌ های پرداختنی",
   "payablesHint": "حساب‌هایی که شرکت به تأمین‌کنندگان بدهکار است.",
   "allBalancesHint": "گزارش مانده تمامی حساب‌ها.",
   "allTransactionsHint": "تمام سوابق تراکنش‌ها.",
@@ -831,5 +831,8 @@
   "max": "بلندترین",
   "average": "اوسط",
   "noExpenses": "مصارف یافت نشد",
-  "closeContainer": "بستن"
+  "closeContainer": "بستن",
+  "accountOwner": "دارنده حساب",
+  "totalReceivables": "کل دریافتنی ها",
+  "totalPayables": "کل پرداختنی ها"
 }

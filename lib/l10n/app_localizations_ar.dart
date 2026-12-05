@@ -1102,7 +1102,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionsReport => 'راپور معاملات';
 
   @override
-  String get allBalances => 'همه بیلانس‌ها';
+  String get allBalances => 'تول بیلانسونه';
 
   @override
   String get userRoleAndPermission => 'نقش کاربر و دسترسی';
@@ -2532,4 +2532,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get closeContainer => 'بستن';
+
+  @override
+  String get accountOwner => 'دارنده حساب';
+
+  @override
+  String get totalReceivables => 'کل دریافتنی ها';
+
+  @override
+  String get totalPayables => 'کل پرداختنی ها';
 }

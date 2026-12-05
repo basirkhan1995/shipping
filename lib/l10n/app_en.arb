@@ -831,5 +831,8 @@
   "max": "Max",
   "average": "Average",
   "noExpenses": "No Expenses",
-  "closeContainer": "Closing"
+  "closeContainer": "Closing",
+  "accountOwner": "Account Owner",
+  "totalReceivables": "Total Receivables",
+  "totalPayables": "Total Payables"
 }
