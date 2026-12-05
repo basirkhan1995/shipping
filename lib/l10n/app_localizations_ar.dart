@@ -2541,4 +2541,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get totalPayables => 'کل پرداختنی ها';
+
+  @override
+  String get storageItems => 'اجناس گدام';
+
+  @override
+  String get itemId => 'شناسه آیتم';
+
+  @override
+  String get specification => 'مشخصات جنس';
+
+  @override
+  String get receiptDetails => 'جزئیات مشتری';
+
+  @override
+  String get unitWeight => 'وزن واحد';
+
+  @override
+  String get unitCbm => 'حجم واحد';
 }

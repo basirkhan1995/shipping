@@ -12,6 +12,8 @@ import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
 import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_event.dart';
 import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_state.dart';
 import '../../../Stakeholder/model/stk_model.dart';
+import '../ShpGoods/bloc/shp_goods_bloc.dart';
+import '../ShpGoods/features/storage_items_field.dart';
 import 'bloc/shp_by_id_bloc.dart';
 import 'model/shp_details_model.dart';
 
@@ -62,8 +64,6 @@ Future<ShpItemFormResult?> showShpItemForm(
       required int shpId,
       required String usrName,
     }) {
-  // Capture the bloc from the CALLER's context (which IS under the provider),
-  // then re-expose it to the dialog route via BlocProvider.value.
   final bloc = context.read<ShpByIdBloc>();
 
   return showDialog<ShpItemFormResult>(
@@ -122,6 +122,12 @@ class _ShpItemFormState extends State<ShpItemForm> {
   StkAccountModel? _acc;
   String? _error;
   bool _submitting = false;
+  int? _selectedItemId;
+  // ✅ Values captured from the selected storage item.
+  //    qty * unitCbm * rateCbm and qty * unitWeight * rateKg drive the total.
+  double _unitCbm = 0;
+  double _unitWeight = 0;
+  String _unitLabel = '';
 
   bool get _isEdit => widget.existing != null;
 
@@ -131,8 +137,8 @@ class _ShpItemFormState extends State<ShpItemForm> {
     final e = widget.existing;
 
     // Controllers — all 8 assigned
-    _accountNo    = TextEditingController(text: e?.sPayAccount ?? '');
-    _description  = TextEditingController(text: e?.itemDescription ?? '');
+    _accountNo     = TextEditingController(text: e?.sPayAccount ?? '');
+    _description   = TextEditingController(text: e?.itemDescription ?? '');
     _qty           = TextEditingController(text: e?.qty.toAmountInt() ?? '');
     _cbm           = TextEditingController(text: e?.unitCBM.toAmount(decimal: 4) ?? '');
     _weight        = TextEditingController(text: e?.weight.toAmount(decimal: 3) ?? '');
@@ -140,19 +146,28 @@ class _ShpItemFormState extends State<ShpItemForm> {
     _ratePerWeight = TextEditingController(text: e?.ratePerWeight.toAmount(decimal: 4) ?? '');
     _extraCharges  = TextEditingController(text: e?.extraCharges.toAmount(decimal: 2) ?? '');
 
+    // If editing, derive units back from stored totals so qty edits stay sane.
+    if (e != null && e.qty > 0) {
+      if (e.unitCBM > 0)   _unitCbm    = e.unitCBM / e.qty;
+      if (e.weight  > 0)   _unitWeight = e.weight  / e.qty;
+    }
+
     // Focus nodes — all 8 assigned
-    _accountFocus = FocusNode();
-    _descFocus = FocusNode();
-    _qtyFocus = FocusNode();
-    _cbmFocus = FocusNode();
-    _weightFocus = FocusNode();
-    _rateCbmFocus = FocusNode();
+    _accountFocus    = FocusNode();
+    _descFocus       = FocusNode();
+    _qtyFocus        = FocusNode();
+    _cbmFocus        = FocusNode();
+    _weightFocus     = FocusNode();
+    _rateCbmFocus    = FocusNode();
     _rateWeightFocus = FocusNode();
-    _extraFocus = FocusNode();
+    _extraFocus      = FocusNode();
 
     // Mutual exclusion on rates
     _ratePerCbm.addListener(_onRateChanged);
     _ratePerWeight.addListener(_onRateChanged);
+
+    // ✅ Recompute cbm / weight when qty changes (only if a unit was captured)
+    _qty.addListener(_onQtyChanged);
 
     // Re-render on any numeric change so the grand total updates live
     _cbm.addListener(_rebuild);
@@ -175,6 +190,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
   void dispose() {
     _ratePerCbm.removeListener(_onRateChanged);
     _ratePerWeight.removeListener(_onRateChanged);
+    _qty.removeListener(_onQtyChanged);
     _accountNo.dispose();
     _description.dispose();
     _qty.dispose();
@@ -195,6 +211,27 @@ class _ShpItemFormState extends State<ShpItemForm> {
   }
 
   // ───────────────────────────────────────────────────────────────────────
+  // qty → recompute the visible cbm / weight fields from captured units.
+  // ───────────────────────────────────────────────────────────────────────
+  void _onQtyChanged() {
+    final qty = _d(_qty);
+
+    // Avoid recursive listener triggers.
+    _cbm.removeListener(_rebuild);
+    _weight.removeListener(_rebuild);
+
+    if (qty > 0) {
+      if (_unitCbm > 0)    _cbm.text    = (qty * _unitCbm).toAmount(decimal: 4);
+      if (_unitWeight > 0) _weight.text = (qty * _unitWeight).toAmount(decimal: 3);
+    }
+
+    _cbm.addListener(_rebuild);
+    _weight.addListener(_rebuild);
+
+    _rebuild(); // repaint the grand-total bar
+  }
+
+  // ───────────────────────────────────────────────────────────────────────
   // Rate lock: only one may be non-zero.
   // ───────────────────────────────────────────────────────────────────────
   void _onRateChanged() {
@@ -202,8 +239,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
     final kgRate = _d(_ratePerWeight);
 
     if (cbmRate > 0 && kgRate > 0) {
-      final clearCbm = !_rateCbmFocus.hasFocus; // the one NOT focused gets cleared
-      // Defer so we don't mutate the field mid key-event / caret movement.
+      final clearCbm = !_rateCbmFocus.hasFocus;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _ratePerCbm.removeListener(_onRateChanged);
@@ -225,22 +261,32 @@ class _ShpItemFormState extends State<ShpItemForm> {
   bool get _lockRateCbm => _d(_ratePerWeight) > 0;
   bool get _lockRateWeight => _d(_ratePerCbm) > 0;
 
-  // ✅ FIX: use the extension so comma-grouped prefills parse correctly.
   double _d(TextEditingController c) => c.text.toDoubleAmount();
 
+  // ───────────────────────────────────────────────────────────────────────
+  // GRAND TOTAL
+  //   cbmLine    = unitCbm    × qty × rateCbm
+  //   weightLine = unitWeight × qty × rateKg
+  //   total      = cbmLine + weightLine + extraCharges
+  //
+  // Fallback: if the user manually edits cbm / weight fields, honour them
+  // (so they can override the derived line) — otherwise use unit × qty.
+  // ───────────────────────────────────────────────────────────────────────
   double get _grandTotal {
-    final cbm = _d(_cbm);
-    final rc = _d(_ratePerCbm);
-    final wt = _d(_weight);
-    final rw = _d(_ratePerWeight);
+    final qty   = _d(_qty);
     final extra = _d(_extraCharges);
-    return (cbm * rc) + (wt * rw) + extra;
+
+    final cbm    = _d(_cbm)    > 0 ? _d(_cbm)    : _unitCbm    * qty;
+    final weight = _d(_weight) > 0 ? _d(_weight) : _unitWeight * qty;
+
+    return (cbm * _d(_ratePerCbm)) +
+        (weight * _d(_ratePerWeight)) +
+        extra;
   }
 
-// ───────────────────────────────────────────────────────────────────────
-// SUBMIT — dispatches to BLoC and awaits success/failure.
-// Success → toast + close dialog. Failure → inline error in dialog.
-// ───────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────
+  // SUBMIT
+  // ───────────────────────────────────────────────────────────────────────
   Future<void> _submit() async {
     if (_submitting) return;
     setState(() => _error = null);
@@ -268,18 +314,15 @@ class _ShpItemFormState extends State<ShpItemForm> {
 
     final bloc = context.read<ShpByIdBloc>();
 
-    // ✅ Capture the message string directly from the stream event.
-    //    null  → success
-    //    non-null → error message (e.g. tr.overLimitAdd)
     final completer = Completer<String?>();
     late final StreamSubscription<ShpByIdState> sub;
     sub = bloc.stream.listen((s) {
       if (s is! ShpByIdLoaded) return;
       if (!completer.isCompleted) {
         if (s.actionError != null) {
-          completer.complete(s.actionError); // capture exact error
+          completer.complete(s.actionError);
         } else if (s.successMessage != null) {
-          completer.complete(null); // success
+          completer.complete(null);
         }
       }
     });
@@ -293,8 +336,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
           accountNo: _effectiveAccountNo!,
           itemDescription: _description.text.trim(),
           qty: _d(_qty),
-          cbm: _d(_cbm),
-          weight: _d(_weight),
+          itemId: widget.existing!.shpItmId,
           ratePerCbm: _d(_ratePerCbm),
           ratePerWeight: _d(_ratePerWeight),
           extraCharges: _d(_extraCharges),
@@ -306,8 +348,9 @@ class _ShpItemFormState extends State<ShpItemForm> {
           accountNo: _effectiveAccountNo!,
           itemDescription: _description.text.trim(),
           qty: _d(_qty),
-          cbm: _d(_cbm),
-          weight: _d(_weight),
+          cbm: _unitCbm,
+          weight: _unitWeight,
+          itemId: _selectedItemId!,
           ratePerCbm: _d(_ratePerCbm),
           ratePerWeight: _d(_ratePerWeight),
           extraCharges: _d(_extraCharges),
@@ -334,12 +377,10 @@ class _ShpItemFormState extends State<ShpItemForm> {
         return;
       }
 
-      // ── FAILURE — dialog stays open, shows exact error inline ─────
       setState(() {
         _error = errMsg;
         _submitting = false;
       });
-      // Clear so a retry can proceed.
       bloc.add(const ShpByIdActionErrorCleared());
     } catch (e) {
       if (!mounted) return;
@@ -369,7 +410,9 @@ class _ShpItemFormState extends State<ShpItemForm> {
     final color = Theme.of(context).colorScheme;
     final tr = AppLocalizations.of(context)!;
     return ZFormDialog(
-      title: _isEdit ? "${tr.editItem} | ${widget.existing?.itemDescription}" : tr.addItem,
+      title: _isEdit
+          ? "${tr.editItem} | ${widget.existing?.itemDescription}"
+          : tr.addItem,
       icon: _isEdit ? Icons.edit_outlined : Icons.add_box_outlined,
       padding: EdgeInsets.all(8),
       width: 620,
@@ -391,13 +434,16 @@ class _ShpItemFormState extends State<ShpItemForm> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if(widget.existing !=null)...[
+                if (widget.existing != null) ...[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     spacing: 5,
                     children: [
-                      Text(tr.entryUpdated,style: TextStyle(color: Theme.of(context).colorScheme.outline),),
-                   //   Text("${widget.existing?.entryDate?.toFormattedDateTime()??"_"} - ${widget.existing?.updatedAt?.toFormattedDateTime()??"_"}"),
+                      Text(
+                        tr.entryUpdated,
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.outline),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -405,16 +451,54 @@ class _ShpItemFormState extends State<ShpItemForm> {
                 _buildAccountPicker(),
                 const SizedBox(height: 10),
 
-                ZTextFieldEntitled(
-                  title: tr.itemDescription,
-                  keyboardType: TextInputType.multiline,
-                  isRequired: true,
+                // ── Storage item picker ─────────────────────────────
+                StorageItemsField(
                   controller: _description,
-                  focusNode: _descFocus,
-                  hint: '',
-                  showClearButton: true,
-                  textInputAction: TextInputAction.next,
-                  onFieldSubmitted: (_) => _qtyFocus.requestFocus(),
+                  bloc: context.read<ShpGoodsBloc>(),
+                  title: tr.itemName,
+                  hintText: tr.itemDescription,
+                  itemToString: (s) => s.itemName ?? '',
+                  searchFunction: (b, q) => b.add(LoadStorageItemsEvent(input: q)),
+                  fetchAllFunction: (b) => b.add(const LoadStorageItemsEvent()),
+                  onItemSelected: (item) {
+                    if (item == null) {
+                      setState(() {
+                        _unitCbm = 0;
+                        _unitWeight = 0;
+                        _unitLabel = '';
+                        _selectedItemId = null;
+                      });
+                      return;
+                    }
+
+                    // Capture UNIT values so qty changes recompute totals.
+                    final unitCbm = double.tryParse(item.unitCbm ?? '') ?? 0;
+                    final unitWt  = double.tryParse(item.itemWeight ?? '') ?? 0;
+                    final qty     = (item.itemQty ?? 0).toDouble();
+
+                    setState(() {
+                      _unitCbm    = unitCbm;
+                      _unitWeight = unitWt;
+                      _unitLabel  = item.itemUnit ?? '';
+
+                      _description.text = item.itemName ?? '';
+                      _selectedItemId = item.itemId;
+                      if (qty > 0) {
+                        _qty.text = qty.toAmountInt();
+                      }
+                      // Derive visible totals from unit × qty.
+                      if (unitCbm > 0 && qty > 0) {
+                        _cbm.text = (unitCbm * qty).toAmount(decimal: 4);
+                      }
+                      if (unitWt > 0 && qty > 0) {
+                        _weight.text = (unitWt * qty).toAmount(decimal: 3);
+                      }
+                    });
+
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _qtyFocus.requestFocus();
+                    });
+                  },
                 ),
                 const SizedBox(height: 10),
 
@@ -422,7 +506,9 @@ class _ShpItemFormState extends State<ShpItemForm> {
                   children: [
                     Expanded(
                       child: ZTextFieldEntitled(
-                        title: tr.qty,
+                        title: _unitLabel.isEmpty
+                            ? tr.qty
+                            : '${tr.qty} ($_unitLabel)',
                         isRequired: true,
                         controller: _qty,
                         focusNode: _qtyFocus,
@@ -456,6 +542,8 @@ class _ShpItemFormState extends State<ShpItemForm> {
                       child: ZTextFieldEntitled(
                         title: tr.cbm,
                         controller: _cbm,
+                        readOnly: true,
+                        isEnabled: false,
                         focusNode: _cbmFocus,
                         keyboardType: const TextInputType.numberWithOptions(
                             decimal: true),
@@ -469,6 +557,8 @@ class _ShpItemFormState extends State<ShpItemForm> {
                       child: ZTextFieldEntitled(
                         title: '${tr.weight.toUpperCase()} (kg)',
                         controller: _weight,
+                        readOnly: true,
+                        isEnabled: false,
                         focusNode: _weightFocus,
                         keyboardType: const TextInputType.numberWithOptions(
                             decimal: true),
@@ -493,9 +583,8 @@ class _ShpItemFormState extends State<ShpItemForm> {
                             decimal: true),
                         inputFormat: _decimalFormatters,
                         textInputAction: TextInputAction.done,
-                        hint: _lockRateCbm
-                            ? 'Disabled (Rate/kg is set)'
-                            : null,
+                        hint:
+                        _lockRateCbm ? 'Disabled (Rate/kg is set)' : null,
                         onFieldSubmitted: (_) => _onLastRateFieldSubmitted(),
                       ),
                     ),
@@ -521,12 +610,14 @@ class _ShpItemFormState extends State<ShpItemForm> {
                 const SizedBox(height: 12),
 
                 _GrandTotalBar(
-                  cbm: _d(_cbm),
+                  unitCbm: _unitCbm,
+                  unitWeight: _unitWeight,
+                  qty: _d(_qty),
                   rateCbm: _d(_ratePerCbm),
-                  weight: _d(_weight),
                   rateKg: _d(_ratePerWeight),
                   extra: _d(_extraCharges),
                   total: _grandTotal,
+                  unitLabel: _unitLabel,
                   color: color,
                 ),
                 const SizedBox(height: 6),
@@ -554,7 +645,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
   }
 
   // ───────────────────────────────────────────────────────────────────────
-  // ACCOUNT PICKER — filtered to stakeholders, same pattern as CashTxnForm
+  // ACCOUNT PICKER — filtered to stakeholders
   // ───────────────────────────────────────────────────────────────────────
   Widget _buildAccountPicker() {
     return GenericTextField<StkAccountModel, StkAccountsBloc, StkAccountsState>(
@@ -623,24 +714,28 @@ class _ShpItemFormState extends State<ShpItemForm> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Grand-total bar
+// Grand-total bar — unit × qty × rate
 // ─────────────────────────────────────────────────────────────────────────────
 class _GrandTotalBar extends StatelessWidget {
-  final double cbm;
+  final double unitCbm;
+  final double unitWeight;
+  final double qty;
   final double rateCbm;
-  final double weight;
   final double rateKg;
   final double extra;
   final double total;
+  final String unitLabel;
   final ColorScheme color;
 
   const _GrandTotalBar({
-    required this.cbm,
+    required this.unitCbm,
+    required this.unitWeight,
+    required this.qty,
     required this.rateCbm,
-    required this.weight,
     required this.rateKg,
     required this.extra,
     required this.total,
+    required this.unitLabel,
     required this.color,
   });
 
@@ -648,12 +743,16 @@ class _GrandTotalBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final tr = AppLocalizations.of(context)!;
 
-    final cbmTotal = cbm * rateCbm;
-    final weightTotal = weight * rateKg;
-    final showCbmRow = cbmTotal > 0;
+    final cbmLine    = unitCbm    * qty;
+    final weightLine = unitWeight * qty;
+
+    final cbmTotal    = cbmLine    * rateCbm;
+    final weightTotal = weightLine * rateKg;
+
+    final showCbmRow    = cbmTotal > 0;
     final showWeightRow = weightTotal > 0;
-    final showAvgRow = weight > 0 && cbm > 0;
-    final showExtraRow = extra > 0;
+    final showAvgRow    = weightLine > 0 && cbmLine > 0;
+    final showExtraRow  = extra > 0;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -670,7 +769,8 @@ class _GrandTotalBar extends StatelessWidget {
           if (showCbmRow) ...[
             _row(
               '${tr.cbm} × ${tr.rate}',
-              '${cbm.toAmount(decimal: 3)} × ${rateCbm.toAmount(decimal: 3)}',
+              '${unitCbm.toAmount(decimal: 4)} × $qty × '
+                  '${rateCbm.toAmount(decimal: 4)}',
               cbmTotal.toAmount(),
             ),
             const SizedBox(height: 4),
@@ -678,7 +778,8 @@ class _GrandTotalBar extends StatelessWidget {
           if (showWeightRow) ...[
             _row(
               '${tr.weight} × ${tr.rate}',
-              '${weight.toAmount(decimal: 2)} × ${rateKg.toAmount(decimal: 4)}',
+              '${unitWeight.toAmount(decimal: 3)} × $qty × '
+                  '${rateKg.toAmount(decimal: 4)}',
               weightTotal.toAmount(),
             ),
             const SizedBox(height: 4),
@@ -686,8 +787,9 @@ class _GrandTotalBar extends StatelessWidget {
           if (showAvgRow) ...[
             _row(
               tr.weightAvg,
-              '${weight.toAmount(decimal: 2)} / ${cbm.toAmount(decimal: 2)}',
-              (weight / cbm).toAmount(),
+              '${weightLine.toAmount(decimal: 2)} / '
+                  '${cbmLine.toAmount(decimal: 2)}',
+              (weightLine / cbmLine).toAmount(),
             ),
             const SizedBox(height: 4),
           ],
@@ -696,7 +798,7 @@ class _GrandTotalBar extends StatelessWidget {
             const SizedBox(height: 4),
           ],
 
-          if(showAvgRow || showExtraRow || showWeightRow || showCbmRow)...[
+          if (showAvgRow || showExtraRow || showWeightRow || showCbmRow) ...[
             const SizedBox(height: 4),
             Divider(height: 1, color: color.primary.withValues(alpha: 0.2)),
             const SizedBox(height: 8),

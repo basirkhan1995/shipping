@@ -201,10 +201,7 @@ class ShpByIdBloc extends Bloc<ShpByIdEvent, ShpByIdState> {
   // ─────────────────────────────────────────────────────────
   // ADD ITEM
   // ─────────────────────────────────────────────────────────
-  Future<void> _onAddItem(
-      ShpByIdAddItemRequested event,
-      Emitter<ShpByIdState> emit,
-      ) async {
+  Future<void> _onAddItem(ShpByIdAddItemRequested event, Emitter<ShpByIdState> emit) async {
     final current = state;
     if (current is! ShpByIdLoaded) return;
 
@@ -225,6 +222,7 @@ class ShpByIdBloc extends Bloc<ShpByIdEvent, ShpByIdState> {
         qty: event.qty,
         cbm: event.cbm,
         weight: event.weight,
+        itemId: event.itemId,
         ratePerCbm: event.ratePerCbm,
         ratePerWeight: event.ratePerWeight,
         extraCharges: event.extraCharges,
@@ -276,10 +274,7 @@ class ShpByIdBloc extends Bloc<ShpByIdEvent, ShpByIdState> {
   // ─────────────────────────────────────────────────────────
   // UPDATE ITEM
   // ─────────────────────────────────────────────────────────
-  Future<void> _onUpdateItem(
-      ShpByIdUpdateItemRequested event,
-      Emitter<ShpByIdState> emit,
-      ) async {
+  Future<void> _onUpdateItem(ShpByIdUpdateItemRequested event, Emitter<ShpByIdState> emit) async {
     final current = state;
     if (current is! ShpByIdLoaded) return;
 
@@ -299,8 +294,6 @@ class ShpByIdBloc extends Bloc<ShpByIdEvent, ShpByIdState> {
         accountNo: event.accountNo,
         itemDescription: event.itemDescription,
         qty: event.qty,
-        cbm: event.cbm,
-        weight: event.weight,
         ratePerCbm: event.ratePerCbm,
         ratePerWeight: event.ratePerWeight,
         extraCharges: event.extraCharges,

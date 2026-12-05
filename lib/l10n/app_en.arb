@@ -834,5 +834,11 @@
   "closeContainer": "Closing",
   "accountOwner": "Account Owner",
   "totalReceivables": "Total Receivables",
-  "totalPayables": "Total Payables"
+  "totalPayables": "Total Payables",
+  "storageItems": "Storage Items",
+  "itemId": "Item ID",
+  "specification": "Item Specification",
+  "receiptDetails": "Receipt Details",
+  "unitWeight": "Unit Weight",
+  "unitCbm": "Unit CBM"
 }

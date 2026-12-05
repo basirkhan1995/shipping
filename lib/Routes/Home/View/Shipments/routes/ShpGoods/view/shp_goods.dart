@@ -125,13 +125,13 @@ class _MobileListBodyState extends State<_MobileListBody> {
 
     return BlocConsumer<ShpGoodsBloc, ShpGoodsState>(
       listener: (context, state) {
-        if (state is ShpGoodsReceivingsLoadedState) {
-          _cache = state.receivings;
+        if (state is ShpGoodsReceivingLoadedState) {
+          _cache = state.receiving;
         }
       },
       builder: (context, state) {
         if (state is ShpGoodsInitial ||
-            state is ShpGoodsReceivingsLoadingState) {
+            state is ShpGoodsReceivingLoadingState) {
           return Center(
             child: UniversalShimmer.dataList(
               itemCount: 6,
@@ -144,8 +144,8 @@ class _MobileListBodyState extends State<_MobileListBody> {
           return _GoodsErrorView(message: state.error, onRetry: _reload);
         }
 
-        final source = (state is ShpGoodsReceivingsLoadedState)
-            ? state.receivings
+        final source = (state is ShpGoodsReceivingLoadedState)
+            ? state.receiving
             : _cache;
 
         if (source == null) return const SizedBox.shrink();
@@ -373,13 +373,13 @@ class _DesktopViewState extends State<_DesktopView> {
   Widget _buildBody(ColorScheme color) {
     return BlocConsumer<ShpGoodsBloc, ShpGoodsState>(
       listener: (context, state) {
-        if (state is ShpGoodsReceivingsLoadedState) {
-          _cache = state.receivings;
+        if (state is ShpGoodsReceivingLoadedState) {
+          _cache = state.receiving;
         }
       },
       builder: (context, state) {
         if (state is ShpGoodsInitial ||
-            state is ShpGoodsReceivingsLoadingState) {
+            state is ShpGoodsReceivingLoadingState) {
           return Center(
             child: UniversalShimmer.dataList(
               itemCount: 8,
@@ -392,8 +392,8 @@ class _DesktopViewState extends State<_DesktopView> {
           return _GoodsErrorView(message: state.error, onRetry: _reload);
         }
 
-        final source = (state is ShpGoodsReceivingsLoadedState)
-            ? state.receivings
+        final source = (state is ShpGoodsReceivingLoadedState)
+            ? state.receiving
             : _cache;
 
         if (source == null) return const SizedBox.shrink();

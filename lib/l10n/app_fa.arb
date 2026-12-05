@@ -834,5 +834,11 @@
   "closeContainer": "بستن",
   "accountOwner": "دارنده حساب",
   "totalReceivables": "کل دریافتنی ها",
-  "totalPayables": "کل پرداختنی ها"
+  "totalPayables": "کل پرداختنی ها",
+  "storageItems": "اجناس گدام",
+  "itemId": "شناسه آیتم",
+  "specification": "مشخصات جنس",
+  "receiptDetails": "جزئیات مشتری",
+  "unitWeight": "وزن واحد",
+  "unitCbm": "حجم واحد"
 }

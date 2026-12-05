@@ -32,6 +32,7 @@ final class ShpByIdAddItemRequested extends ShpByIdEvent {
   final String accountNo;
   final String itemDescription;
   final double qty;
+  final int itemId;
   final double cbm;
   final double weight;
   final double ratePerCbm;
@@ -42,10 +43,11 @@ final class ShpByIdAddItemRequested extends ShpByIdEvent {
     required this.shpId,
     required this.usrName,
     required this.accountNo,
+    required this.cbm,
+    required this.weight,
     required this.itemDescription,
     required this.qty,
-    this.cbm = 0,
-    this.weight = 0,
+    required this.itemId,
     this.ratePerCbm = 0,
     this.ratePerWeight = 0,
     this.extraCharges = 0,
@@ -56,10 +58,11 @@ final class ShpByIdAddItemRequested extends ShpByIdEvent {
     shpId,
     usrName,
     accountNo,
-    itemDescription,
-    qty,
     cbm,
     weight,
+    itemDescription,
+    qty,
+    itemId,
     ratePerCbm,
     ratePerWeight,
     extraCharges,
@@ -74,8 +77,7 @@ final class ShpByIdUpdateItemRequested extends ShpByIdEvent {
   final String? accountNo;
   final String? itemDescription;
   final double? qty;
-  final double? cbm;
-  final double? weight;
+  final int itemId;
   final double? ratePerCbm;
   final double? ratePerWeight;
   final double? extraCharges;
@@ -87,8 +89,7 @@ final class ShpByIdUpdateItemRequested extends ShpByIdEvent {
     this.accountNo,
     this.itemDescription,
     this.qty,
-    this.cbm,
-    this.weight,
+    required this.itemId,
     this.ratePerCbm,
     this.ratePerWeight,
     this.extraCharges,
@@ -102,8 +103,7 @@ final class ShpByIdUpdateItemRequested extends ShpByIdEvent {
     accountNo,
     itemDescription,
     qty,
-    cbm,
-    weight,
+    itemId,
     ratePerCbm,
     ratePerWeight,
     extraCharges,

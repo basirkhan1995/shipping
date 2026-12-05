@@ -51,6 +51,7 @@ import '../Routes/Home/View/Settings/View/General/UserRole/model/role_model.dart
 import '../Routes/Home/View/Settings/View/ProductCategory/model/pro_cat_model.dart';
 import '../Routes/Home/View/Shipments/routes/Shipping/model/shp_model.dart';
 import '../Routes/Home/View/Shipments/routes/ShpByID/model/shp_details_model.dart';
+import '../Routes/Home/View/Shipments/routes/ShpGoods/model/storage_items_model.dart';
 import '../Routes/Home/View/Stakeholder/model/stk_model.dart';
 import '../Routes/Home/View/Stock/GoodsShift/model/shift_model.dart';
 import '../Routes/Home/View/Stock/Orders/model/orders_model.dart';
@@ -3187,13 +3188,6 @@ class Repositories {
     return body;
   }
 
-  /// Sets `perLock` on a stakeholder.
-  ///
-  /// Sends the whole model via `toMap()` so every field is preserved
-  /// (the PHP endpoint does a partial update — only fields present in
-  /// the request get written, so this is safe). The bloc flips only
-  /// `perLock` before calling this, so the PUT effectively updates
-  /// just the lock flag on the server.
   Future<Map<String, dynamic>> setStakeholderLock(StakeholdersModel model) async {
     final res = await _api.put(
       endpoint: '/stakeholder/personal.php',
@@ -3222,10 +3216,6 @@ class Repositories {
     return PnLChartModel.fromMap(body);
   }
 
-  // ─────────────────────────────────────────────────────────────
-// GET SHIPMENT DETAILS (container + items)
-// GET shipment.php?action=get&shpId=1
-// ─────────────────────────────────────────────────────────────
   Future<ShipmentDetailsModel> getShippingDetails({
     required int shpId,
   }) async {
@@ -3233,7 +3223,6 @@ class Repositories {
       endpoint: "/shipment/shippingItem.php",
       queryParams: {
         'input': shpId,
-        '_': DateTime.now().millisecondsSinceEpoch,   // cache buster
       },
     );
 
@@ -3311,6 +3300,7 @@ class Repositories {
   Future<Map<String, dynamic>> addShpItem({
     required String usrName,
     required int shpId,
+    required int itemId,
     required String accountNo,
     required String itemDescription,
     required double qty,
@@ -3325,9 +3315,10 @@ class Repositories {
       data: {
         'user': usrName,
         'shpID': shpId,
+        'itemID':itemId,
         'accountNo': accountNo,
         'itemDescription': itemDescription,
-        'qty': qty,
+        'itemQty': qty,
         'cbm': cbm,
         'weight': weight,
         'ratePerCbm': ratePerCbm,
@@ -3472,6 +3463,22 @@ class Repositories {
       response.data,
       GoodsReceivingModel.fromJson,
       fallback: 'Failed to load containers',
+    );
+  }
+
+  Future<List<StorageItemsModel>> getStorageItems({String? input, CancelToken? cancelToken}) async {
+    final response = await _api.get(
+      endpoint: '/shipment/listItems.php',
+      cancelToken: cancelToken,
+      queryParams: {
+        "input":input
+      }
+    );
+
+    return _parseList(
+      response.data,
+      StorageItemsModel.fromMap,
+      fallback: 'Failed to load items',
     );
   }
   Future<GoodsModel?> getGoodsById(int id, {CancelToken? cancelToken}) async {

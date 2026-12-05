@@ -5031,6 +5031,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total Payables'**
   String get totalPayables;
+
+  /// No description provided for @storageItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage Items'**
+  String get storageItems;
+
+  /// No description provided for @itemId.
+  ///
+  /// In en, this message translates to:
+  /// **'Item ID'**
+  String get itemId;
+
+  /// No description provided for @specification.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Specification'**
+  String get specification;
+
+  /// No description provided for @receiptDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt Details'**
+  String get receiptDetails;
+
+  /// No description provided for @unitWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Weight'**
+  String get unitWeight;
+
+  /// No description provided for @unitCbm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit CBM'**
+  String get unitCbm;
 }
 
 class _AppLocalizationsDelegate

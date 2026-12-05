@@ -9,26 +9,22 @@ final class ShpGoodsInitial extends ShpGoodsState {
   List<Object?> get props => [];
 }
 
-/// Used for BOTH list loads and single fetches while in-flight.
-/// Kept for compatibility with existing form code — the form listens for
-/// it. The list view should NOT react to this.
+
 final class ShpGoodsLoadingState extends ShpGoodsState {
   @override
   List<Object?> get props => [];
 }
 
-/// NEW — list is loading (init / refresh)
-final class ShpGoodsReceivingsLoadingState extends ShpGoodsState {
+final class ShpGoodsReceivingLoadingState extends ShpGoodsState {
   @override
   List<Object?> get props => [];
 }
 
-/// List rows — the ONLY state the list view renders
-final class ShpGoodsReceivingsLoadedState extends ShpGoodsState {
-  final List<GoodsReceivingModel> receivings;
-  const ShpGoodsReceivingsLoadedState(this.receivings);
+final class ShpGoodsReceivingLoadedState extends ShpGoodsState {
+  final List<GoodsReceivingModel> receiving;
+  const ShpGoodsReceivingLoadedState(this.receiving);
   @override
-  List<Object?> get props => [receivings];
+  List<Object?> get props => [receiving];
 }
 
 /// Single fetch (form-only)
@@ -72,4 +68,16 @@ final class ShpGoodsDeletedState extends ShpGoodsState {
   const ShpGoodsDeletedState(this.itrID);
   @override
   List<Object?> get props => [itrID];
+}
+
+final class StorageItemsLoadedState extends ShpGoodsState {
+  final List<StorageItemsModel> items;
+  const StorageItemsLoadedState(this.items);
+  @override
+  List<Object?> get props => [items];
+}
+
+final class StorageItemsLoadingState extends ShpGoodsState {
+  @override
+  List<Object?> get props => [];
 }

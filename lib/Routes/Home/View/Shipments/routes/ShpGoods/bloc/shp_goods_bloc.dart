@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/goods_rece_model.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/shp_goods_model.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/storage_items_model.dart';
 import 'package:shipping/Services/repository.dart';
 
 part 'shp_goods_event.dart';
@@ -15,22 +16,32 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
     on<FetchGoodsByIdEvent>(_onFetchById);
     on<AddGoodsEvent>(_onAdd);
     on<UpdateGoodsEvent>(_onUpdate);
-    on<DeleteGoodsEvent>(_onDelete);   // ← registered
+    on<DeleteGoodsEvent>(_onDelete);
+    on<LoadStorageItemsEvent>(_onFetchStorageItems);
   }
 
-  // Unified success predicate — check every shape your API uses.
   bool _ok(Map<String, dynamic> res) =>
       res['success'] == true ||
           res['status'] == 'success' ||
           res['msg'] == 'success';
 
+
+  Future<void> _onFetchStorageItems(LoadStorageItemsEvent e, Emitter<ShpGoodsState> emit) async {
+    emit(StorageItemsLoadingState());
+    try {
+      final g = await repo.getStorageItems(input: e.input);
+      emit(StorageItemsLoadedState(g));
+    } catch (err) {
+      emit(ShpGoodsErrorState(err.toString()));
+    }
+  }
+
   // ── List ────────────────────────────────────────────────────────────────
   Future<void> _onLoad(LoadGoodsEvent _, Emitter<ShpGoodsState> emit) async {
-    emit(ShpGoodsReceivingsLoadingState());
+    emit(ShpGoodsReceivingLoadingState());
     try {
-      // Use the same loader that feeds the list view (GoodsReceivingModel).
-      final list = await repo.getAllGoods();       // ← if renamed, keep it here
-      emit(ShpGoodsReceivingsLoadedState(list));
+      final list = await repo.getAllGoods();
+      emit(ShpGoodsReceivingLoadedState(list));
     } catch (e) {
       emit(ShpGoodsErrorState(e.toString()));
     }
@@ -71,10 +82,9 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
         goods: _modelFromSubmit(data, request: e.request),
         wasUpdate: false,
       ));
-      // Refresh list (non-fatal if it fails).
       try {
         final list = await repo.getAllGoods();
-        emit(ShpGoodsReceivingsLoadedState(list));
+        emit(ShpGoodsReceivingLoadedState(list));
       } catch (_) {}
     } catch (err) {
       emit(ShpGoodsErrorState(err.toString()));
@@ -102,7 +112,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
       ));
       try {
         final list = await repo.getAllGoods();
-        emit(ShpGoodsReceivingsLoadedState(list));
+        emit(ShpGoodsReceivingLoadedState(list));
       } catch (_) {}
     } catch (err) {
       emit(ShpGoodsErrorState(err.toString()));
@@ -130,7 +140,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
       // Refresh the list — non-fatal if the reload fails.
       try {
         final list = await repo.getAllGoods();
-        emit(ShpGoodsReceivingsLoadedState(list));
+        emit(ShpGoodsReceivingLoadedState(list));
       } catch (_) {}
     } catch (err) {
       emit(ShpGoodsErrorState(err.toString()));
@@ -138,10 +148,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
   }
 
   // ── Helper ──────────────────────────────────────────────────────────────
-  GoodsModel _modelFromSubmit(
-      Map<String, dynamic> data, {
-        required AddItemRequest request,
-      }) {
+  GoodsModel _modelFromSubmit(Map<String, dynamic> data, {required AddItemRequest request}) {
     final items = (data['items'] as List?)
         ?.whereType<Map>()
         .map((item) => GoodsItemModel.fromJson(

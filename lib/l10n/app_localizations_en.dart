@@ -2552,4 +2552,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get totalPayables => 'Total Payables';
+
+  @override
+  String get storageItems => 'Storage Items';
+
+  @override
+  String get itemId => 'Item ID';
+
+  @override
+  String get specification => 'Item Specification';
+
+  @override
+  String get receiptDetails => 'Receipt Details';
+
+  @override
+  String get unitWeight => 'Unit Weight';
+
+  @override
+  String get unitCbm => 'Unit CBM';
 }

@@ -1,0 +1,114 @@
+
+
+import 'dart:convert';
+
+List<StorageItemsModel> storageItemsModelFromMap(String str) => List<StorageItemsModel>.from(json.decode(str).map((x) => StorageItemsModel.fromMap(x)));
+
+String storageItemsModelToMap(List<StorageItemsModel> data) => json.encode(List<dynamic>.from(data.map((x) => x.toMap())));
+
+class StorageItemsModel {
+  final int? itemId;
+  final String? itemName;
+  final String? itemDescription;
+  final String? itemUnit;
+  final int? itemQty;
+  final String? itemWeight;
+  final String? totalWeight;
+  final String? unitCbm;
+  final String? totalCbm;
+  final int? receivingNo;
+  final int? perId;
+  final String? fullName;
+  final String? customerCode;
+  final int? stgId;
+  final String? stgName;
+
+  StorageItemsModel({
+    this.itemId,
+    this.itemName,
+    this.itemDescription,
+    this.itemUnit,
+    this.itemQty,
+    this.itemWeight,
+    this.totalWeight,
+    this.unitCbm,
+    this.totalCbm,
+    this.receivingNo,
+    this.perId,
+    this.fullName,
+    this.customerCode,
+    this.stgId,
+    this.stgName,
+  });
+
+  StorageItemsModel copyWith({
+    int? itemId,
+    String? itemName,
+    String? itemDescription,
+    String? itemUnit,
+    int? itemQty,
+    String? itemWeight,
+    String? totalWeight,
+    String? unitCbm,
+    String? totalCbm,
+    int? receivingNo,
+    int? perId,
+    String? fullName,
+    String? customerCode,
+    int? stgId,
+    String? stgName,
+  }) =>
+      StorageItemsModel(
+        itemId: itemId ?? this.itemId,
+        itemName: itemName ?? this.itemName,
+        itemDescription: itemDescription ?? this.itemDescription,
+        itemUnit: itemUnit ?? this.itemUnit,
+        itemQty: itemQty ?? this.itemQty,
+        itemWeight: itemWeight ?? this.itemWeight,
+        totalWeight: totalWeight ?? this.totalWeight,
+        unitCbm: unitCbm ?? this.unitCbm,
+        totalCbm: totalCbm ?? this.totalCbm,
+        receivingNo: receivingNo ?? this.receivingNo,
+        perId: perId ?? this.perId,
+        fullName: fullName ?? this.fullName,
+        customerCode: customerCode ?? this.customerCode,
+        stgId: stgId ?? this.stgId,
+        stgName: stgName ?? this.stgName,
+      );
+
+  factory StorageItemsModel.fromMap(Map<String, dynamic> json) => StorageItemsModel(
+    itemId: json["itemID"],
+    itemName: json["itemName"],
+    itemDescription: json["itemDescription"],
+    itemUnit: json["itemUnit"],
+    itemQty: json["itemQty"],
+    itemWeight: json["itemWeight"],
+    totalWeight: json["totalWeight"],
+    unitCbm: json["unitCBM"],
+    totalCbm: json["totalCBM"],
+    receivingNo: json["receivingNo"],
+    perId: json["perID"],
+    fullName: json["fullName"],
+    customerCode: json["customerCode"],
+    stgId: json["stgID"],
+    stgName: json["stgName"],
+  );
+
+  Map<String, dynamic> toMap() => {
+    "itemID": itemId,
+    "itemName": itemName,
+    "itemDescription": itemDescription,
+    "itemUnit": itemUnit,
+    "itemQty": itemQty,
+    "itemWeight": itemWeight,
+    "totalWeight": totalWeight,
+    "unitCBM": unitCbm,
+    "totalCBM": totalCbm,
+    "receivingNo": receivingNo,
+    "perID": perId,
+    "fullName": fullName,
+    "customerCode": customerCode,
+    "stgID": stgId,
+    "stgName": stgName,
+  };
+}

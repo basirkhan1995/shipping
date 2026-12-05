@@ -40,3 +40,10 @@ class DeleteGoodsEvent extends ShpGoodsEvent {
   @override
   List<Object?> get props => [user, itrID];
 }
+
+class LoadStorageItemsEvent extends ShpGoodsEvent {
+  final String? input;
+  const LoadStorageItemsEvent({this.input});
+  @override
+  List<Object?> get props => [input];
+}
