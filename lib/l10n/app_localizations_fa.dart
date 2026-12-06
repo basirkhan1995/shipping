@@ -2561,4 +2561,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get unitCbm => 'حجم واحد';
+
+  @override
+  String get totals => 'مجموعه';
 }

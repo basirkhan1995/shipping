@@ -437,7 +437,7 @@ class ShpByIdPrintSettings extends PrintServices {
           ),
           pw.Expanded(
             child: zText(
-              text: item.itemDescription ?? "",
+              text: item.itemName ?? "",
               fontSize: 7.5,
               textAlign: align,
             ),

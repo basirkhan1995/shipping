@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shipping/Features/Widgets/extensions.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/bloc/shp_goods_bloc.dart';
 
 import '../../../../../../../Features/Widgets/search_field.dart';
@@ -44,7 +45,7 @@ abstract class _StorageItemsFieldHandle {
 class StorageItemsField extends StatefulWidget {
   final TextEditingController controller;
   final ShpGoodsBloc? bloc;
-  final String? title;                // ✅ optional label above the field
+  final String? title;
   final String? hintText;
   final bool enabled;
   final FocusNode? focusNode;
@@ -298,7 +299,6 @@ class _StorageItemsFieldState extends State<StorageItemsField>
       _setLoading(true);
       try {
         if (query.isEmpty) {
-          // ✅ empty → fetch ALL (input = null)
           widget.fetchAllFunction?.call(widget.bloc!);
         } else {
           widget.searchFunction?.call(widget.bloc!, query);
@@ -852,14 +852,11 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                       // ── RIGHT: details ──────────────────────
                       if (_highlightedItem != null && !_isLoading)
                         Container(
-                          width: 380,
+                          width: 350,
                           height: double.infinity,
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerLow,
-                            borderRadius: BorderRadius.circular(8),
+                            color: Colors.transparent,
                           ),
                           child: _details(_highlightedItem!),
                         ),
@@ -972,9 +969,64 @@ class _StorageItemsFieldState extends State<StorageItemsField>
     return Colors.green;
   }
 
+  Widget _totalsCard(Map<String, double> totals) {
+    final tr = AppLocalizations.of(context)!;
+    final count = totals['count']!.toInt();
+    final qty = totals['qty']!;
+    final weight = totals['weight']!;
+    final cbm = totals['cbm']!;
+    final avg = totals['avg']!;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Theme.of(context)
+            .colorScheme
+            .primary
+            .withValues(alpha: .04),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: .35),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(5.0),
+            child: Row(
+              children: [
+                Icon(Icons.functions,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 6),
+                Text(
+                  '${tr.totals} ($count ${tr.noItems})',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 5),
+          _detailRow(Icons.inventory_2_outlined, tr.totalQty, qty.toAmountInt()),
+          _detailRow(Icons.line_weight, tr.totalWeight, weight.toAmount(),unit: "KG"),
+          _detailRow(Icons.compress, tr.totalCbm, cbm.toAmount(decimal: 3),unit: "CBM"),
+          _detailRow(Icons.balance, tr.weightAvg, avg.toAmount(), isLast: true, unit: "KG"
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── right-side detail panel ────────────────────────────────
   Widget _details(StorageItemsModel s) {
     final tr = AppLocalizations.of(context)!;
+    final totals = _computeTotals(_suggestions);
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -983,22 +1035,13 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             s.itemName ?? '',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
-          const SizedBox(height: 4),
-          if ((s.itemDescription ?? '').isNotEmpty)
-            Text(
-              s.itemDescription!,
-              style: TextStyle(
-                fontSize: 13,
-                color: Theme.of(context).colorScheme.outline,
-              ),
-            ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _card(tr.receiptDetails, [
             _detailRow(Icons.tag, tr.receiptNo, '${s.receivingNo ?? '-'}'),
             _detailRow(Icons.tag, tr.itemId, '${s.itemId ?? '-'}'),
             _detailRow(Icons.qr_code_2, tr.referralCode, s.customerCode ?? '-'),
             _detailRow(Icons.person_outline, tr.customer, s.fullName ?? '-'),
-            _detailRow(Icons.warehouse_outlined, tr.storage, s.stgName ?? '-'),
+            _detailRow(Icons.warehouse_outlined, tr.storage, s.stgName ?? '-', isLast: true),
           ]),
           const SizedBox(height: 8),
           _card(tr.specification, [
@@ -1008,22 +1051,53 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             _detailRow(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0'),
             _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', isLast: true),
           ]),
+          const SizedBox(height: 8),
+
+          _totalsCard(totals),
         ],
       ),
     );
   }
 
-  Widget _detailRow(IconData icon, String label, String value,
-      {bool isLast = false}) {
+  // ── totals across all suggestions ──────────────────────────
+  Map<String, double> _computeTotals(List<StorageItemsModel> items) {
+    double totalQty = 0;
+    double totalWeight = 0;
+    double totalCbm = 0;
+
+    for (final s in items) {
+      totalQty += (s.itemQty ?? 0);
+      totalWeight += double.tryParse(s.totalWeight ?? '0') ?? 0;
+      totalCbm += double.tryParse(s.totalCbm ?? '0') ?? 0;
+    }
+
+    final avgWeightPerCbm = totalCbm > 0 ? totalWeight / totalCbm : 0.0;
+
+    return {
+      'count': items.length.toDouble(),
+      'qty': totalQty,
+      'weight': totalWeight,
+      'cbm': totalCbm,
+      'avg': avgWeightPerCbm,
+    };
+  }
+
+  Widget _detailRow(
+      IconData icon,
+      String label,
+      String value, {
+        bool isLast = false,
+        String? unit,
+      }) {
+    final c = Theme.of(context).colorScheme;
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
       decoration: BoxDecoration(
         border: isLast
             ? null
             : Border(
-          bottom: BorderSide(
-              width: 1,
-              color: Theme.of(context).colorScheme.surfaceContainer),
+          bottom: BorderSide(width: 1, color: c.surfaceContainer),
         ),
       ),
       child: Row(
@@ -1032,30 +1106,44 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             width: 28,
             height: 28,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainer,
+              color: c.surfaceContainer,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Icon(icon,
-                size: 18,
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: .8)),
+            child: Icon(icon, size: 18, color: c.primary.withValues(alpha: .8)),
           ),
           const SizedBox(width: 12),
           SizedBox(
             width: 120,
-            child: Text(label,
-                style: TextStyle(
-                    fontSize: 13,
-                    color: Theme.of(context).colorScheme.outline)),
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 13, color: c.outline),
+            ),
           ),
           Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-              overflow: TextOverflow.ellipsis,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (unit != null && unit.isNotEmpty) ...[
+                  Text(
+                    unit,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: c.outline,
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                ],
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w600),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -1111,19 +1199,27 @@ class _StorageItemsFieldState extends State<StorageItemsField>
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // ✅ Optional title above the field
             if (widget.title != null && widget.title!.isNotEmpty) ...[
               Padding(
-                padding: const EdgeInsets.only(left: 2, bottom: 6),
-                child: Text(
-                  widget.title!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: c.onSurfaceVariant,
-                  ),
+                padding: const EdgeInsets.only(left: 2,right: 2, bottom: 2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 1,
+                  children: [
+                    Text(
+                      widget.title!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: c.onSurfaceVariant.withValues(alpha: .8),
+                      ),
+                    ),
+
+                    Text(" *", style: TextStyle(color: Colors.red.shade900))
+                  ],
                 ),
               ),
+
             ],
             Focus(
               focusNode: _keyboardFocusNode,

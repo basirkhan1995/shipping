@@ -5067,6 +5067,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unit CBM'**
   String get unitCbm;
+
+  /// No description provided for @totals.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get totals;
 }
 
 class _AppLocalizationsDelegate

@@ -2570,4 +2570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitCbm => 'Unit CBM';
+
+  @override
+  String get totals => 'Totals';
 }

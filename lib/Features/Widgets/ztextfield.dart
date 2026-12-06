@@ -81,6 +81,7 @@ class ZTextFieldEntitled extends StatelessWidget {
             autofocus: autoFocus,
             enabled: isEnabled,
             validator: validator,
+            style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
             textInputAction: textInputAction ?? TextInputAction.done,
             onChanged: onChanged,
             onFieldSubmitted: onFieldSubmitted,
@@ -94,7 +95,7 @@ class ZTextFieldEntitled extends StatelessWidget {
             minLines:
             keyboardType == TextInputType.multiline ? 3 : 1,
             decoration: InputDecoration(
-              fillColor: Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: .3),
+              fillColor: Theme.of(context).colorScheme.surfaceContainerLowest,
               hoverColor: Theme.of(context).colorScheme.primary.withValues(alpha: .03),
               filled: true,
               suffixIcon: Row(
@@ -181,37 +182,34 @@ class ZTextFieldEntitled extends StatelessWidget {
       const EdgeInsets.symmetric(horizontal: 2.0, vertical: 0),
       child: Column(
         children: [
-          Row(
-            children: [
-              if (title.isNotEmpty)
-                Row(
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleSmall
-                          ?.copyWith(
-                        fontSize: 12,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .outline,
-                      ),
-                    ),
-                    isRequired
-                        ? Text(
-                      " *",
-                      style: TextStyle(
-                          color: Colors.red.shade900),
-                    )
-                        : const SizedBox(),
-                  ],
-                ),
-            ],
-          ),
 
-          if (title.isNotEmpty)
-            const SizedBox(height: 4),
+          if (title.isNotEmpty)...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleSmall
+                      ?.copyWith(
+                    fontSize: 12,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .outline,
+                  ),
+                ),
+                isRequired
+                    ? Text(
+                  " *",
+                  style: TextStyle(
+                      color: Colors.red.shade900),
+                )
+                    : const SizedBox(),
+              ],
+            ),
+            const SizedBox(height: 3),
+          ],
 
           Row(
             children: [

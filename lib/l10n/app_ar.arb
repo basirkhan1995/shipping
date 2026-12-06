@@ -840,5 +840,6 @@
   "specification": "مشخصات جنس",
   "receiptDetails": "جزئیات مشتری",
   "unitWeight": "وزن واحد",
-  "unitCbm": "حجم واحد"
+  "unitCbm": "حجم واحد",
+  "totals": "مجموعه"
 }

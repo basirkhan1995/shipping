@@ -840,5 +840,6 @@
   "specification": "Item Specification",
   "receiptDetails": "Receipt Details",
   "unitWeight": "Unit Weight",
-  "unitCbm": "Unit CBM"
+  "unitCbm": "Unit CBM",
+  "totals": "Totals"
 }
