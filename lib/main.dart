@@ -50,6 +50,7 @@ import 'package:shipping/Routes/Home/View/Settings/Visibility/bloc/settings_visi
 import 'package:shipping/Routes/Home/View/Shipments/bloc/shptab_bloc.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/bloc/shp_goods_bloc.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/features/items_checker.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/bloc/storage_items_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/Security/bloc/stk_security_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/bloc/stakeholder_bloc.dart';
@@ -120,6 +121,7 @@ class MyApp extends StatelessWidget {
           BlocProvider(create: (_) => SettingsVisibleBloc()..add(LoadSettingsEvent())),
           BlocProvider(create: (_) => BackupBloc(Repositories(ApiServices()))..add(LoadBackupsEvent())),
           BlocProvider(create: (_) => ShpGoodsBloc(Repositories(ApiServices()))),
+          BlocProvider(create: (_) => StorageItemsBloc(Repositories(ApiServices()))),
           ///Print Services ............................................................
           BlocProvider(create: (context) => PrintLanguageCubit()),
           BlocProvider(create: (context) => PageOrientationCubit()),

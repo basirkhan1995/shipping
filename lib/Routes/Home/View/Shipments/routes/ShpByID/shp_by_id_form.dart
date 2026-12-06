@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Widgets/ztextfield.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/bloc/storage_items_bloc.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 import '../../../../../../Features/Other/form_dialog.dart';
 import '../../../../../../Features/Other/generic_textfield.dart';
@@ -11,7 +12,6 @@ import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
 import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_event.dart';
 import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_state.dart';
 import '../../../Stakeholder/model/stk_model.dart';
-import '../ShpGoods/bloc/shp_goods_bloc.dart';
 import '../ShpGoods/features/storage_items_field.dart';
 import 'bloc/shp_by_id_bloc.dart';
 import 'model/shp_details_model.dart';
@@ -400,12 +400,10 @@ class _ShpItemFormState extends State<ShpItemForm> {
                 // ── Storage item picker ─────────────────────────────
                 StorageItemsField(
                   controller: _description,
-                  bloc: context.read<ShpGoodsBloc>(),
+                  bloc: context.read<StorageItemsBloc>(),
                   title: tr.itemDescription,
                   hintText: tr.itemName,
                   itemToString: (s) => s.itemName ?? '',
-                  searchFunction: (b, q) => b.add(LoadStorageItemsEvent(input: q)),
-                  fetchAllFunction: (b) => b.add(const LoadStorageItemsEvent()),
                   onItemSelected: (item) {
                     if (item == null) {
                       setState(() {

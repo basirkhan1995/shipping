@@ -3,17 +3,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Widgets/extensions.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/bloc/shp_goods_bloc.dart';
 import '../../../../../../../Features/Widgets/search_field.dart';
 import '../../../../../../../Features/Widgets/shimmer.dart';
 import '../../../../../../../l10n/app_localizations.dart';
 import '../../../../Settings/Visibility/bloc/settings_visible_bloc.dart';
+import '../../StorageItems/bloc/storage_items_bloc.dart';
+import '../../StorageItems/bloc/storage_items_event.dart';
+import '../../StorageItems/bloc/storage_items_state.dart';
 import '../model/storage_items_model.dart';
 
 typedef StorageItemToString = String Function(StorageItemsModel item);
 typedef OnStorageItemSelected = void Function(StorageItemsModel? item);
 
+// ─────────────────────────────────────────────────────────────
+// Controller (with registry, matching ProductSearchFieldController)
+// ─────────────────────────────────────────────────────────────
 class StorageItemsFieldController {
+  StorageItemsFieldController._();
+
   _StorageItemsFieldHandle? _handle;
 
   void _bind(_StorageItemsFieldHandle h) => _handle = h;
@@ -26,6 +33,23 @@ class StorageItemsFieldController {
   void toggle([StorageItemsModel? item]) =>
       (_handle?.isOpen ?? false) ? close() : open(item);
   bool get isOpen => _handle?.isOpen ?? false;
+
+  static StorageItemsFieldController of<T>() =>
+      _Registry._instanceFor<T>(T);
+
+  /// One controller per invoice row / per key.
+  static StorageItemsFieldController forKey<T>(Object key) =>
+      _Registry._instanceFor<T>(key);
+}
+
+class _Registry {
+  static final Map<Object, Object> _instances = {};
+  static StorageItemsFieldController _instanceFor<T>(Object key) {
+    return _instances.putIfAbsent(
+      key,
+          () => StorageItemsFieldController._(),
+    ) as StorageItemsFieldController;
+  }
 }
 
 abstract class _StorageItemsFieldHandle {
@@ -39,17 +63,12 @@ abstract class _StorageItemsFieldHandle {
 // ─────────────────────────────────────────────────────────────
 class StorageItemsField extends StatefulWidget {
   final TextEditingController controller;
-  final ShpGoodsBloc? bloc;
+  final StorageItemsBloc? bloc;
   final String? title;
   final String? hintText;
   final bool enabled;
   final FocusNode? focusNode;
   final TextEditingController? headerSearchController;
-
-  /// The three bloc hooks.
-  final void Function(ShpGoodsBloc bloc, String query)? searchFunction;
-  final void Function(ShpGoodsBloc bloc)? fetchAllFunction;
-  final void Function(ShpGoodsBloc bloc, int itemId)? fetchByIdFunction;
 
   /// Mapping & formatting.
   final StorageItemToString itemToString;
@@ -78,9 +97,6 @@ class StorageItemsField extends StatefulWidget {
     required this.bloc,
     required this.itemToString,
     this.title,
-    this.searchFunction,
-    this.fetchAllFunction,
-    this.fetchByIdFunction,
     this.onItemSelected,
     this.hintText,
     this.enabled = true,
@@ -118,8 +134,6 @@ class _StorageItemsFieldState extends State<StorageItemsField>
   final ScrollController _scrollController = ScrollController();
 
   bool _isLoading = false;
-  bool _firstFocus = true;
-  bool _isSearching = false;
   bool _isInitializing = false;
   bool _initialLoadDone = false;
   bool _keepOverlayOpen = false;
@@ -199,14 +213,16 @@ class _StorageItemsFieldState extends State<StorageItemsField>
   void _initializeFromItemId() {
     if (_isInitializing || _initialLoadDone) return;
     final id = widget.initialItemId;
-    if (id == null || id <= 0 || widget.fetchByIdFunction == null) return;
+    if (id == null || id <= 0) return;
     if (widget.controller.text.isNotEmpty) {
       _initialLoadDone = true;
       return;
     }
     _isInitializing = true;
     _setLoading(true);
-    widget.fetchByIdFunction!(widget.bloc!, id);
+    // The bloc's Fetch event also handles by-id when input is set to the id.
+    // If you later add a dedicated ByIdEvent, swap this for it.
+    widget.bloc!.add(FetchStorageItemsEvent(input: '$id'));
   }
 
   void _onMainChanged() {
@@ -233,7 +249,6 @@ class _StorageItemsFieldState extends State<StorageItemsField>
         widget.headerSearchController!.text != t) {
       widget.headerSearchController!.text = t;
     }
-    _isSearching = true;
     _triggerSearch(t);
     _syncOverlay = false;
   }
@@ -244,10 +259,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
     final t = widget.headerSearchController?.text ?? '';
     if (widget.controller.text != t) widget.controller.text = t;
     if (_overlaySearchController.text != t) _overlaySearchController.text = t;
-    if (t != _currentSearchQuery) {
-      _isSearching = true;
-      _triggerSearch(t);
-    }
+    if (t != _currentSearchQuery) _triggerSearch(t);
     _syncHeader = false;
   }
 
@@ -286,22 +298,16 @@ class _StorageItemsFieldState extends State<StorageItemsField>
 
     if (_effectiveFocusNode.hasFocus || widget.viewOnly) _showOverlay();
 
-    _debounce = Timer(const Duration(milliseconds: 700), () {
+    _debounce = Timer(const Duration(milliseconds: 400), () {
       if (!mounted) return;
       if (query != _currentSearchQuery) return;
 
-      _isSearching = true;
       _setLoading(true);
-      try {
-        if (query.isEmpty) {
-          widget.fetchAllFunction?.call(widget.bloc!);
-        } else {
-          widget.searchFunction?.call(widget.bloc!, query);
-        }
-      } catch (e) {
-        debugPrint('Storage search error: $e');
-        _setLoading(false);
-        _isSearching = false;
+      final bloc = widget.bloc!;
+      if (query.isEmpty) {
+        bloc.add(const FetchStorageItemsEvent());
+      } else {
+        bloc.add(FetchStorageItemsEvent(input: query));
       }
     });
   }
@@ -309,9 +315,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
   // ── focus / overlay lifecycle ──────────────────────────────
   void _onFocusChange() {
     if (!mounted) return;
-
     if (_effectiveFocusNode.hasFocus) {
-      // Data fetching is handled inside _showOverlay.
       _showOverlay();
     } else if (!_keepOverlayOpen) {
       _closeOverlay(resetFocus: false);
@@ -414,7 +418,6 @@ class _StorageItemsFieldState extends State<StorageItemsField>
         if (mounted) {
           setState(() {
             _suggestions = [];
-            _firstFocus = true;
             _selectedItem = null;
             _highlightedItem = null;
             _highlightedIndex = -1;
@@ -459,8 +462,9 @@ class _StorageItemsFieldState extends State<StorageItemsField>
     if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
       if (_suggestions.isNotEmpty && mounted) {
         setState(() {
-          _highlightedIndex = (_highlightedIndex - 1 + _suggestions.length) %
-              _suggestions.length;
+          _highlightedIndex =
+              (_highlightedIndex - 1 + _suggestions.length) %
+                  _suggestions.length;
           _highlightedItem = _suggestions[_highlightedIndex];
         });
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -484,36 +488,33 @@ class _StorageItemsFieldState extends State<StorageItemsField>
     return KeyEventResult.ignored;
   }
 
-  // ── bloc listener ──────────────────────────────────────────
-  void _onBlocState(BuildContext context, ShpGoodsState state) {
-    if (state is! StorageItemsLoadingState &&
-        state is! StorageItemsLoadedState) {
+  // ── bloc listener (StorageItemsBloc) ───────────────────────
+  void _onBlocState(BuildContext context, StorageItemsState state) {
+    if (state is! StorageItemsLoading &&
+        state is! StorageItemsLoaded &&
+        state is! StorageItemsError) {
       return;
     }
 
     _loadingTimeout?.cancel();
 
-    final loading = state is StorageItemsLoadingState;
-    final items = state is StorageItemsLoadedState
+    final loading = state is StorageItemsLoading;
+    final items = state is StorageItemsLoaded
         ? state.items
+        : state is StorageItemsLoading
+        ? state.previous
         : _suggestions;
 
     if (!mounted) return;
 
     setState(() {
-      // Include the empty-suggestions case so the very first batch always
-      // lands in the panel regardless of search/init flags.
-      if (_isSearching ||
-          _isInitializing ||
-          _firstFocus ||
-          _suggestions.isEmpty) {
+      if (items.isNotEmpty || _suggestions.isEmpty) {
         _suggestions = items;
       }
       _isLoading = loading;
 
       if (!loading) {
         if (_isInitializing && items.isNotEmpty && !_initialLoadDone) {
-          // First load after fetchByIdFunction — auto-select item.
           final it = items.first;
           final txt = widget.itemToString(it);
           _syncMain = _syncOverlay = _syncHeader = true;
@@ -531,22 +532,20 @@ class _StorageItemsFieldState extends State<StorageItemsField>
           widget.onItemSelected?.call(it);
           _initialLoadDone = true;
           _isInitializing = false;
-          _isSearching = false;
         } else if (items.isNotEmpty && _highlightedIndex >= items.length) {
           _highlightedIndex = items.length - 1;
           _highlightedItem = items[_highlightedIndex];
         } else if (items.isEmpty) {
           _highlightedIndex = -1;
           _highlightedItem = null;
-        } else if (_highlightedIndex >= 0 && _highlightedIndex < items.length) {
+        } else if (_highlightedIndex >= 0 &&
+            _highlightedIndex < items.length) {
           _highlightedItem = items[_highlightedIndex];
         } else if (items.isNotEmpty) {
           _highlightedIndex = 0;
           _highlightedItem = items[0];
         }
 
-        // Restore highlight to the previously selected item if it exists
-        // in the new batch.
         if (_selectedItem != null && items.isNotEmpty) {
           final i = items.indexWhere((e) =>
           widget.itemToString(e) ==
@@ -556,14 +555,9 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             _highlightedItem = items[i];
           }
         }
-
-        _isSearching = false;
       }
     });
 
-    // ✅ Defer the rebuild one frame so a just-inserted OverlayEntry picks
-    //    up the new state on the NEXT frame (a synchronous markNeedsBuild
-    //    on a freshly inserted entry can be missed).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _refresh();
@@ -582,17 +576,11 @@ class _StorageItemsFieldState extends State<StorageItemsField>
   void _showOverlay() {
     if (!mounted) return;
 
-    if (_suggestions.isEmpty && !_isLoading && widget.fetchAllFunction != null) {
-      _firstFocus = false;
-      _isSearching = false;
-
-      // Flip loading BEFORE the entry exists so the first frame renders
-      // the shimmer instead of the empty state.
+    if (_suggestions.isEmpty && !_isLoading) {
       _isLoading = true;
       _refresh();
 
-      // Fire the bloc event; _onBlocState will populate _suggestions.
-      widget.fetchAllFunction!(widget.bloc!);
+      widget.bloc!.add(const FetchStorageItemsEvent());
     }
 
     if (_overlayEntry != null) {
@@ -683,8 +671,10 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      AppLocalizations.of(context)!.storageItems.toUpperCase(),
-                                      style: Theme.of(context).textTheme.titleMedium
+                                      tr.storageItems.toUpperCase(),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
                                           ?.copyWith(
                                         fontWeight: FontWeight.bold,
                                         letterSpacing: .3,
@@ -694,8 +684,8 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                                 ),
                               ),
                               Padding(
-                                padding:
-                                const EdgeInsets.symmetric(vertical: 8.0),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8.0),
                                 child: ReusableSearchBar(
                                   controller: _overlaySearchController,
                                   autofocus: true,
@@ -716,10 +706,12 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 6),
-                                margin:
-                                const EdgeInsets.symmetric(horizontal: 1),
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 1),
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.surfaceContainer,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainer,
                                 ),
                                 child: Row(
                                   children: [
@@ -781,12 +773,13 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                                     final item = _suggestions[i];
                                     final isHi =
                                         i == _highlightedIndex;
-                                    final isRtl =
-                                        Directionality.of(context) ==
-                                            TextDirection.rtl;
+                                    final isRtl = Directionality.of(
+                                        context) ==
+                                        TextDirection.rtl;
                                     return Container(
                                       padding:
-                                      const EdgeInsets.symmetric(
+                                      const EdgeInsets
+                                          .symmetric(
                                           horizontal: 12,
                                           vertical: 8),
                                       decoration: BoxDecoration(
@@ -794,7 +787,8 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                                             ? Theme.of(context)
                                             .colorScheme
                                             .primary
-                                            .withValues(alpha: .08)
+                                            .withValues(
+                                            alpha: .08)
                                             : Colors.transparent,
                                         border: Border(
                                           bottom: BorderSide(
@@ -830,7 +824,8 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                                           if (h && mounted) {
                                             setState(() {
                                               _highlightedIndex = i;
-                                              _highlightedItem = item;
+                                              _highlightedItem =
+                                                  item;
                                             });
                                             _refresh();
                                           }
@@ -851,7 +846,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                           width: 350,
                           height: double.infinity,
                           padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: Colors.transparent,
                           ),
                           child: _details(_highlightedItem!),
@@ -880,10 +875,8 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                 ? Icons.inventory_2_outlined
                 : Icons.search_off_rounded,
             size: 68,
-            color: Theme.of(context)
-                .colorScheme
-                .outline
-                .withValues(alpha: .5),
+            color:
+            Theme.of(context).colorScheme.outline.withValues(alpha: .5),
           ),
           const SizedBox(height: 12),
           Text(
@@ -979,16 +972,13 @@ class _StorageItemsFieldState extends State<StorageItemsField>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary,
-        ),
-          boxShadow: [
-            BoxShadow(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: .9),
-                blurRadius: 1,
-
-            )
-          ]
+        border: Border.all(color: Theme.of(context).colorScheme.primary),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: .9),
+            blurRadius: 1,
+          )
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -998,8 +988,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             child: Row(
               children: [
                 Icon(Icons.functions,
-                    size: 23,
-                    color: Theme.of(context).colorScheme.primary),
+                    size: 23, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 6),
                 Text(
                   '${tr.totals} ($count ${tr.noItems})',
@@ -1013,11 +1002,14 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             ),
           ),
           const SizedBox(height: 5),
-          _detailRow(Icons.inventory_2_outlined, tr.totalQty, qty.toAmountInt()),
-          _detailRow(Icons.line_weight, tr.totalWeight, weight.toAmount(),unit: "KG"),
-          _detailRow(Icons.compress, tr.totalCbm, cbm.toAmount(decimal: 3),unit: "CBM"),
-          _detailRow(Icons.balance, tr.weightAvg, avg.toAmount(), isLast: true, unit: "KG"
-          ),
+          _detailRow(Icons.inventory_2_outlined, tr.totalQty,
+              qty.toAmountInt()),
+          _detailRow(Icons.line_weight, tr.totalWeight, weight.toAmount(),
+              unit: 'KG'),
+          _detailRow(Icons.compress, tr.totalCbm,
+              cbm.toAmount(decimal: 3), unit: 'CBM'),
+          _detailRow(Icons.balance, tr.weightAvg, avg.toAmount(),
+              isLast: true, unit: 'KG'),
         ],
       ),
     );
@@ -1036,24 +1028,29 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
           ),
           const SizedBox(height: 8),
-          _card(
-              tr.receiptDetails, [
+          _card(tr.receiptDetails, [
             _detailRow(Icons.tag, tr.receiptNo, '${s.receivingNo ?? '-'}'),
             _detailRow(Icons.tag, tr.itemId, '${s.itemId ?? '-'}'),
-            _detailRow(Icons.qr_code_2, tr.referralCode, s.customerCode ?? '-'),
+            _detailRow(
+                Icons.qr_code_2, tr.referralCode, s.customerCode ?? '-'),
             _detailRow(Icons.person_outline, tr.customer, s.fullName ?? '-'),
-            _detailRow(Icons.warehouse_outlined, tr.storage, s.stgName ?? '-', isLast: true),
+            _detailRow(Icons.warehouse_outlined, tr.storage, s.stgName ?? '-',
+                isLast: true),
           ]),
           const SizedBox(height: 8),
           _card(tr.specification, [
-            _detailRow(Icons.inventory_2_outlined, tr.qty, '${s.itemQty ?? 0} ${s.itemUnit ?? ''}'),
-            _detailRow(Icons.scale_outlined, tr.unitWeight, s.itemWeight ?? '0',unit: "KG"),
-            _detailRow(Icons.line_weight, tr.totalWeight, s.totalWeight ?? '0',unit: "KG"),
-            _detailRow(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0',unit: "CBM"),
-            _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', isLast: true,unit: "CBM"),
+            _detailRow(Icons.inventory_2_outlined, tr.qty,
+                '${s.itemQty ?? 0} ${s.itemUnit ?? ''}'),
+            _detailRow(Icons.scale_outlined, tr.unitWeight,
+                s.itemWeight ?? '0', unit: 'KG'),
+            _detailRow(Icons.line_weight, tr.totalWeight,
+                s.totalWeight ?? '0', unit: 'KG'),
+            _detailRow(Icons.view_in_ar_outlined, tr.unitCbm,
+                s.unitCbm ?? '0', unit: 'CBM'),
+            _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0',
+                isLast: true, unit: 'CBM'),
           ]),
           const SizedBox(height: 8),
-
           _totalsCard(totals),
         ],
       ),
@@ -1083,7 +1080,8 @@ class _StorageItemsFieldState extends State<StorageItemsField>
     };
   }
 
-  Widget _detailRow(IconData icon, String label, String value, {bool isLast = false, String? unit}) {
+  Widget _detailRow(IconData icon, String label, String value,
+      {bool isLast = false, String? unit}) {
     final c = Theme.of(context).colorScheme;
 
     return Container(
@@ -1105,10 +1103,8 @@ class _StorageItemsFieldState extends State<StorageItemsField>
           const SizedBox(width: 12),
           SizedBox(
             width: 120,
-            child: Text(
-              label,
-              style: TextStyle(fontSize: 13, color: c.outline),
-            ),
+            child: Text(label,
+                style: TextStyle(fontSize: 13, color: c.outline)),
           ),
           Expanded(
             child: Row(
@@ -1158,20 +1154,23 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             color: theme.colorScheme.outline.withValues(alpha: .5),
             blurRadius: 0.1,
           )
-        ]
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0,vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 5),
             child: Row(
               spacing: 3,
               children: [
-                Icon(Icons.storage_rounded,size: 20,color: theme.colorScheme.primary),
-                Text(title,style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,color: theme.colorScheme.primary)),
+                Icon(Icons.storage_rounded,
+                    size: 20, color: theme.colorScheme.primary),
+                Text(title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: theme.colorScheme.primary)),
               ],
             ),
           ),
@@ -1187,7 +1186,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
   Widget build(BuildContext context) {
     if (widget.viewOnly) {
       return widget.bloc != null
-          ? BlocListener<ShpGoodsBloc, ShpGoodsState>(
+          ? BlocListener<StorageItemsBloc, StorageItemsState>(
         bloc: widget.bloc,
         listener: _onBlocState,
         child: const SizedBox.shrink(),
@@ -1207,7 +1206,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
           children: [
             if (widget.title != null && widget.title!.isNotEmpty) ...[
               Padding(
-                padding: const EdgeInsets.only(left: 2,right: 2, bottom: 2),
+                padding: const EdgeInsets.only(left: 2, right: 2, bottom: 2),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 1,
@@ -1220,12 +1219,10 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                         color: c.onSurfaceVariant.withValues(alpha: .8),
                       ),
                     ),
-
-                    Text(" *", style: TextStyle(color: Colors.red.shade900))
+                    Text(" *", style: TextStyle(color: Colors.red.shade900)),
                   ],
                 ),
               ),
-
             ],
             Focus(
               focusNode: _keyboardFocusNode,
@@ -1297,7 +1294,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
               ),
             ),
             if (widget.bloc != null)
-              BlocListener<ShpGoodsBloc, ShpGoodsState>(
+              BlocListener<StorageItemsBloc, StorageItemsState>(
                 bloc: widget.bloc,
                 listener: _onBlocState,
                 child: const SizedBox.shrink(),
