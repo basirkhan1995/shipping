@@ -645,13 +645,14 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: .5),
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 1,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: .2),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      blurRadius: 5,
+                      color: Theme.of(context).colorScheme.primary,
+                      spreadRadius: 1,
                     ),
                   ],
                 ),
