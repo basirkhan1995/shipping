@@ -2548,13 +2548,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get storageItems => 'اجناس گدام';
 
   @override
-  String get itemId => 'شناسه آیتم';
+  String get itemId => 'کد آیتم';
 
   @override
   String get specification => 'مشخصات جنس';
 
   @override
-  String get receiptDetails => 'جزئیات مشتری';
+  String get receiptDetails => 'مشخصات بار';
 
   @override
   String get unitWeight => 'وزن واحد';

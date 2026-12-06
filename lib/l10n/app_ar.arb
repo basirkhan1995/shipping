@@ -836,9 +836,9 @@
   "totalReceivables": "کل دریافتنی ها",
   "totalPayables": "کل پرداختنی ها",
   "storageItems": "اجناس گدام",
-  "itemId": "شناسه آیتم",
+  "itemId": "آیتم کد",
   "specification": "مشخصات جنس",
-  "receiptDetails": "جزئیات مشتری",
+  "receiptDetails": "مشخصات بار",
   "unitWeight": "وزن واحد",
   "unitCbm": "حجم واحد",
   "totals": "مجموعه"

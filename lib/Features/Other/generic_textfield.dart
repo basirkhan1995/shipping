@@ -213,11 +213,6 @@ class _GenericTextFieldState<T, B extends BlocBase<S>, S>
       _focusNode.addListener(_onFocusChange);
     }
 
-    // ✅ FIX: re-resolve currency when:
-    //   1. the caller changes the desired code, OR
-    //   2. the selector is shown AND the controller text changed
-    //      (i.e. a different account row was picked — possibly the
-    //      same currency code, but a different account instance).
     final overrideChanged =
         oldWidget.selectedCurrencyCodeOverride !=
             widget.selectedCurrencyCodeOverride;
@@ -957,9 +952,6 @@ class _GenericTextFieldState<T, B extends BlocBase<S>, S>
                     ),
                     decoration: InputDecoration(
                       isDense: true,
-
-                      // ✅ Currency selector + vertical divider, both
-                      //    rendered inside the field's prefix slot.
                       prefixIcon: widget.showCurrencySelector
                           ? Row(
                         mainAxisSize: MainAxisSize.min,
@@ -969,8 +961,6 @@ class _GenericTextFieldState<T, B extends BlocBase<S>, S>
                             horizontal: 8),
                             child: _buildCurrencySelector(),
                           ),
-                          // Vertical divider between currency
-                          // dropdown and the account text.
                           Container(
                             width: 1,
                             height: 20,
@@ -990,8 +980,6 @@ class _GenericTextFieldState<T, B extends BlocBase<S>, S>
                         child: Icon(widget.icon, size: 18),
                       )
                           : null,
-                      // Fixed total width for the whole prefix block
-                      // (dropdown + gaps + divider + tail space).
                       prefixIconConstraints: widget.showCurrencySelector
                           ? BoxConstraints(
                         minWidth: 0,
@@ -999,7 +987,6 @@ class _GenericTextFieldState<T, B extends BlocBase<S>, S>
                         minHeight: 0,
                       )
                           : null,
-
                       suffixIcon: _buildSuffixIcon(),
                       hintText: widget.hintText,
                       hintStyle: TextStyle(
@@ -1016,9 +1003,8 @@ class _GenericTextFieldState<T, B extends BlocBase<S>, S>
                       focusedErrorBorder: _getErrorBorder(),
                       errorBorder: _getErrorBorder(),
                       errorStyle: const TextStyle(fontSize: 11),
-                      fillColor:
-                      widget.textFieldStyle == TextFieldStyle.noBorder
-                          ? Colors.transparent
+                      fillColor: widget.textFieldStyle == TextFieldStyle.noBorder
+                          ? Theme.of(context).colorScheme.surface
                           : null,
                       filled:
                       widget.textFieldStyle == TextFieldStyle.noBorder,

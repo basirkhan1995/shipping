@@ -4,9 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Widgets/extensions.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/bloc/shp_goods_bloc.dart';
-
 import '../../../../../../../Features/Widgets/search_field.dart';
-import '../../../../../../../Features/Widgets/section.dart';
 import '../../../../../../../Features/Widgets/shimmer.dart';
 import '../../../../../../../l10n/app_localizations.dart';
 import '../../../../Settings/Visibility/bloc/settings_visible_bloc.dart';
@@ -15,9 +13,6 @@ import '../model/storage_items_model.dart';
 typedef StorageItemToString = String Function(StorageItemsModel item);
 typedef OnStorageItemSelected = void Function(StorageItemsModel? item);
 
-// ─────────────────────────────────────────────────────────────
-// Public controller (open/close from anywhere)
-// ─────────────────────────────────────────────────────────────
 class StorageItemsFieldController {
   _StorageItemsFieldHandle? _handle;
 
@@ -982,14 +977,18 @@ class _StorageItemsFieldState extends State<StorageItemsField>
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Theme.of(context)
-            .colorScheme
-            .primary
-            .withValues(alpha: .04),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: .35),
+          color: Theme.of(context).colorScheme.primary,
         ),
+          boxShadow: [
+            BoxShadow(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: .9),
+                blurRadius: 1,
+
+            )
+          ]
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -999,7 +998,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             child: Row(
               children: [
                 Icon(Icons.functions,
-                    size: 18,
+                    size: 23,
                     color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 6),
                 Text(
@@ -1034,10 +1033,11 @@ class _StorageItemsFieldState extends State<StorageItemsField>
         children: [
           Text(
             s.itemName ?? '',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
           ),
           const SizedBox(height: 8),
-          _card(tr.receiptDetails, [
+          _card(
+              tr.receiptDetails, [
             _detailRow(Icons.tag, tr.receiptNo, '${s.receivingNo ?? '-'}'),
             _detailRow(Icons.tag, tr.itemId, '${s.itemId ?? '-'}'),
             _detailRow(Icons.qr_code_2, tr.referralCode, s.customerCode ?? '-'),
@@ -1047,10 +1047,10 @@ class _StorageItemsFieldState extends State<StorageItemsField>
           const SizedBox(height: 8),
           _card(tr.specification, [
             _detailRow(Icons.inventory_2_outlined, tr.qty, '${s.itemQty ?? 0} ${s.itemUnit ?? ''}'),
-            _detailRow(Icons.scale_outlined, tr.unitWeight, s.itemWeight ?? '0'),
-            _detailRow(Icons.line_weight, tr.totalWeight, s.totalWeight ?? '0'),
-            _detailRow(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0'),
-            _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', isLast: true),
+            _detailRow(Icons.scale_outlined, tr.unitWeight, s.itemWeight ?? '0',unit: "KG"),
+            _detailRow(Icons.line_weight, tr.totalWeight, s.totalWeight ?? '0',unit: "KG"),
+            _detailRow(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0',unit: "CBM"),
+            _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', isLast: true,unit: "CBM"),
           ]),
           const SizedBox(height: 8),
 
@@ -1083,13 +1083,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
     };
   }
 
-  Widget _detailRow(
-      IconData icon,
-      String label,
-      String value, {
-        bool isLast = false,
-        String? unit,
-      }) {
+  Widget _detailRow(IconData icon, String label, String value, {bool isLast = false, String? unit}) {
     final c = Theme.of(context).colorScheme;
 
     return Container(
@@ -1103,14 +1097,10 @@ class _StorageItemsFieldState extends State<StorageItemsField>
       ),
       child: Row(
         children: [
-          Container(
+          SizedBox(
             width: 28,
             height: 28,
-            decoration: BoxDecoration(
-              color: c.surfaceContainer,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(icon, size: 18, color: c.primary.withValues(alpha: .8)),
+            child: Icon(icon, size: 18, color: c.primary),
           ),
           const SizedBox(width: 12),
           SizedBox(
@@ -1128,7 +1118,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
                   Text(
                     unit,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: c.outline,
                     ),
@@ -1153,22 +1143,37 @@ class _StorageItemsFieldState extends State<StorageItemsField>
   }
 
   Widget _card(String title, List<Widget> children) {
+    final theme = Theme.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.outline.withValues(alpha: .01),
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: .2),
+          color: theme.colorScheme.outline.withValues(alpha: .2),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.outline.withValues(alpha: .5),
+            blurRadius: 0.1,
+          )
+        ]
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(5.0),
-            child: SectionTitle(title: title),
+            padding: const EdgeInsets.symmetric(horizontal: 8.0,vertical: 5),
+            child: Row(
+              spacing: 3,
+              children: [
+                Icon(Icons.storage_rounded,size: 20,color: theme.colorScheme.primary),
+                Text(title,style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,color: theme.colorScheme.primary)),
+              ],
+            ),
           ),
           const SizedBox(height: 5),
           ...children,

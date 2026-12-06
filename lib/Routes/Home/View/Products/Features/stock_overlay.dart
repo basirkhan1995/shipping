@@ -821,14 +821,6 @@ class _ProductPriceCheckerState extends State<ProductPriceChecker> {
               style: cellStyle.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          // SizedBox(
-          //   width: 35,
-          //   child: Text(
-          //     batchQty.toString(),
-          //     textAlign: TextAlign.center,
-          //     style: cellStyle.copyWith(fontWeight: FontWeight.w600),
-          //   ),
-          // ),
           SizedBox(
             width: 100,
             child: Text(

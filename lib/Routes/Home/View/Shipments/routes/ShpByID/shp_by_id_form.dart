@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,14 +16,8 @@ import '../ShpGoods/features/storage_items_field.dart';
 import 'bloc/shp_by_id_bloc.dart';
 import 'model/shp_details_model.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Account category filter — stakeholders only (matches CashTxnForm)
-// ─────────────────────────────────────────────────────────────────────────────
 const int _kStakeholderCategory = 8;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Numeric input formatters
-// ─────────────────────────────────────────────────────────────────────────────
 final List<TextInputFormatter> _intFormatters = [
   FilteringTextInputFormatter.digitsOnly,
 ];
@@ -33,9 +26,6 @@ final List<TextInputFormatter> _decimalFormatters = [
   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
 ];
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Result
-// ─────────────────────────────────────────────────────────────────────────────
 class ShpItemFormResult {
   final String accountNo;
   final String itemDescription;
@@ -99,7 +89,6 @@ class ShpItemForm extends StatefulWidget {
 class _ShpItemFormState extends State<ShpItemForm> {
   final _formKey = GlobalKey<FormState>();
 
-  // Controllers
   late final TextEditingController _accountNo;
   late final TextEditingController _description;
   late final TextEditingController _qty;
@@ -109,7 +98,6 @@ class _ShpItemFormState extends State<ShpItemForm> {
   late final TextEditingController _ratePerWeight;
   late final TextEditingController _extraCharges;
 
-  // Focus nodes
   late final FocusNode _accountFocus;
   late final FocusNode _descFocus;
   late final FocusNode _qtyFocus;
@@ -167,7 +155,6 @@ class _ShpItemFormState extends State<ShpItemForm> {
     _rateCbmFocus.addListener(_rebuild);
     _rateWeightFocus.addListener(_rebuild);
 
-    // Autofocus first field
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _accountFocus.requestFocus();
     });
@@ -201,9 +188,6 @@ class _ShpItemFormState extends State<ShpItemForm> {
     super.dispose();
   }
 
-  // ───────────────────────────────────────────────────────────────────────
-  // qty → recompute the visible cbm / weight fields from captured units.
-  // ───────────────────────────────────────────────────────────────────────
   void _onQtyChanged() {
     final qty = _d(_qty);
 
@@ -219,12 +203,9 @@ class _ShpItemFormState extends State<ShpItemForm> {
     _cbm.addListener(_rebuild);
     _weight.addListener(_rebuild);
 
-    _rebuild(); // repaint the grand-total bar
+    _rebuild();
   }
 
-  // ───────────────────────────────────────────────────────────────────────
-  // Rate lock: only one may be non-zero.
-  // ───────────────────────────────────────────────────────────────────────
   void _onRateChanged() {
     final cbmRate = _d(_ratePerCbm);
     final kgRate = _d(_ratePerWeight);
@@ -384,9 +365,6 @@ class _ShpItemFormState extends State<ShpItemForm> {
     return typed;
   }
 
-  // ───────────────────────────────────────────────────────────────────────
-  // BUILD
-  // ───────────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme;
@@ -416,20 +394,6 @@ class _ShpItemFormState extends State<ShpItemForm> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // if (widget.existing != null) ...[
-                //   Row(
-                //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //     spacing: 5,
-                //     children: [
-                //       Text(
-                //         tr.entryUpdated,
-                //         style: TextStyle(
-                //             color: Theme.of(context).colorScheme.outline),
-                //       ),
-                //     ],
-                //   ),
-                //   const SizedBox(height: 10),
-                // ],
                 _buildAccountPicker(),
                 const SizedBox(height: 10),
 
@@ -695,9 +659,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Grand-total bar — unit × qty × rate
-// ─────────────────────────────────────────────────────────────────────────────
+/// Grand-total bar — unit × qty × rate
 class _GrandTotalBar extends StatelessWidget {
   final double unitCbm;
   final double unitWeight;

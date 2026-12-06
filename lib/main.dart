@@ -49,6 +49,7 @@ import 'package:shipping/Routes/Home/View/Settings/View/ProductCategory/bloc/pro
 import 'package:shipping/Routes/Home/View/Settings/Visibility/bloc/settings_visible_bloc.dart';
 import 'package:shipping/Routes/Home/View/Shipments/bloc/shptab_bloc.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/bloc/shp_goods_bloc.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/features/items_checker.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/Security/bloc/stk_security_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/bloc/stakeholder_bloc.dart';
@@ -69,7 +70,6 @@ import 'Features/Widgets/znavigator.dart';
 import 'Routes/Home/View/Dashboard/DailyPnL/bloc/pnl_stats_event.dart';
 import 'Routes/Home/View/Dashboard/bloc/dashboard_stats_bloc.dart';
 import 'Routes/Home/View/Products/Features/stock_overlay.dart';
-import 'Routes/Home/View/Products/model/product_stock_model.dart';
 import 'Routes/Home/View/Report/BalanceSheet/bloc/balance_sheet_bloc.dart';
 import 'Routes/Home/View/Report/GLStatement/bloc/gl_statement_bloc.dart';
 import 'Routes/Home/View/Report/Inventory/OrdersReport/bloc/order_report_bloc.dart';
@@ -79,7 +79,6 @@ import 'Routes/Home/View/Settings/View/General/UserProfile/bloc/user_profile_blo
 import 'Routes/Home/View/Settings/bloc/settings_tab_bloc.dart';
 import 'Routes/Home/View/Shipments/routes/Shipping/bloc/shipment_bloc.dart';
 import 'Routes/Home/View/Stakeholder/View/StakeholderById/bloc/stakeholder_by_id_bloc.dart';
-import 'Routes/Home/View/Stock/Sale/features/sale_product_field.dart';
 import 'Routes/Home/bloc/menu_bloc.dart';
 import 'Routes/Home/home.dart';
 import 'Services/api_services.dart';
@@ -206,7 +205,6 @@ class MyApp extends StatelessWidget {
                    const SingleActivator(LogicalKeyboardKey.keyF, shift: true, control: true): () => ZNavigator.goto(TxnByReferenceView()),
                    const SingleActivator(LogicalKeyboardKey.keyS, shift: true, control: true): () => ZNavigator.goto(AccountStatementView()),
                    const SingleActivator(LogicalKeyboardKey.f9, shift: true, control: true): () => ZNavigator.goto(BalanceSheetView()),
-                   const SingleActivator(LogicalKeyboardKey.keyR, shift: true, control: true): () => ProductSearchFieldController.of<ProductsStockModel>().open(),
                  },
                  child: MaterialApp(
                    themeMode: themeMode,
@@ -238,6 +236,15 @@ class MyApp extends StatelessWidget {
                          ): () {
                            final ctx = ZNavigator.navigatorKey.currentContext;
                            if (ctx != null) showProductPriceChecker(ctx);
+                         },
+
+                         const SingleActivator(
+                           LogicalKeyboardKey.keyG,
+                           shift: true,
+                           control: true,
+                         ): () {
+                           final ctx = ZNavigator.navigatorKey.currentContext;
+                           if (ctx != null) showStorageItemsChecker(ctx);
                          },
                        },
                        child: child ?? const SizedBox.shrink(),
