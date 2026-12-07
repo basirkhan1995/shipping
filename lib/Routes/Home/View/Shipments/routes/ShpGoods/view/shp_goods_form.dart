@@ -39,9 +39,6 @@ class ShpGoodsForm extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Row model — 8 focus nodes + read-only cbm / totalWeight
-// ─────────────────────────────────────────────────────────────────────────────
 class _ItemRowControllers {
   final String rowId;
 
