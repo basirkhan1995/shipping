@@ -5,7 +5,7 @@ import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/bloc/sto
 import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/bloc/storage_items_state.dart';
 import 'package:shipping/Services/repository.dart';
 
-import '../../ShpGoods/model/storage_items_model.dart';
+import '../model/storage_items_model.dart';
 
 
 class StorageItemsBloc extends Bloc<StorageItemsEvent, StorageItemsState> {

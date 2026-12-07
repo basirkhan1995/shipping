@@ -334,7 +334,7 @@ mixin _CompanyHydrator<T extends StatefulWidget> on State<T> {
       child: Row(
         children: [
           _hCell('#', 40, center: true),
-          _hCell(tr.account, 130),
+          _hCell(tr.account, 90),
           _hCell(tr.customer, null),
           _hCell(tr.noItems, 70, center: true),
           _hCell(tr.qty, 70, center: true),
@@ -377,8 +377,8 @@ mixin _CompanyHydrator<T extends StatefulWidget> on State<T> {
       child: Row(
         children: [
           _dCell('${index + 1}', 40, center: true),
-          _dCell('${inv.customer.accountNo}', 130),
-          _dCell(inv.customer.accountName ?? '', null,align: TextAlign.start,
+          _dCell('${inv.customer.accountNo}', 90),
+          _dCell("${inv.customer.accountName ?? ''} | ${inv.customer.person.code ?? ''}", null,align: TextAlign.start,
           ),
           _dCell('${inv.items.length}', 70, center: true),
           _dCell('${inv.totals.qty}', 70, center: true),
@@ -539,10 +539,12 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
   final accountController = TextEditingController();
   final containerController = TextEditingController();
   final sequenceController = TextEditingController();
+  final referralCodeController = TextEditingController();
   final formKey = GlobalKey<FormState>();
   final accountFocus = FocusNode();
   final containerFocus = FocusNode();
   final sequenceFocus = FocusNode();
+  final referralCodeFocus = FocusNode();
   int? accNumber;
 
   @override
@@ -559,6 +561,7 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
     accountFocus.addListener(_onFocusChanged);
     containerFocus.addListener(_onFocusChanged);
     sequenceFocus.addListener(_onFocusChanged);
+    referralCodeController.addListener(_onFocusChanged);
   }
 
   void _onFocusChanged() {
@@ -573,9 +576,9 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
     accountFocus.dispose();
     containerFocus.dispose();
     sequenceFocus.dispose();
+    referralCodeController.dispose();
     super.dispose();
   }
-
   // ── Preview ONE customer ───────────────────────────────────
   void _previewOne() {
     if (!formKey.currentState!.validate() || accNumber == null) {
@@ -590,6 +593,7 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
 
     final cNo = containerController.text.trim();
     final sNo = sequenceController.text.trim();
+    final rCode = referralCodeController.text.trim();
 
     if (cNo.isEmpty && sNo.isEmpty) {
       ToastManager.show(
@@ -606,8 +610,10 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
         ContainerInvoiceRequest(
           containerNo: cNo.isEmpty ? null : cNo,
           sequenceNo: sNo.isEmpty ? null : sNo,
+          referralCode: rCode.isEmpty ? null : rCode,
+          accountNo: accNumber,        // NEW — sent to API as accounts.accNumber
         ),
-        previewAccountNo: accNumber,
+        previewAccountNo: accNumber,   // used by the bloc to pick the right invoice
       ),
     );
   }
@@ -686,8 +692,7 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              SizedBox(
-                                width: 350,
+                              Expanded(
                                 child: GenericTextField<
                                     StkAccountModel,
                                     StkAccountsBloc,
@@ -746,8 +751,7 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              SizedBox(
-                                width: 220,
+                              Expanded(
                                 child: ZTextFieldEntitled(
                                   focusNode: containerFocus,
                                   controller: containerController,
@@ -759,8 +763,8 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              SizedBox(
-                                width: 160,
+                              Expanded(
+
                                 child: ZTextFieldEntitled(
                                   focusNode: sequenceFocus,
                                   controller: sequenceController,
@@ -771,8 +775,21 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
                                 ),
                               ),
                               const SizedBox(width: 8),
+                              Expanded(
+                                child: ZTextFieldEntitled(
+                                  focusNode: referralCodeFocus,
+                                  controller: referralCodeController,
+                                  title: tr.referralCode,
+                                  hint: "FBN300",
+                                  textInputAction: TextInputAction.next,
+                                  onFieldSubmitted: (_) =>
+                                      referralCodeFocus.requestFocus(),
+                                ),
+                              ),
+
+                              const SizedBox(width: 8),
                               ZOutlineButton(
-                                height: 47,
+                                height: 44,
                                 isActive: true,
                                 icon: Icons.picture_as_pdf,
                                 label: loading
@@ -789,7 +806,7 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
                               ),
                               const SizedBox(width: 8),
                               ZOutlineButton(
-                                height: 47,
+                                height: 44,
                                 icon: Icons.picture_as_pdf_outlined,
                                 label: loading
                                     ? const SizedBox(
@@ -832,6 +849,9 @@ class _DesktopState extends State<_Desktop> with _CompanyHydrator {
 // ═══════════════════════════════════════════════════════════════════
 // TABLET
 // ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════
+// TABLET
+// ═══════════════════════════════════════════════════════════════════
 class _Tablet extends StatefulWidget {
   final int? initialAccountNumber;
   const _Tablet({this.initialAccountNumber});
@@ -844,7 +864,12 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
   final accountController = TextEditingController();
   final containerController = TextEditingController();
   final sequenceController = TextEditingController();
+  final referralCodeController = TextEditingController();
   final formKey = GlobalKey<FormState>();
+  final accountFocus = FocusNode();
+  final containerFocus = FocusNode();
+  final sequenceFocus = FocusNode();
+  final referralCodeFocus = FocusNode();
   int? accNumber;
 
   @override
@@ -857,6 +882,15 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
       accNumber = preset;
       accountController.text = preset.toString();
     }
+
+    accountFocus.addListener(_onFocusChanged);
+    containerFocus.addListener(_onFocusChanged);
+    sequenceFocus.addListener(_onFocusChanged);
+    referralCodeController.addListener(_onFocusChanged);
+  }
+
+  void _onFocusChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -864,9 +898,15 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
     accountController.dispose();
     containerController.dispose();
     sequenceController.dispose();
+    referralCodeController.dispose();
+    accountFocus.dispose();
+    containerFocus.dispose();
+    sequenceFocus.dispose();
+    referralCodeFocus.dispose();
     super.dispose();
   }
 
+  // ── Preview ONE customer ───────────────────────────────────
   void _previewOne() {
     if (!formKey.currentState!.validate() || accNumber == null) {
       ToastManager.show(
@@ -877,8 +917,11 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
       );
       return;
     }
+
     final cNo = containerController.text.trim();
     final sNo = sequenceController.text.trim();
+    final rCode = referralCodeController.text.trim();
+
     if (cNo.isEmpty && sNo.isEmpty) {
       ToastManager.show(
         context: context,
@@ -888,17 +931,21 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
       );
       return;
     }
+
     context.read<ContainerInvoicesBloc>().add(
       ContainerInvoicesRequested(
         ContainerInvoiceRequest(
           containerNo: cNo.isEmpty ? null : cNo,
           sequenceNo: sNo.isEmpty ? null : sNo,
+          referralCode: rCode.isEmpty ? null : rCode,
+          accountNo: accNumber,        // send accNumber to API
         ),
-        previewAccountNo: accNumber,
+        previewAccountNo: accNumber,   // bloc uses this to pick the invoice
       ),
     );
   }
 
+  // ── Batch ALL customers ────────────────────────────────────
   void _printAll() {
     final cNo = containerController.text.trim();
     final sNo = sequenceController.text.trim();
@@ -967,6 +1014,7 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
                       children: [
                         GenericTextField<StkAccountModel,
                             StkAccountsBloc, StkAccountsState>(
+                          focusNode: accountFocus,
                           showAllOnFocus: true,
                           controller: accountController,
                           title: tr.accounts,
@@ -1004,8 +1052,10 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
                               .where((a) => a.accCategory == 8)
                               .toList()
                               : const <StkAccountModel>[],
-                          onSelected: (value) =>
-                              setState(() => accNumber = value.accNumber),
+                          onSelected: (value) {
+                            setState(() => accNumber = value.accNumber);
+                            containerFocus.requestFocus();
+                          },
                           noResultsText: tr.noDataFound,
                           showClearButton: true,
                         ),
@@ -1014,20 +1064,37 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
                           children: [
                             Expanded(
                               child: ZTextFieldEntitled(
+                                focusNode: containerFocus,
                                 controller: containerController,
                                 title: tr.containerNo,
                                 hint: "GCLE332423",
+                                textInputAction: TextInputAction.next,
+                                onFieldSubmitted: (_) =>
+                                    sequenceFocus.requestFocus(),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: ZTextFieldEntitled(
+                                focusNode: sequenceFocus,
                                 controller: sequenceController,
                                 title: tr.sequence,
                                 hint: "360",
+                                textInputAction: TextInputAction.next,
+                                onFieldSubmitted: (_) =>
+                                    referralCodeFocus.requestFocus(),
                               ),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: 12),
+                        ZTextFieldEntitled(
+                          focusNode: referralCodeFocus,
+                          controller: referralCodeController,
+                          title: tr.referralCode,
+                          hint: "FBN300",
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _previewOne(),
                         ),
                         const SizedBox(height: 16),
                         Row(
@@ -1046,7 +1113,7 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
                                     child: CircularProgressIndicator(
                                         strokeWidth: 2),
                                   )
-                                      : Text(tr.printPdf),
+                                      : Text(tr.printSingleInvioce),
                                   onPressed:
                                   (!loading && accNumber != null)
                                       ? _previewOne
@@ -1068,7 +1135,7 @@ class _TabletState extends State<_Tablet> with _CompanyHydrator {
                                     child: CircularProgressIndicator(
                                         strokeWidth: 2),
                                   )
-                                      : const Text("Print ALL"),
+                                      : Text(tr.allInviocePrint),
                                   onPressed: !loading ? _printAll : null,
                                 ),
                               ),

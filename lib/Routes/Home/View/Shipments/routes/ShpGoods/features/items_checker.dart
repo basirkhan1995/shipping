@@ -8,7 +8,7 @@ import 'package:shipping/Features/Widgets/section.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/bloc/shp_goods_bloc.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/storage_items_model.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/model/storage_items_model.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public entry points

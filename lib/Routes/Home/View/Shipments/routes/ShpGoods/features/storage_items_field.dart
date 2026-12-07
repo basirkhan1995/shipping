@@ -10,7 +10,7 @@ import '../../../../Settings/Visibility/bloc/settings_visible_bloc.dart';
 import '../../StorageItems/bloc/storage_items_bloc.dart';
 import '../../StorageItems/bloc/storage_items_event.dart';
 import '../../StorageItems/bloc/storage_items_state.dart';
-import '../model/storage_items_model.dart';
+import '../../StorageItems/model/storage_items_model.dart';
 
 typedef StorageItemToString = String Function(StorageItemsModel item);
 typedef OnStorageItemSelected = void Function(StorageItemsModel? item);

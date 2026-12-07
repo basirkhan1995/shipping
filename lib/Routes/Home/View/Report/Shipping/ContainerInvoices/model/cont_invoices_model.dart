@@ -406,16 +406,21 @@ class ContainerInvoices extends Equatable {
 class ContainerInvoiceRequest extends Equatable {
   final String? containerNo;
   final String? sequenceNo;
+  final String? referralCode;   // maps to customerCode on the wire
+  final int?    accountNo;      // NEW — accounts.accNumber
 
-  const ContainerInvoiceRequest({this.containerNo, this.sequenceNo});
+  const ContainerInvoiceRequest({
+    this.containerNo,
+    this.sequenceNo,
+    this.referralCode,
+    this.accountNo,
+  });
 
   void validate() {
     final c = containerNo?.trim() ?? '';
     final s = sequenceNo?.trim() ?? '';
     if (c.isEmpty && s.isEmpty) {
-      throw ArgumentError(
-        'At least one of containerNo or sequenceNo is required.',
-      );
+      throw ArgumentError('At least one of containerNo or sequenceNo is required.');
     }
   }
 
@@ -424,8 +429,12 @@ class ContainerInvoiceRequest extends Equatable {
       'containerNo': containerNo!.trim(),
     if (sequenceNo != null && sequenceNo!.trim().isNotEmpty)
       'sequenceNo': sequenceNo!.trim(),
+    if (referralCode != null && referralCode!.trim().isNotEmpty)
+      'customerCode': referralCode!.trim(),
+    if (accountNo != null)
+      'accountNo': accountNo.toString(),
   };
 
   @override
-  List<Object?> get props => [containerNo, sequenceNo];
+  List<Object?> get props => [containerNo, sequenceNo, referralCode, accountNo];
 }

@@ -7,7 +7,7 @@ import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/search_field.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
 import 'package:shipping/l10n/app_localizations.dart';
-import '../../Shipments/routes/ShpGoods/model/storage_items_model.dart';
+import '../../Shipments/routes/StorageItems/model/storage_items_model.dart';
 import '../../Shipments/routes/StorageItems/bloc/storage_items_bloc.dart';
 import '../../Shipments/routes/StorageItems/bloc/storage_items_event.dart';
 import '../../Shipments/routes/StorageItems/bloc/storage_items_state.dart';

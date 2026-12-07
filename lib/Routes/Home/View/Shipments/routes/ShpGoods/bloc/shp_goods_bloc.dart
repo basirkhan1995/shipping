@@ -2,7 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/goods_rece_model.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/shp_goods_model.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/storage_items_model.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/model/storage_items_model.dart';
 import 'package:shipping/Services/repository.dart';
 
 part 'shp_goods_event.dart';

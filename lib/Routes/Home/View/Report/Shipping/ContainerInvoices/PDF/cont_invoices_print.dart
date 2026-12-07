@@ -25,8 +25,8 @@ class ContainerInvoicesPrintSettings extends PrintServices {
   static const pw.PdfPageFormat _defaultFormat = pw.PdfPageFormat.a4;
   static const pw.PageOrientation _defaultOrientation = pw.PageOrientation.portrait;
 
-   static final primaryColor = pw.PdfColor.fromHex('#1E407C');
-   static final accentColor  = pw.PdfColor.fromHex('#00A8E8');
+  static final primaryColor = pw.PdfColor.fromHex('#1E407C');
+  static final accentColor  = pw.PdfColor.fromHex('#00A8E8');
   // ═══════════════════════════════════════════════════════════════
   // HIGH-LEVEL UI ENTRY POINTS (no pw types in signatures)
   // ═══════════════════════════════════════════════════════════════
@@ -98,8 +98,7 @@ class ContainerInvoicesPrintSettings extends PrintServices {
     );
 
     await saveDocument(
-      suggestedName:
-      "Invoice_${info.customer.accountNo}_${info.container.containerNo ?? info.container.sequenceNo ?? ""}.pdf",
+      suggestedName: '${_invoiceFileName(info)}.pdf',
       pdf: document,
     );
   }
@@ -129,8 +128,7 @@ class ContainerInvoicesPrintSettings extends PrintServices {
 
     await Printing.sharePdf(
       bytes: bytes,
-      filename:
-      'invoice_${info.customer.accountNo}_${info.container.containerNo ?? ""}.pdf',
+      filename: '${_invoiceFileName(info)}.pdf',
     );
   }
 
@@ -168,6 +166,8 @@ class ContainerInvoicesPrintSettings extends PrintServices {
     if (!target.existsSync()) target.createSync(recursive: true);
 
     final written = <String>[];
+    // Track used names so even identical (acc, name, code) pairs don't collide.
+    final used = <String>{};
 
     for (final inv in infoList) {
       final doc = await _generate(
@@ -179,9 +179,17 @@ class ContainerInvoicesPrintSettings extends PrintServices {
       );
 
       final bytes = await doc.save();
-      final name = _safeFileName(
-        '${inv.customer.accountNo}_${inv.customer.accountName ?? "customer"}',
-      );
+
+      var name = _invoiceFileName(inv);
+      if (used.contains(name)) {
+        var n = 2;
+        while (used.contains('${name}_$n')) {
+          n++;
+        }
+        name = '${name}_$n';
+      }
+      used.add(name);
+
       final file = File(p.join(target.path, '$name.pdf'));
       await file.writeAsBytes(bytes);
       written.add(file.path);
@@ -209,8 +217,7 @@ class ContainerInvoicesPrintSettings extends PrintServices {
       final bytes = await doc.save();
       await Printing.sharePdf(
         bytes: bytes,
-        filename:
-        'invoice_${inv.customer.accountNo}_${inv.container.containerNo ?? ""}.pdf',
+        filename: '${_invoiceFileName(inv)}.pdf',
       );
     }
   }
@@ -289,16 +296,16 @@ class ContainerInvoicesPrintSettings extends PrintServices {
           _itemsTable(language: language, info: info),
           pw.SizedBox(height: 8),
           pw.Row(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              if (report.visible?.termsAndConditions == true) ...[
-                pw.Expanded(
-                  flex: 1,
-                  child: _termsMessage(language: language,company: report),
-                ),
-              ],
-              _totalsBox(language: language, info: info),
-            ]
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                if (report.visible?.termsAndConditions == true) ...[
+                  pw.Expanded(
+                    flex: 1,
+                    child: _termsMessage(language: language,company: report),
+                  ),
+                ],
+                _totalsBox(language: language, info: info),
+              ]
           ),
           pw.SizedBox(height: 24),
           _signatureRow(language: language, report: report),
@@ -768,6 +775,15 @@ class ContainerInvoicesPrintSettings extends PrintServices {
   // ═══════════════════════════════════════════════════════════════
   // Helpers
   // ═══════════════════════════════════════════════════════════════
+
+  /// Builds a safe, unique file name: {accountNo}_{accountName}_{customerCode}
+  static String _invoiceFileName(ShippingInvoice inv) {
+    final acc   = inv.customer.accountNo.toString();
+    final name  = inv.customer.accountName ?? 'customer';
+    final code  = (inv.customer.person.code ?? '').trim();
+    final parts = [acc, name, if (code.isNotEmpty) code];
+    return _safeFileName(parts.join('_'));
+  }
 
   /// Returns "—" for NaN / Infinity / non-finite numbers,
   /// otherwise formats with [double.toAmount] (2-decimal string).

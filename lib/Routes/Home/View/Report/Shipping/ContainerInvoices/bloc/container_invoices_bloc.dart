@@ -22,7 +22,6 @@ class ContainerInvoicesBloc
       ContainerInvoicesRequested event,
       Emitter<ContainerInvoicesState> emit,
       ) async {
-    // Fail fast, no round trip.
     try {
       event.request.validate();
     } on ArgumentError catch (e) {
@@ -33,8 +32,12 @@ class ContainerInvoicesBloc
     emit(const ContainerInvoicesLoading());
 
     try {
-      // Pass the request object (matches the repository signature).
-      final data = await _repo.printContainerInvoices(containerNo: event.request.containerNo, sequenceNo: event.request.sequenceNo);
+      final data = await _repo.printContainerInvoices(
+        containerNo:  event.request.containerNo,
+        sequenceNo:   event.request.sequenceNo,
+        referralCode: event.request.referralCode,
+        accountNo:    event.request.accountNo,
+      );
 
       if (data.invoices.isEmpty) {
         emit(const ContainerInvoicesFailure(
@@ -43,24 +46,28 @@ class ContainerInvoicesBloc
         return;
       }
 
-      // Preview-one mode: emit just the matching invoice.
       if (event.previewAccountNo != null) {
-        final match = data.invoices.firstWhere(
-              (inv) => inv.customer.accountNo == event.previewAccountNo,
-          orElse: () => throw _AccountNotInContainer(
-            event.previewAccountNo!,
-          ),
-        );
-        emit(ContainerInvoicePreviewReady(data, match));
+        // Match either accountNo OR person.code (referral / perCode), since
+        // a customer can have multiple customerCodes → multiple invoices.
+        final target = event.previewAccountNo.toString();
+        final matches = data.invoices.where((inv) =>
+        inv.customer.accountNo.toString() == target ||
+            inv.customer.person.code == target).toList();
+
+        if (matches.isEmpty) {
+          emit(ContainerInvoicesFailure(
+              'Account $target has no items in this container.'));
+          return;
+        }
+
+        // Preview the first matching invoice.
+        emit(ContainerInvoicePreviewReady(data, matches.first));
         return;
       }
 
-      // Batch mode: emit the full list.
       emit(ContainerInvoicesSuccess(data));
-    } on _AccountNotInContainer catch (e) {
-      emit(ContainerInvoicesFailure(e.message));
     } on DioException catch (e) {
-      if (CancelToken.isCancel(e)) return; // silent cancel
+      if (CancelToken.isCancel(e)) return;
       emit(ContainerInvoicesFailure(
         e.message ?? 'Failed to load container invoices.',
       ));
@@ -79,11 +86,3 @@ class ContainerInvoicesBloc
   }
 }
 
-/// Thrown internally when [ContainerInvoicesRequested.previewAccountNo]
-/// is not present in the container's invoice list.
-class _AccountNotInContainer implements Exception {
-  final int accountNo;
-  _AccountNotInContainer(this.accountNo);
-  String get message =>
-      'Account $accountNo has no items in this container.';
-}

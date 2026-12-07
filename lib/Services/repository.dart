@@ -51,7 +51,7 @@ import '../Routes/Home/View/Settings/View/General/UserRole/model/role_model.dart
 import '../Routes/Home/View/Settings/View/ProductCategory/model/pro_cat_model.dart';
 import '../Routes/Home/View/Shipments/routes/Shipping/model/shp_model.dart';
 import '../Routes/Home/View/Shipments/routes/ShpByID/model/shp_details_model.dart';
-import '../Routes/Home/View/Shipments/routes/ShpGoods/model/storage_items_model.dart';
+import '../Routes/Home/View/Shipments/routes/StorageItems/model/storage_items_model.dart';
 import '../Routes/Home/View/Stakeholder/model/stk_model.dart';
 import '../Routes/Home/View/Stock/GoodsShift/model/shift_model.dart';
 import '../Routes/Home/View/Stock/Orders/model/orders_model.dart';
@@ -3422,7 +3422,13 @@ class Repositories {
 
     return filePath;
   }
-  Future<ContainerInvoices> printContainerInvoices({String? containerNo, String? sequenceNo, CancelToken? cancelToken}) async {
+  Future<ContainerInvoices> printContainerInvoices({
+    String? containerNo,
+    String? sequenceNo,
+    String? referralCode,
+    int? accountNo,
+    CancelToken? cancelToken,
+  }) async {
     final response = await _api.post(
       endpoint: '/shipment/containerInvoices.php',
       data: {
@@ -3430,14 +3436,16 @@ class Repositories {
           'containerNo': containerNo,
         if (sequenceNo != null && sequenceNo.isNotEmpty)
           'sequenceNo': sequenceNo,
+        if (referralCode != null && referralCode.isNotEmpty)
+          'customerCode': referralCode,
+        if (accountNo != null)
+          'accountNo': accountNo.toString(),
       },
       cancelToken: cancelToken,
     );
 
     final body = _asMap(response.data);
-    if (body == null) {
-      throw ApiException('Invalid server response');
-    }
+    if (body == null) throw ApiException('Invalid server response');
 
     final msg = body['msg']?.toString().toLowerCase() ?? '';
     if (msg.isNotEmpty && body['invoices'] == null) {
@@ -3451,7 +3459,6 @@ class Repositories {
 
     return ContainerInvoices.fromJson(body);
   }
-
   ///Shipping -----------------------------------------------------------------
   Future<List<GoodsReceivingModel>> getAllGoods({int? id, CancelToken? cancelToken}) async {
     final response = await _api.get(

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../ShpGoods/model/storage_items_model.dart';
+import '../model/storage_items_model.dart';
 
 abstract class StorageItemsState extends Equatable {
   const StorageItemsState();
