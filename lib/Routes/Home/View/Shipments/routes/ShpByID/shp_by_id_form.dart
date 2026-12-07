@@ -402,7 +402,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
                   controller: _description,
                   bloc: context.read<StorageItemsBloc>(),
                   title: tr.itemDescription,
-                  hintText: tr.itemName,
+                  hintText: "",
                   itemToString: (s) => s.itemName ?? '',
                   onItemSelected: (item) {
                     if (item == null) {
