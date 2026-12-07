@@ -1,5 +1,3 @@
-
-
 import 'dart:convert';
 
 List<StorageItemsModel> storageItemsModelFromMap(String str) => List<StorageItemsModel>.from(json.decode(str).map((x) => StorageItemsModel.fromMap(x)));
