@@ -69,11 +69,9 @@ class Repositories {
 
   const Repositories(this._api);
 
-  // Remember-me window. Bump here if policy changes.
   static const Duration _rememberDuration = Duration(days: 6);
   static const String _sessionKey = 'auth.session.v1';
 
-  // Lazy singleton so `Repositories` can stay cheap to construct.
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage(
     aOptions: AndroidOptions(migrateOnAlgorithmChange: true),
     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
@@ -127,18 +125,6 @@ class Repositories {
   /// Throws an [ApiException] built from a failed response.
   Never _fail(dynamic body, {String fallback = 'Request failed'}) {
     throw ApiException(_serverMessage(body) ?? fallback);
-  }
-
-  /// Parses a success response or throws [ApiException].
-  Map<String, dynamic> _requireSuccess(
-      dynamic body, {
-        String fallback = 'Request failed',
-      }) {
-    final map = _asMap(body);
-    if (map != null && map['msg']?.toString().toLowerCase() == 'success') {
-      return map;
-    }
-    _fail(body, fallback: fallback);
   }
 
   /// Parses a response body as a typed list or throws [ApiException].
@@ -940,17 +926,12 @@ class Repositories {
 
   /// Branches & limits..........................................................
   Future<List<BranchModel>> getBranches({int? brcId, CancelToken? cancelToken,}) async {
-    final response = await _api.get(
+    return _getList(
       endpoint: '/setting/branch.php',
       queryParams: {
         'brcID': ?brcId,
       },
-      cancelToken: cancelToken,
-    );
-    return _parseList(
-      response.data,
-      BranchModel.fromMap,
-      fallback: 'Failed to load branches',
+      fromMap: BranchModel.fromMap,
     );
   }
   Future<Map<String, dynamic>> addBranch({required BranchModel newBranch}) async {
@@ -968,17 +949,12 @@ class Repositories {
     return response.data;
   }
   Future<List<BranchLimitModel>> getBranchLimits({int? brcCode, CancelToken? cancelToken,}) async {
-    final response = await _api.get(
+    return _getList(
       endpoint: '/setting/branchAuthLimit.php',
       queryParams: {
         'code': ?brcCode,
       },
-      cancelToken: cancelToken,
-    );
-    return _parseList(
-      response.data,
-      BranchLimitModel.fromMap,
-      fallback: 'Failed to load branch limits',
+        fromMap: BranchLimitModel.fromMap,
     );
   }
   Future<Map<String, dynamic>> addEditBranchLimit({required BranchLimitModel newLimit}) async {
@@ -1927,13 +1903,7 @@ class Repositories {
       data: request.toJson(),
       cancelToken: cancelToken,
     );
-
-    final body = _requireSuccess(
-      response.data,
-      fallback: 'Failed to update profile',
-    );
-
-    return UserProfile.fromJson(body);
+    return UserProfile.fromJson(response.data);
   }
   Future<Map<String, dynamic>> changeProfilePassword({required String usrName, required String oldPassword, required String newPassword, CancelToken? cancelToken}) async {
     final response = await _api.put(
