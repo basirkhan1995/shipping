@@ -37,9 +37,7 @@ class ApiServices {
       ),
     );
 
-    // ── 1. Auth interceptor: attach Bearer token to every request ──
-    // Must be added BEFORE LogInterceptor so the log reflects the
-    // final headers (including Authorization).
+
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {

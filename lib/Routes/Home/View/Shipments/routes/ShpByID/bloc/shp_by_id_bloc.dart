@@ -159,7 +159,7 @@ class ShpByIdBloc extends Bloc<ShpByIdEvent, ShpByIdState> {
         status: event.status,
       );
 
-      final fresh = await _repo.getShippingDetails(
+      final fresh = await _repo.getContainerDetails(
         shpId: event.shpId,
       );
 
@@ -231,7 +231,7 @@ class ShpByIdBloc extends Bloc<ShpByIdEvent, ShpByIdState> {
       switch (_normalizeMsg(result)) {
         case 'success':
           try {
-            final fresh = await _repo.getShippingDetails(shpId: event.shpId);
+            final fresh = await _repo.getContainerDetails(shpId: event.shpId);
             emit(ShpByIdLoaded(fresh, successMessage: tr.itemAdded));
           } catch (e) {
             emit(current.copyWith(
@@ -302,7 +302,7 @@ class ShpByIdBloc extends Bloc<ShpByIdEvent, ShpByIdState> {
       switch (_normalizeMsg(result)) {
         case 'success':
           try {
-            final fresh = await _repo.getShippingDetails(shpId: event.shpId);
+            final fresh = await _repo.getContainerDetails(shpId: event.shpId);
             emit(ShpByIdLoaded(fresh, successMessage: tr.itemUpdated));
           } catch (e) {
             emit(current.copyWith(
@@ -368,7 +368,7 @@ class ShpByIdBloc extends Bloc<ShpByIdEvent, ShpByIdState> {
       );
 
       if (_normalizeMsg(result) == 'success') {
-        final fresh = await _repo.getShippingDetails(shpId: event.shpId);
+        final fresh = await _repo.getContainerDetails(shpId: event.shpId);
         emit(ShpByIdLoaded(fresh, successMessage: tr.itemDeleted));
       } else {
         emit(current.copyWith(
@@ -408,7 +408,7 @@ class ShpByIdBloc extends Bloc<ShpByIdEvent, ShpByIdState> {
         ShipmentDetailsModel? previous,
       }) async {
     try {
-      final details = await _repo.getShippingDetails(shpId: shpId);
+      final details = await _repo.getContainerDetails(shpId: shpId);
       emit(ShpByIdLoaded(details));
     } catch (e) {
       if (previous != null) {

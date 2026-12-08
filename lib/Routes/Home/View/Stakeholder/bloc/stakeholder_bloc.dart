@@ -10,10 +10,6 @@ part 'stakeholder_state.dart';
 class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
   final Repositories _stakeholderRepo;
 
-  /// Currently active search term. Empty string means "no filter".
-  /// This is the **single source of truth** for the filter, and it is
-  /// mirrored on `GetStakeholdersSuccessState.search` so the UI can show
-  /// the active filter if it wants to.
   String _search = '';
 
   /// Most recent successful list — survives write-state transitions.

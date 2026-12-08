@@ -1,6 +1,6 @@
 import '../../../../../../Features/Widgets/extensions.dart'; // NumberFormatting
 
-class TransactionListItem {
+class TransactionList {
   final String reference;
   final String typeCode;
   final String typeName;
@@ -14,7 +14,7 @@ class TransactionListItem {
   final String? narration;
   final DateTime entryDate;
 
-  const TransactionListItem({
+  const TransactionList({
     required this.reference,
     required this.typeCode,
     required this.typeName,
@@ -29,11 +29,11 @@ class TransactionListItem {
     required this.entryDate,
   });
 
-  factory TransactionListItem.fromMap(Map<String, dynamic> m) {
+  factory TransactionList.fromMap(Map<String, dynamic> m) {
     double d(dynamic v) =>
         v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '') ?? 0;
 
-    return TransactionListItem(
+    return TransactionList(
       reference: m['reference']?.toString() ?? '',
       typeCode: m['typeCode']?.toString() ?? '',
       typeName: m['typeName']?.toString() ?? '',
@@ -60,8 +60,7 @@ class TransactionListItem {
   String get amountFormatted => amount.toAmount();
 
   /// Convenience: "1,234.00 USD" (or "1,234.00 USD, EUR" for multi-ccy).
-  String get amountWithCurrency =>
-      currencies.isEmpty ? amountFormatted : '$amountFormatted $currencies';
+  String get amountWithCurrency => currencies.isEmpty ? amountFormatted : '$amountFormatted $currencies';
 }
 
 class TransactionDraft {

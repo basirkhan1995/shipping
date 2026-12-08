@@ -121,7 +121,7 @@ class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
     emit(const ShipmentOperationLoading('create'));
 
     try {
-      final shpId = await _repository.addContainer(
+      final res = await _repository.addContainer(
         AddContainerRequest(
           user: event.usrName,
           portName: event.portName,
@@ -133,13 +133,11 @@ class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
           status: event.status,
         ),
       );
-
-      emit(ShipmentOperationSuccess(
-        message: 'Container created successfully.',
-        shpId: shpId,
-      ));
-
-      add(const RefreshShipments());
+      if(res["msg"] == "success"){
+        add(const RefreshShipments());
+      }else{
+        emit(ShipmentOperationError(res.toString()));
+      }
     } catch (e) {
       emit(ShipmentOperationError(e.toString()));
     }

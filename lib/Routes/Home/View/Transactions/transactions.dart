@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Date/shamsi_converter.dart';
-import 'package:shipping/Features/Widgets/extensions.dart';
 import 'package:shipping/Features/Widgets/no_data_widget.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/utils.dart';
@@ -16,6 +15,7 @@ import '../../../../../../Features/Widgets/toast.dart';
 import '../../../../Features/Date/z_range_picker.dart';
 import '../../../../Features/Other/global_shortcut.dart';
 import '../../../../Features/Other/zdropdown.dart';
+import '../../../../Features/Widgets/extensions.dart';
 import '../../../Auth/bloc/auth_bloc.dart';
 import '../../../Auth/model/user_model.dart';
 import '../Settings/View/Company/CompanyProfile/bloc/company_profile_bloc.dart';
@@ -471,7 +471,7 @@ class _DesktopViewState extends State<_DesktopView> {
     }
   }
 
-  Future<void> _onRowTapped(TransactionListItem row) async {
+  Future<void> _onRowTapped(TransactionList row) async {
     final type = row.typeCode.toUpperCase();
     debugPrint('TAP: type=${row.typeCode}, ref=${row.reference}');
 
@@ -906,7 +906,7 @@ class _DesktopViewState extends State<_DesktopView> {
   }
 
   Widget _buildList(
-      List<TransactionListItem> rows,
+      List<TransactionList> rows,
       ColorScheme color, {
         bool dim = false,
       }) {
@@ -1229,9 +1229,9 @@ class _ActionButtonSpec {
 // Row widget
 // ═══════════════════════════════════════════════════════════════════
 class _TransactionRowWidget extends StatelessWidget {
-  final TransactionListItem row;
+  final TransactionList row;
   final bool isOdd;
-  final void Function(TransactionListItem)? onTap;
+  final void Function(TransactionList)? onTap;
   final bool isCopied;
   final VoidCallback? onCopy;
 

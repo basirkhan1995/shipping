@@ -11,7 +11,7 @@ final class TransactionsInitial extends TransactionsState {
 }
 
 final class TransactionsLoadingState extends TransactionsState {
-  final List<TransactionListItem> previous;
+  final List<TransactionList> previous;
   const TransactionsLoadingState({this.previous = const []});
   @override
   List<Object?> get props => [previous];
@@ -26,8 +26,7 @@ final class TransactionsLoadingState extends TransactionsState {
 enum RowAction { authorize, unauthorize, reverse, delete }
 
 final class TransactionsLoadedState extends TransactionsState {
-  final List<TransactionListItem> rows;
-  final int total;
+  final List<TransactionList> rows;
 
   /// Which reference is currently being acted on. Null when nothing is
   /// in flight. Row widget: `isBusy = actionInProgress == row.reference`.
@@ -45,9 +44,7 @@ final class TransactionsLoadedState extends TransactionsState {
   /// dispatches [ClearRowActionSuccessEvent] to dismiss it.
   final String? actionSuccess;
 
-  const TransactionsLoadedState(
-      this.rows, {
-        required this.total,
+  const TransactionsLoadedState(this.rows, {
         this.actionInProgress,
         this.actionKind,
         this.actionError,
@@ -55,7 +52,7 @@ final class TransactionsLoadedState extends TransactionsState {
       });
 
   TransactionsLoadedState copyWith({
-    List<TransactionListItem>? rows,
+    List<TransactionList>? rows,
     int? total,
     String? actionInProgress,
     RowAction? actionKind,
@@ -67,9 +64,6 @@ final class TransactionsLoadedState extends TransactionsState {
   }) =>
       TransactionsLoadedState(
         rows ?? this.rows,
-        total: total ?? this.total,
-        // These two MUST clear together — a stale kind with no reference
-        // would make the next busy row spin the wrong icon.
         actionInProgress: clearActionInProgress
             ? null
             : (actionInProgress ?? this.actionInProgress),
@@ -85,7 +79,7 @@ final class TransactionsLoadedState extends TransactionsState {
 
   @override
   List<Object?> get props =>
-      [rows, total, actionInProgress, actionKind, actionError, actionSuccess];
+      [rows, actionInProgress, actionKind, actionError, actionSuccess];
 }
 
 final class TransactionsErrorState extends TransactionsState {

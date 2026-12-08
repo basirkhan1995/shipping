@@ -11,23 +11,13 @@ part 'transactions_state.dart';
 class TransactionsBloc extends Bloc<TransactionsEvent, TransactionsState> {
   final Repositories _repo;
 
-  /// The last load the caller dispatched. Replayed after a successful
-  /// row action so the current filters (status/date/type/search) survive
-  /// the reload. Without this, authorizing a row would silently reset
-  /// the list to "all".
   LoadTransactionsEvent? _lastLoad;
 
   TransactionsBloc(this._repo) : super(const TransactionsInitial()) {
-    // ── Load ────────────────────────────────────────────────────
     on<LoadTransactionsEvent>((event, emit) async {
       _lastLoad = event;
-
-      final before = state is TransactionsLoadedState
-          ? (state as TransactionsLoadedState).rows
-          : const <TransactionListItem>[];
-
+      final before = state is TransactionsLoadedState ? (state as TransactionsLoadedState).rows : const <TransactionList>[];
       emit(TransactionsLoadingState(previous: before));
-
       try {
         final body = await _repo.getTransactions(
           status: event.status ?? 'all',
@@ -37,24 +27,15 @@ class TransactionsBloc extends Bloc<TransactionsEvent, TransactionsState> {
           branch: event.branch,
           search: event.search,
         );
-
-        final list = (body['data'] as List? ?? const [])
-            .whereType<Map<String, dynamic>>()
-            .map(TransactionListItem.fromMap)
-            .toList();
-        final total = body['total'] is num
-            ? (body['total'] as num).toInt()
-            : list.length;
-
-        emit(TransactionsLoadedState(list, total: total));
+        emit(TransactionsLoadedState(body));
       } on ApiException catch (e) {
         if (before.isNotEmpty) {
-          emit(TransactionsLoadedState(before, total: before.length));
+          emit(TransactionsLoadedState(before));
         }
         emit(TransactionsErrorState(e.message));
       } catch (e) {
         if (before.isNotEmpty) {
-          emit(TransactionsLoadedState(before, total: before.length));
+          emit(TransactionsLoadedState(before));
         }
         emit(TransactionsErrorState(e.toString()));
       }
