@@ -12,7 +12,7 @@ import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
 import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_event.dart';
 import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_state.dart';
 import '../../../Stakeholder/model/stk_model.dart';
-import '../ShpGoods/features/storage_items_field.dart';
+import '../StorageItems/storage_items_field.dart';
 import 'bloc/shp_by_id_bloc.dart';
 import 'model/shp_details_model.dart';
 

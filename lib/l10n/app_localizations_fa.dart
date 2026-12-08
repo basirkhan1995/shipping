@@ -2564,4 +2564,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get totals => 'مجموعه';
+
+  @override
+  String get weightAverage => 'اوسط وزن';
 }

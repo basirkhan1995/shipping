@@ -841,5 +841,6 @@
   "receiptDetails": "مشخصات بار",
   "unitWeight": "وزن واحد",
   "unitCbm": "حجم واحد",
-  "totals": "مجموعه"
+  "totals": "مجموعه",
+  "weightAverage": "اوسط وزن"
 }

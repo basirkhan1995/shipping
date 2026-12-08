@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Widgets/extensions.dart';
-import '../../../../../../../Features/Widgets/search_field.dart';
-import '../../../../../../../Features/Widgets/shimmer.dart';
-import '../../../../../../../l10n/app_localizations.dart';
-import '../../../../Settings/Visibility/bloc/settings_visible_bloc.dart';
-import '../../StorageItems/bloc/storage_items_bloc.dart';
-import '../../StorageItems/bloc/storage_items_event.dart';
-import '../../StorageItems/bloc/storage_items_state.dart';
-import '../../StorageItems/model/storage_items_model.dart';
+import '../../../../../../Features/Widgets/search_field.dart';
+import '../../../../../../Features/Widgets/shimmer.dart';
+import '../../../../../../l10n/app_localizations.dart';
+import '../../../Settings/Visibility/bloc/settings_visible_bloc.dart';
+import 'bloc/storage_items_bloc.dart';
+import 'bloc/storage_items_event.dart';
+import 'bloc/storage_items_state.dart';
+import 'model/storage_items_model.dart';
 
 typedef StorageItemToString = String Function(StorageItemsModel item);
 typedef OnStorageItemSelected = void Function(StorageItemsModel? item);
@@ -970,12 +970,12 @@ class _StorageItemsFieldState extends State<StorageItemsField>
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Theme.of(context).colorScheme.primary),
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: .9),
+            color: Theme.of(context).colorScheme.surfaceContainerHigh.withValues(alpha: .9),
             blurRadius: 1,
           )
         ],
@@ -1002,14 +1002,10 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             ),
           ),
           const SizedBox(height: 5),
-          _detailRow(Icons.inventory_2_outlined, tr.totalQty,
-              qty.toAmountInt()),
-          _detailRow(Icons.line_weight, tr.totalWeight, weight.toAmount(),
-              unit: 'KG'),
-          _detailRow(Icons.compress, tr.totalCbm,
-              cbm.toAmount(decimal: 3), unit: 'CBM'),
-          _detailRow(Icons.balance, tr.weightAvg, avg.toAmount(),
-              isLast: true, unit: 'KG'),
+          _detailRow(Icons.inventory_2_outlined, tr.totalQty, qty.toAmountInt()),
+          _detailRow(Icons.line_weight, tr.totalWeight, weight.toAmount(), unit: 'KG'),
+          _detailRow(Icons.compress, tr.totalCbm, cbm.toAmount(decimal: 3), unit: 'CBM'),
+          _detailRow(Icons.balance, tr.weightAvg, avg.toAmount(), isLast: true, unit: 'KG'),
         ],
       ),
     );
@@ -1019,6 +1015,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
   Widget _details(StorageItemsModel s) {
     final tr = AppLocalizations.of(context)!;
     final totals = _computeTotals(_suggestions);
+    double totalWA = s.totalWeight.toDoubleAmount() / s.totalCbm.toDoubleAmount();
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1039,16 +1036,13 @@ class _StorageItemsFieldState extends State<StorageItemsField>
           ]),
           const SizedBox(height: 8),
           _card(tr.specification, [
-            _detailRow(Icons.inventory_2_outlined, tr.qty,
-                '${s.itemQty ?? 0} ${s.itemUnit ?? ''}'),
-            _detailRow(Icons.scale_outlined, tr.unitWeight,
-                s.itemWeight ?? '0', unit: 'KG'),
-            _detailRow(Icons.line_weight, tr.totalWeight,
-                s.totalWeight ?? '0', unit: 'KG'),
-            _detailRow(Icons.view_in_ar_outlined, tr.unitCbm,
-                s.unitCbm ?? '0', unit: 'CBM'),
-            _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0',
-                isLast: true, unit: 'CBM'),
+            _detailRow(Icons.inventory_2_outlined, tr.qty, '${s.itemQty ?? 0} ${s.itemUnit ?? ''}'),
+            _detailRow(Icons.inventory_2_outlined, tr.qtyPcs, '${s.itemQtyPerPiece ?? 0}'),
+            _detailRow(Icons.scale_outlined, tr.unitWeight, s.itemWeight ?? '0', unit: 'KG'),
+            _detailRow(Icons.line_weight, tr.totalWeight, s.totalWeight ?? '0', unit: 'KG'),
+            _detailRow(Icons.line_weight, tr.weightAverage, totalWA.toAmount(decimal: 2), unit: 'KG'),
+            _detailRow(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0', unit: 'CBM'),
+            _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', isLast: true, unit: 'CBM'),
           ]),
           const SizedBox(height: 8),
           _totalsCard(totals),
@@ -1083,14 +1077,13 @@ class _StorageItemsFieldState extends State<StorageItemsField>
   Widget _detailRow(IconData icon, String label, String value,
       {bool isLast = false, String? unit}) {
     final c = Theme.of(context).colorScheme;
-
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 0.5, horizontal: 4),
       decoration: BoxDecoration(
         border: isLast
             ? null
             : Border(
-          bottom: BorderSide(width: 1, color: c.surfaceContainer),
+          bottom: BorderSide(width: 1, color: c.surfaceContainerHighest),
         ),
       ),
       child: Row(

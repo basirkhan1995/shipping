@@ -10,6 +10,7 @@ class StorageItemsModel {
   final String? itemDescription;
   final String? itemUnit;
   final int? itemQty;
+  final int? itemQtyPerPiece;
   final String? itemWeight;
   final String? totalWeight;
   final String? unitCbm;
@@ -27,6 +28,7 @@ class StorageItemsModel {
     this.itemDescription,
     this.itemUnit,
     this.itemQty,
+    this.itemQtyPerPiece,
     this.itemWeight,
     this.totalWeight,
     this.unitCbm,
@@ -45,6 +47,7 @@ class StorageItemsModel {
     String? itemDescription,
     String? itemUnit,
     int? itemQty,
+    int? itemQtyPerPiece,
     String? itemWeight,
     String? totalWeight,
     String? unitCbm,
@@ -62,6 +65,7 @@ class StorageItemsModel {
         itemDescription: itemDescription ?? this.itemDescription,
         itemUnit: itemUnit ?? this.itemUnit,
         itemQty: itemQty ?? this.itemQty,
+        itemQtyPerPiece: itemQtyPerPiece ?? this.itemQtyPerPiece,
         itemWeight: itemWeight ?? this.itemWeight,
         totalWeight: totalWeight ?? this.totalWeight,
         unitCbm: unitCbm ?? this.unitCbm,
@@ -80,6 +84,7 @@ class StorageItemsModel {
     itemDescription: json["itemDescription"],
     itemUnit: json["itemUnit"],
     itemQty: json["itemQty"],
+    itemQtyPerPiece: json["itemQtyPerPeice"],
     itemWeight: json["itemWeight"],
     totalWeight: json["totalWeight"],
     unitCbm: json["unitCBM"],
@@ -98,6 +103,7 @@ class StorageItemsModel {
     "itemDescription": itemDescription,
     "itemUnit": itemUnit,
     "itemQty": itemQty,
+    "itemQtyPerPiece": itemQtyPerPiece,
     "itemWeight": itemWeight,
     "totalWeight": totalWeight,
     "unitCBM": unitCbm,

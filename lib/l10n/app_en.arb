@@ -841,5 +841,6 @@
   "receiptDetails": "Receipt Details",
   "unitWeight": "Unit Weight",
   "unitCbm": "Unit CBM",
-  "totals": "Totals"
+  "totals": "Totals",
+  "weightAverage": "Weight Average"
 }

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Widgets/extensions.dart';
 import 'package:shipping/Features/Widgets/search_field.dart';
-import 'package:shipping/Features/Widgets/section.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/bloc/shp_goods_bloc.dart';
@@ -24,7 +23,6 @@ Future<void> showStorageItemsChecker(
   );
 }
 
-// Convenience for shortcut handlers that only have a navigator key:
 Future<void> showStorageItemsCheckerFromKey(
     GlobalKey<NavigatorState> navigatorKey, {
       String? initialItemId,
@@ -50,6 +48,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
   final TextEditingController _search = TextEditingController();
   final ScrollController _scroll = ScrollController();
   final FocusNode _searchFocus = FocusNode();
+  final FocusNode _keyboardFocusNode = FocusNode(skipTraversal: true);
 
   Timer? _debounce;
 
@@ -57,8 +56,8 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
   List<StorageItemsModel> _items = const [];
   StorageItemsModel? _highlighted;
 
-  // Local loading flag so we can shimmer before the bloc's first emission.
   bool _isFetching = false;
+  String _currentSearchQuery = '';
 
   @override
   void initState() {
@@ -67,9 +66,8 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _searchFocus.requestFocus();
+      _keyboardFocusNode.requestFocus();
 
-      // Kick off either the by-id load (if provided) or the full list.
       if (widget.initialItemId != null && widget.initialItemId!.isNotEmpty) {
         _loadById(widget.initialItemId!);
       } else {
@@ -84,6 +82,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     _search.dispose();
     _scroll.dispose();
     _searchFocus.dispose();
+    _keyboardFocusNode.dispose();
     _debounce?.cancel();
     super.dispose();
   }
@@ -92,36 +91,33 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
   void _loadAll() {
     if (!mounted) return;
     setState(() => _isFetching = true);
-    context.read<ShpGoodsBloc>().add(
-      LoadStorageItemsEvent(), // ← your existing "fetch all" event
-    );
+    context.read<ShpGoodsBloc>().add(const LoadStorageItemsEvent());
   }
 
   void _searchFor(String q) {
     if (!mounted) return;
     setState(() => _isFetching = true);
-    context.read<ShpGoodsBloc>().add(
-      LoadStorageItemsEvent(input: q), // ← your existing "search" event
-    );
+    context.read<ShpGoodsBloc>().add(LoadStorageItemsEvent(input: q));
   }
 
   void _loadById(String input) {
     if (!mounted) return;
     setState(() => _isFetching = true);
-    context.read<ShpGoodsBloc>().add(
-      LoadStorageItemsEvent(input: input),
-    );
+    context.read<ShpGoodsBloc>().add(LoadStorageItemsEvent(input: input));
   }
 
   void _onQueryChanged() {
     _debounce?.cancel();
     final q = _search.text.trim();
+    _currentSearchQuery = q;
+
     if (q.isEmpty) {
       _loadAll();
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 400), () {
       if (!mounted) return;
+      if (q != _currentSearchQuery) return;
       _searchFor(q);
     });
   }
@@ -161,12 +157,20 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
       _scrollIntoView(i);
       return KeyEventResult.handled;
     }
+    if (event.logicalKey == LogicalKeyboardKey.enter) {
+      if (_highlightedIndex >= 0 && _highlightedIndex < _items.length) {
+        _select(_items[_highlightedIndex]);
+      } else if (_items.isNotEmpty) {
+        _select(_items.first);
+      }
+      return KeyEventResult.handled;
+    }
     return KeyEventResult.ignored;
   }
 
   void _scrollIntoView(int index) {
     if (!_scroll.hasClients) return;
-    const approx = 60.0;
+    const approx = 52.0;
     final target =
     (index * approx).clamp(0.0, _scroll.position.maxScrollExtent);
     _scroll.animateTo(
@@ -182,7 +186,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     final tr = AppLocalizations.of(context)!;
     final screen = MediaQuery.of(context).size;
     final panelW = (screen.width * 0.85).clamp(800.0, 1400.0);
-    final panelH = (screen.height * 0.90).clamp(500.0, 900.0);
+    final panelH = (screen.height * 0.93).clamp(500.0, 900.0);
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -234,33 +238,31 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
                   ],
                 ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ── LEFT: search + list ─────────────────────
-                    Expanded(
-                      flex: 5,
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
+                    // ── LEFT: search + list (matched to StorageItemsField) ──
+                    Flexible(
+                      flex: 4,
+                      child: Container(
+                        margin: const EdgeInsets.all(8),
                         child: Focus(
-                          autofocus: true,
+                          focusNode: _keyboardFocusNode,
                           onKeyEvent: _onKey,
                           child: Column(
                             children: [
                               _header(tr),
-                              const SizedBox(height: 6),
                               _searchBar(),
-                              const SizedBox(height: 6),
                               _columnTitles(tr),
                               Expanded(
                                 child: loading && _items.isEmpty
                                     ? Center(
                                   child: UniversalShimmer.dataList(
-                                    itemCount: 10,
+                                    itemCount: 11,
                                     numberOfColumns: 6,
                                   ),
                                 )
                                     : _items.isEmpty
-                                    ? _empty(tr)
+                                    ? _emptyState(tr)
                                     : _list(tr),
                               ),
                             ],
@@ -269,38 +271,19 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
                       ),
                     ),
 
-                    // ── RIGHT: details ───────────────────────────
-                    Container(
-                      width: 400,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .outline
-                            .withValues(alpha: .03),
-                        border: Border(
-                          left: BorderSide(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .outline
-                                .withValues(alpha: .15),
-                          ),
-                        ),
-                      ),
-                      child: _highlighted == null
-                          ? Center(
-                        child: Text(
-                          tr.noDataFound,
-                          style: TextStyle(
-                            color:
-                            Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                      )
-                          : SingleChildScrollView(
+                    // ── RIGHT: details (matched to StorageItemsField) ──
+                    if (_highlighted != null && !loading)
+                      Container(
+                        width: 350,
+                        height: double.infinity,
                         padding: const EdgeInsets.all(10),
-                        child: _details(tr, _highlighted!),
+                        decoration: const BoxDecoration(
+                          color: Colors.transparent,
+                        ),
+                        child: SingleChildScrollView(
+                          child: _details(tr, _highlighted!),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               );
@@ -311,111 +294,133 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     );
   }
 
-  // ── chrome ────────────────────────────────────────────────────────
+  // ── chrome (matched to StorageItemsField) ─────────────────────────
   Widget _header(AppLocalizations tr) {
-    return Row(
-      children: [
-        IconButton(
-          padding: EdgeInsets.zero,
-          visualDensity:
-          const VisualDensity(horizontal: -3, vertical: -3),
-          isSelected: true,
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        const SizedBox(width: 5),
-        const Icon(Icons.inventory_2_rounded, size: 23),
-        const SizedBox(width: 5),
-        Text(
-          tr.storageItems.toUpperCase(),
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            letterSpacing: .3,
+    return Padding(
+      padding: const EdgeInsets.all(3.0),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.clear),
+            padding: EdgeInsets.zero,
+            visualDensity:
+            const VisualDensity(horizontal: -3, vertical: -3),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
-        ),
-      ],
+          const SizedBox(width: 6),
+          Text(
+            tr.storageItems.toUpperCase(),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              letterSpacing: .3,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _searchBar() {
-    return ReusableSearchBar(
-      controller: _search,
-      focusNode: _searchFocus,
-      autofocus: true,
-      onSubmitted: (_) {
-        if (_items.isNotEmpty) {
-          setState(() {
-            if (_highlightedIndex < 0) _highlightedIndex = 0;
-            _highlighted = _items[_highlightedIndex];
-          });
-        }
-      },
-      onChanged: (_) {},
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: ReusableSearchBar(
+        controller: _search,
+        focusNode: _searchFocus,
+        autofocus: false,
+        onSubmitted: (_) {
+          if (_items.isNotEmpty) {
+            setState(() {
+              if (_highlightedIndex < 0) _highlightedIndex = 0;
+              _highlighted = _items[_highlightedIndex];
+            });
+          }
+        },
+        onChanged: (_) {},
+      ),
     );
   }
 
   Widget _columnTitles(AppLocalizations tr) {
-    final style = TextStyle(
-      fontSize: 13,
-      color: Theme.of(context).colorScheme.outline,
+    final headerStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+      fontSize: 12,
       fontWeight: FontWeight.w700,
+      letterSpacing: .2,
+      color: Theme.of(context).colorScheme.outline,
     );
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 1),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
       ),
       child: Row(
         children: [
-          Expanded(child: Text(tr.itemDescription, style: style)),
-          SizedBox(width: 130, child: Text(tr.customer, style: style)),
-          SizedBox(width: 110, child: Text(tr.storage, style: style)),
+          Expanded(
+            child: Text(tr.itemDescription, style: headerStyle),
+          ),
+          SizedBox(
+            width: 150,
+            child: Text(tr.customer, style: headerStyle),
+          ),
+          SizedBox(
+            width: 120,
+            child: Text(tr.storage, style: headerStyle),
+          ),
           SizedBox(
             width: 60,
             child: Text(tr.qty,
-                textAlign: TextAlign.center, style: style),
+                textAlign: TextAlign.center, style: headerStyle),
           ),
           SizedBox(
             width: 60,
             child: Text(tr.unit,
-                textAlign: TextAlign.center, style: style),
+                textAlign: TextAlign.center, style: headerStyle),
           ),
           SizedBox(
             width: 80,
             child: Text(tr.weight,
-                textAlign: TextAlign.end, style: style),
+                textAlign: TextAlign.end, style: headerStyle),
           ),
           SizedBox(
             width: 80,
             child: Text(tr.cbm,
-                textAlign: TextAlign.end, style: style),
+                textAlign: TextAlign.end, style: headerStyle),
           ),
         ],
       ),
     );
   }
 
-  Widget _empty(AppLocalizations tr) {
+  Widget _emptyState(AppLocalizations tr) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            _search.text.isEmpty
-                ? Icons.inventory_2_outlined
-                : Icons.search_off,
-            size: 56,
-            color: Theme.of(context).colorScheme.outline,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _search.text.isEmpty ? tr.storageItems : tr.noDataFound,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.outline,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              _currentSearchQuery.isEmpty
+                  ? Icons.inventory_2_outlined
+                  : Icons.search_off_rounded,
+              size: 68,
+              color: Theme.of(context)
+                  .colorScheme
+                  .outline
+                  .withValues(alpha: .5),
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Text(
+              _currentSearchQuery.isEmpty
+                  ? 'Search storage items'
+                  : tr.noDataFound,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.outline,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -423,157 +428,174 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
   Widget _list(AppLocalizations tr) {
     return ListView.builder(
       controller: _scroll,
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: _items.length,
-      itemBuilder: (context, index) {
-        final s = _items[index];
-        final sel = index == _highlightedIndex;
-        final qty = s.itemQty ?? 0;
-        final qtyColor = qty <= 0
-            ? Colors.red
-            : qty < 10
-            ? Colors.orange
-            : Colors.green;
+      itemBuilder: (_, i) {
+        final item = _items[i];
+        final isHi = i == _highlightedIndex;
+        final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-        return InkWell(
-          onTap: () => _select(s),
-          onHover: (h) {
-            if (h) _select(s);
-          },
-          child: Container(
-            padding:
-            const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-            decoration: BoxDecoration(
-              color: sel
-                  ? Theme.of(context)
-                  .colorScheme
-                  .primary
-                  .withValues(alpha: .08)
-                  : Colors.transparent,
-              border: Border(
-                bottom: BorderSide(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .outline
-                      .withValues(alpha: .15),
-                  width: .5,
-                ),
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: isHi
+                ? Theme.of(context)
+                .colorScheme
+                .primary
+                .withValues(alpha: .08)
+                : Colors.transparent,
+            border: Border(
+              bottom: BorderSide(
+                color: Theme.of(context)
+                    .colorScheme
+                    .outline
+                    .withValues(alpha: 0.2),
+                width: 0.5,
               ),
+              left: isHi && !isRtl
+                  ? BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 3,
+              )
+                  : BorderSide.none,
+              right: isHi && isRtl
+                  ? BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 3,
+              )
+                  : BorderSide.none,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    s.itemName ?? '',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(
-                  width: 130,
-                  child: Text(
-                    s.fullName ?? '-',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(
-                  width: 110,
-                  child: Text(
-                    s.stgName ?? '-',
-                    style: const TextStyle(fontSize: 13),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(
-                  width: 60,
-                  child: Text(
-                    '$qty',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: qtyColor,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 60,
-                  child: Text(
-                    s.itemUnit ?? '-',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                ),
-                SizedBox(
-                  width: 80,
-                  child: Text(
-                    s.totalWeight ?? '0',
-                    textAlign: TextAlign.end,
-                    style:
-                    const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                SizedBox(
-                  width: 80,
-                  child: Text(
-                    s.totalCbm ?? '0',
-                    textAlign: TextAlign.end,
-                    style:
-                    const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
+          ),
+          child: InkWell(
+            onTap: () => _select(item),
+            onHover: (h) {
+              if (h && mounted) {
+                setState(() {
+                  _highlightedIndex = i;
+                  _highlighted = item;
+                });
+              }
+            },
+            child: _row(item),
           ),
         );
       },
     );
   }
 
-  // ── details ───────────────────────────────────────────────────────
+  // ── list row (matched to StorageItemsField._row) ──────────────────
+  Widget _row(StorageItemsModel s) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            s.itemName ?? '',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        SizedBox(
+          width: 150,
+          child: Text(
+            s.fullName ?? '',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        SizedBox(
+          width: 120,
+          child: Text(
+            s.stgName ?? '',
+            style: const TextStyle(fontSize: 13),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        SizedBox(
+          width: 60,
+          child: Text(
+            '${s.itemQty ?? 0}',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: _qtyColor(s.itemQty),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 60,
+          child: Text(
+            s.itemUnit ?? '',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13),
+          ),
+        ),
+        SizedBox(
+          width: 80,
+          child: Text(
+            s.totalWeight ?? '0',
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        SizedBox(
+          width: 80,
+          child: Text(
+            s.totalCbm ?? '0',
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Color _qtyColor(int? qty) {
+    final q = qty ?? 0;
+    if (q <= 0) return Colors.red;
+    if (q < 10) return Colors.orange;
+    return Colors.green;
+  }
+
+  // ── details (matched to StorageItemsField._details) ───────────────
   Widget _details(AppLocalizations tr, StorageItemsModel s) {
     final totals = _computeTotals(_items);
+    double totalWA = s.totalWeight.toDoubleAmount() / s.totalCbm.toDoubleAmount();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           s.itemName ?? '',
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
         ),
         const SizedBox(height: 8),
         _card(tr.receiptDetails, [
-          _row(Icons.tag, tr.receiptNo, '${s.receivingNo ?? '-'}'),
-          _row(Icons.tag, tr.itemId, '${s.itemId ?? '-'}'),
-          _row(Icons.qr_code_2, tr.referralCode, s.customerCode ?? '-'),
-          _row(Icons.person_outline, tr.customer, s.fullName ?? '-'),
-          _row(Icons.warehouse_outlined, tr.storage, s.stgName ?? '-',
+          _detailRow(Icons.tag, tr.receiptNo, '${s.receivingNo ?? '-'}'),
+          _detailRow(Icons.tag, tr.itemId, '${s.itemId ?? '-'}'),
+          _detailRow(
+              Icons.qr_code_2, tr.referralCode, s.customerCode ?? '-'),
+          _detailRow(Icons.person_outline, tr.customer, s.fullName ?? '-'),
+          _detailRow(Icons.warehouse_outlined, tr.storage, s.stgName ?? '-',
               isLast: true),
         ]),
         const SizedBox(height: 8),
         _card(tr.specification, [
-          _row(Icons.inventory_2_outlined, tr.qty,
-              '${s.itemQty ?? 0} ${s.itemUnit ?? ''}'),
-          _row(Icons.scale_outlined, tr.unitWeight, s.itemWeight ?? '0',
-              unit: 'KG'),
-          _row(Icons.line_weight, tr.totalWeight, s.totalWeight ?? '0',
-              unit: 'KG'),
-          _row(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0',
-              unit: 'CBM'),
-          _row(Icons.compress, tr.totalCbm, s.totalCbm ?? '0',
-              unit: 'CBM', isLast: true),
+          _detailRow(Icons.inventory_2_outlined, tr.qty, '${s.itemQty ?? 0} ${s.itemUnit ?? ''}'),
+          _detailRow(Icons.inventory_2_outlined, tr.qtyPcs, '${s.itemQtyPerPiece ?? 0}'),
+          _detailRow(Icons.scale_outlined, tr.unitWeight, s.itemWeight ?? '0', unit: 'KG'),
+          _detailRow(Icons.line_weight, tr.totalWeight, s.totalWeight ?? '0', unit: 'KG'),
+          _detailRow(Icons.line_weight, tr.weightAverage, totalWA.toAmount(decimal: 2), unit: 'KG'),
+          _detailRow(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0', unit: 'CBM'),
+          _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', unit: 'CBM', isLast: true),
         ]),
         const SizedBox(height: 8),
         _totalsCard(tr, totals),
@@ -581,6 +603,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     );
   }
 
+  // ── totals (matched to StorageItemsField._totalsCard) ─────────────
   Widget _totalsCard(AppLocalizations tr, Map<String, double> totals) {
     final count = totals['count']!.toInt();
     final qty = totals['qty']!;
@@ -592,17 +615,12 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary,
-        ),
+        border: Border.all(color: Theme.of(context).colorScheme.primary,width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context)
-                .colorScheme
-                .primary
-                .withValues(alpha: .9),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .9),
             blurRadius: 1,
           ),
         ],
@@ -614,9 +632,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
             padding: const EdgeInsets.all(5.0),
             child: Row(
               children: [
-                Icon(Icons.functions,
-                    size: 23,
-                    color: Theme.of(context).colorScheme.primary),
+                Icon(Icons.functions, size: 23, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 6),
                 Text(
                   '${tr.totals} ($count ${tr.noItems})',
@@ -630,14 +646,10 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
             ),
           ),
           const SizedBox(height: 5),
-          _row(Icons.inventory_2_outlined, tr.totalQty,
-              qty.toAmountInt()),
-          _row(Icons.line_weight, tr.totalWeight, weight.toAmount(),
-              unit: 'KG'),
-          _row(Icons.compress, tr.totalCbm,
-              cbm.toAmount(decimal: 3), unit: 'CBM'),
-          _row(Icons.balance, tr.weightAvg, avg.toAmount(),
-              unit: 'KG', isLast: true),
+          _detailRow(Icons.inventory_2_outlined, tr.totalQty, qty.toAmountInt()),
+          _detailRow(Icons.line_weight, tr.totalWeight, weight.toAmount(), unit: 'KG'),
+          _detailRow(Icons.compress, tr.totalCbm, cbm.toAmount(decimal: 3), unit: 'CBM'),
+          _detailRow(Icons.balance, tr.weightAvg, avg.toAmount(), isLast: true, unit: 'KG'),
         ],
       ),
     );
@@ -665,60 +677,75 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     };
   }
 
+  // ── card (matched to StorageItemsField._card) ─────────────────────
   Widget _card(String title, List<Widget> children) {
+    final theme = Theme.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Theme.of(context)
-              .colorScheme
-              .outline
-              .withValues(alpha: .2),
+          color: theme.colorScheme.outline.withValues(alpha: .2),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.outline.withValues(alpha: .5),
+            blurRadius: 0.1,
+          )
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(title: title),
-          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 5),
+            child: Row(
+              spacing: 3,
+              children: [
+                Icon(Icons.storage_rounded,
+                    size: 20, color: theme.colorScheme.primary),
+                Text(title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: theme.colorScheme.primary)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 5),
           ...children,
         ],
       ),
     );
   }
 
-  Widget _row(
-      IconData icon,
-      String label,
-      String value, {
-        bool isLast = false,
-        String? unit,
-      }) {
+  // ── detail row (matched to StorageItemsField._detailRow) ──────────
+  Widget _detailRow(IconData icon, String label, String value,
+      {bool isLast = false, String? unit}) {
     final c = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+      padding: const EdgeInsets.symmetric(vertical: 0.5, horizontal: 4),
       decoration: BoxDecoration(
         border: isLast
             ? null
             : Border(
-          bottom: BorderSide(
-            color: c.surfaceContainer,
-            width: 1,
-          ),
+          bottom: BorderSide(width: 1, color: c.surfaceContainerHighest),
         ),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: c.primary.withValues(alpha: .8)),
-          const SizedBox(width: 10),
           SizedBox(
-            width: 130,
-            child: Text(
-              label,
-              style: TextStyle(fontSize: 12, color: c.outline),
-            ),
+            width: 28,
+            height: 28,
+            child: Icon(icon, size: 18, color: c.primary),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 120,
+            child: Text(label,
+                style: TextStyle(fontSize: 13, color: c.outline)),
           ),
           Expanded(
             child: Row(
@@ -728,7 +755,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
                   Text(
                     unit,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: c.outline,
                     ),
@@ -739,11 +766,9 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
                   child: Text(
                     value,
                     textAlign: TextAlign.end,
-                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                        fontSize: 14, fontWeight: FontWeight.w600),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

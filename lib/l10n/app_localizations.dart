@@ -5073,6 +5073,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Totals'**
   String get totals;
+
+  /// No description provided for @weightAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight Average'**
+  String get weightAverage;
 }
 
 class _AppLocalizationsDelegate
