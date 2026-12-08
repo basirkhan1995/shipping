@@ -144,17 +144,49 @@ class Repositories {
         if (e.value != null && e.value != '') e.key: e.value,
     };
   }
-  Future<List<T>> _getList<T>({required String endpoint, required T Function(Map<String, dynamic> json) fromMap, Map<String, dynamic>? queryParams,}) async {
+  Future<List<T>> _getList<T>({
+    required String endpoint,
+    required T Function(Map<String, dynamic> json) fromMap,
+    Map<String, dynamic>? queryParams,
+    CancelToken? cancelToken,        // ← add this
+  }) async {
     final response = await _api.get(
       endpoint: endpoint,
       queryParams: queryParams == null ? null : _cleanParams(queryParams),
+      cancelToken: cancelToken,
     );
     final data = response.data;
     if (data is Map<String, dynamic> && data['msg'] != null) {
-      throw Exception(data['msg']);
+      throw ApiException(data['error']?.toString() ?? data['msg'].toString());
     }
     if (data is List) {
-      return data.whereType<Map<String, dynamic>>().map(fromMap).toList();
+      return data
+          .whereType<Map>()
+          .map((e) => fromMap(Map<String, dynamic>.from(e)))
+          .toList();
+    }
+    return [];
+  }
+  Future<List<T>> _postList<T>({
+    required String endpoint,
+    required T Function(Map<String, dynamic> json) fromMap,
+    Map<String, dynamic>? data,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _api.post(
+      endpoint: endpoint,
+      data: data,
+      cancelToken: cancelToken,
+    );
+    final body = response.data;
+    if (body is Map<String, dynamic> && body['msg'] != null) {
+      _fail(body, fallback: 'Failed to load data');
+    }
+    if (body is List) {
+      return body
+          .whereType<Map>()
+          .map((e) => fromMap(Map<String, dynamic>.from(e)))
+          .toList();
     }
     return [];
   }
@@ -1149,7 +1181,29 @@ class Repositories {
 
   ///Reports ...................................................................
 
-  /// Account Statement
+  Future<ExpenseReportModel> getExpenseReport({String? dateFrom, String? dateTo, String? currency, int? accountNumber}) async {
+    final response = await _api.post(
+      endpoint: "/reports/expenseReport.php",
+      data: {
+        "date_from": dateFrom,
+        "date_to": dateTo,
+        "currency": currency,
+        "account_number": accountNumber,
+      },
+    );
+
+    // Check if response has error
+    if (response.data is Map<String, dynamic> &&
+        response.data['error'] != null) {
+      throw Exception(response.data['message'] ?? 'Failed to fetch expense report');
+    }
+
+    // Parse response
+    if (response.data is Map<String, dynamic>) {
+      return ExpenseReportModel.fromMap(response.data);
+    }
+    throw Exception('Invalid response format');
+  }
   Future<AccountStatementModel> getAccountStatement({required int account, required String fromDate, required String toDate, bool unlock = false}) async {
     final response = await _api.post(
       endpoint: "/reports/accountStatement.php",
@@ -1209,54 +1263,18 @@ class Repositories {
 
     return GlStatementModel.fromApiResponse(decodedData);
   }
-  Future<List<TrialBalanceModel>> getTrialBalance({required String date, int? branchCode}) async {
-    final response = await _api.post(
+  Future<List<TrialBalanceModel>> trialBalance({required String date, int? branchCode}) async {
+    return _postList(
       endpoint: "/reports/trialBalance.php",
+      fromMap: TrialBalanceModel.fromMap,
       data: {"date": date, "branch": branchCode},
     );
-
-    if (response.data is Map<String, dynamic> && response.data['msg'] != null) {
-      throw Exception(response.data['msg']);
-    }
-
-    if (response.data == null ||
-        (response.data is List && response.data.isEmpty)) {
-      return [];
-    }
-
-    if (response.data is List) {
-      return (response.data as List)
-          .whereType<Map<String, dynamic>>()
-          .map((json) => TrialBalanceModel.fromMap(json))
-          .toList();
-    }
-
-    return [];
   }
-  Future<BalanceSheetModel> balanceSheet({int? branchCode, CancelToken? cancelToken}) async {
-    final response = await _api.get(
-      endpoint: "/reports/balanceSheet.php",
-      queryParams: {"branch": branchCode},
-      cancelToken: cancelToken,
-    );
-
-    // Check if API returned a message
-    if (response.data is Map<String, dynamic> && response.data['msg'] != null) {
-      throw Exception(response.data['msg']);
-    }
-
-    // If response is null
-    if (response.data == null) {
-      throw Exception("No data found");
-    }
-
-    // Convert the JSON to BalanceSheetModel
-    if (response.data is Map<String, dynamic>) {
-      return BalanceSheetModel.fromMap(response.data);
-    }
-
-    throw Exception("Unexpected response format");
-  }
+  Future<BalanceSheetModel> balanceSheet({int? branchCode, CancelToken? cancelToken}) => _getOne(
+        endpoint: "/reports/balanceSheet.php",
+        fromMap: BalanceSheetModel.fromMap,
+        queryParams: {'branch': branchCode},
+      );
   Future<DashboardStatsModel> getDashboardStats({String? fromDate, String? toDate, CancelToken? cancelToken}) async {
     final response = await _api.post(
       endpoint: '/reports/counts.php',
@@ -1437,47 +1455,6 @@ class Repositories {
 
     return [];
   }
-  Future<List<TransactionReportModel>> transactionReport({
-    String? fromDate,
-    String? toDate,
-    String? txnType,
-    int? status,
-    String? maker,
-    String? checker,
-    String? currency,
-  }) async {
-    final response = await _api.post(
-      endpoint: "/reports/transactionsReport.php",
-      data: {
-        "fromDate": fromDate,
-        "toDate": toDate,
-        "type": txnType,
-        "status": status,
-        "maker": maker,
-        "checker": checker,
-        "currency": currency,
-      },
-    );
-
-    if (response.data is Map<String, dynamic> && response.data['msg'] != null) {
-      throw Exception(response.data['msg']);
-    }
-
-    // Parse as list
-    if (response.data is List) {
-      return List<TransactionReportModel>.from(
-        response.data.map((x) => TransactionReportModel.fromMap(x)),
-      );
-    }
-
-    // If single object, wrap in list
-    if (response.data is Map<String, dynamic>) {
-      return [TransactionReportModel.fromMap(response.data)];
-    }
-
-    return [];
-  }
-
   Future<List<UserLogModel>> getUserLog({String? usrName, String? fromDate, String? toDate}) async {
     final queryParams = {
       'usrName': usrName,
@@ -1507,6 +1484,38 @@ class Repositories {
           .whereType<Map<String, dynamic>>() // ensure map type
           .map((json) => UserLogModel.fromMap(json))
           .toList();
+    }
+
+    return [];
+  }
+  Future<List<TransactionReportModel>> transactionReport({String? fromDate, String? toDate, String? txnType, int? status, String? maker, String? checker, String? currency}) async {
+    final response = await _api.post(
+      endpoint: "/reports/transactionsReport.php",
+      data: {
+        "fromDate": fromDate,
+        "toDate": toDate,
+        "type": txnType,
+        "status": status,
+        "maker": maker,
+        "checker": checker,
+        "currency": currency,
+      },
+    );
+
+    if (response.data is Map<String, dynamic> && response.data['msg'] != null) {
+      throw Exception(response.data['msg']);
+    }
+
+    // Parse as list
+    if (response.data is List) {
+      return List<TransactionReportModel>.from(
+        response.data.map((x) => TransactionReportModel.fromMap(x)),
+      );
+    }
+
+    // If single object, wrap in list
+    if (response.data is Map<String, dynamic>) {
+      return [TransactionReportModel.fromMap(response.data)];
     }
 
     return [];
@@ -1763,30 +1772,11 @@ class Repositories {
   ///Employees .................................................................
   Future<List<EmployeeModel>> getEmployees({String? cat, CancelToken? cancelToken}) async {
     final queryParams = cat != null ? {'cat': cat} : null;
-
-    final response = await _api.get(
+    return _getList(
       endpoint: "/HR/employees.php",
       queryParams: queryParams,
-      cancelToken: cancelToken,
+        fromMap: EmployeeModel.fromMap,
     );
-
-    if (response.data is Map<String, dynamic> && response.data['msg'] != null) {
-      throw Exception(response.data['msg']);
-    }
-
-    if (response.data == null ||
-        (response.data is List && response.data.isEmpty)) {
-      return [];
-    }
-
-    if (response.data is List) {
-      return (response.data as List)
-          .whereType<Map<String, dynamic>>()
-          .map((json) => EmployeeModel.fromMap(json))
-          .toList();
-    }
-
-    return [];
   }
   Future<Map<String, dynamic>> addEmployee({required EmployeeModel newEmployee}) async {
     final response = await _api.post(
@@ -1823,8 +1813,21 @@ class Repositories {
       },
     );
   }
-
-  /// mode: 'single' | 'multiple' | 'all'
+  Future<Map<String, dynamic>> updateAttendance({required String usrName, required List<Map<String, dynamic>> records}) async {
+    final response = await _api.put(
+      endpoint: '/HR/attendance.php',
+      data: {'usrName': usrName, 'records': records},
+    );
+    return response.data;
+  }
+  Future<Map<String, dynamic>> deleteAttendance({required int emaID, String? usrName, CancelToken? cancelToken}) async {
+    final response = await _api.delete(
+      endpoint: '/HR/attendance.php',
+      data: {'emaID': emaID, 'usrName': usrName},
+      cancelToken: cancelToken,
+    );
+    return response.data;
+  }
   Future<Map<String, dynamic>> addAttendance({
     required String mode,
     required String usrName,
@@ -1860,22 +1863,6 @@ class Repositories {
 
    return response.data;
   }
-
-  Future<Map<String, dynamic>> updateAttendance({required String usrName, required List<Map<String, dynamic>> records}) async {
-    final response = await _api.put(
-      endpoint: '/HR/attendance.php',
-      data: {'usrName': usrName, 'records': records},
-    );
-    return response.data;
-  }
-  Future<Map<String, dynamic>> deleteAttendance({required int emaID, String? usrName, CancelToken? cancelToken}) async {
-    final response = await _api.delete(
-      endpoint: '/HR/attendance.php',
-      data: {'emaID': emaID, 'usrName': usrName},
-      cancelToken: cancelToken,
-    );
-    return response.data;
-    }
 
   ///logged-in user.............................................................
   Future<UserProfile> getUserProfile({required String usrName, CancelToken? cancelToken}) async {
@@ -1951,32 +1938,19 @@ class Repositories {
     );
   }
   Future<Map<String, dynamic>> getOrderById({required dynamic orderId, CancelToken? cancelToken}) async {
+    final response = await _api.get(
+      endpoint: "/inventory/salePurchase.php",
+      queryParams: {'ordID': orderId.toString().trim()},   // PHP handles both ID and ref
+      cancelToken: cancelToken,
+    );
 
-    final value = orderId.toString().trim();
-    final queryParams = <String, dynamic>{};
+    final data = response.data;
 
-    if (int.tryParse(value) != null) {
-      queryParams['ordID'] = value;
-    } else {
-      queryParams['ordRef'] = value;
-    }
-
-    final response = await _api.get(endpoint: "/inventory/salePurchase.php", queryParams: queryParams, cancelToken: cancelToken);
-    if (response.data is Map<String, dynamic> &&
-        response.data['msg'] != null) {
-      throw Exception(response.data['msg']);
-    }
-
-    if (response.data == null) {
-      throw Exception("Invoice not found");
-    }
-
-    if (response.data is Map<String, dynamic>) {
-      return response.data;
-    }
-
-    if (response.data is List && response.data.isNotEmpty) {
-      return Map<String, dynamic>.from(response.data.first);
+    if (data is Map<String, dynamic>) {
+      if (data['msg'] != null) {                 // e.g. {msg:'not found'}
+        throw Exception(data['msg']);
+      }
+      return data;
     }
 
     throw Exception("Invoice not found");
@@ -2003,7 +1977,6 @@ class Repositories {
 
     return response.data['msg'] == 'success';
   }
-
 
   /// Product Management .................................................................
   Future<Map<String, dynamic>> addProduct({required ProductsModel newProduct}) async {
@@ -2042,82 +2015,14 @@ class Repositories {
     return response.data;
   }
   Future<List<ProductsModel>> getProduct({int? proId, String? input, CancelToken? cancelToken}) async {
-    try {
-      final queryParams = <String, dynamic>{};
-
-      // Add product ID if provided.
-      if (proId != null) {
-        queryParams['proID'] = proId;
-      }
-
-      // Add search input if provided.
-      if (input != null && input.trim().isNotEmpty) {
-        queryParams['input'] = input.trim();
-      }
-
-      final response = await _api.get(
-        endpoint: "/inventory/product.php",
-        queryParams: queryParams,
-        cancelToken: cancelToken,
-      );
-
-      final data = response.data;
-
-      if (data == null) {
-        return [];
-      }
-
-      // Handle API error response.
-      if (data is Map) {
-        if (data['msg'] != null) {
-          throw Exception(data['msg'].toString());
-        }
-
-        if (data['error'] != null) {
-          throw Exception(data['error'].toString());
-        }
-
-        // Handle a single product object.
-        if (data.containsKey('proID') || data.containsKey('proId')) {
-          return [
-            ProductsModel.fromMap(
-              Map<String, dynamic>.from(data),
-            ),
-          ];
-        }
-        return [];
-      }
-
-      // Handle a list of products.
-      if (data is List) {
-        return data
-            .whereType<Map>()
-            .map(
-              (item) => ProductsModel.fromMap(
-            Map<String, dynamic>.from(item),
-          ),
-        ).toList();
-      }
-      return [];
-    } on DioException catch (e) {
-      if (CancelToken.isCancel(e)) {
-        rethrow;
-      }
-      final responseData = e.response?.data;
-      if (responseData is Map) {
-        final message = responseData['msg'] ?? responseData['error'];
-
-        if (message != null) {
-          throw Exception(message.toString());
-        }
-      }
-
-      throw Exception(
-        e.message ?? 'Failed to fetch products.',
-      );
-    } catch (e) {
-      rethrow;
-    }
+    return _getList(
+      endpoint: "/inventory/product.php",
+      queryParams: {
+        'proID': ?proId,
+        if (input != null && input.trim().isNotEmpty) 'input': input.trim(),
+      },
+      fromMap: ProductsModel.fromMap,
+    );
   }
   Future<ProductsModel> getProductById({required int proId, CancelToken? cancelToken}) async {
     final queryParams = {'proID': proId};
@@ -2264,13 +2169,7 @@ class Repositories {
 
     return response.data;
   }
-  Future<Map<String, dynamic>> fetchOrderById({required dynamic orderId}) async {
-    final response = await _api.get(
-      endpoint: "/inventory/salePurchase.php",
-      queryParams: {'ordID': orderId.toString()},
-    );
-    return response.data is Map<String, dynamic> ? response.data : {};
-  }
+
 
   ///Invoice Sale & Purchase....................................................
   Future<Map<String, dynamic>> addPurchaseInvoice({
@@ -2807,15 +2706,10 @@ class Repositories {
 
   ///Shipping -----------------------------------------------------------------
   Future<List<GoodsReceivingModel>> getAllGoods({int? id, CancelToken? cancelToken}) async {
-    final response = await _api.get(
-      endpoint: '/shipment/receivings.php',
-      cancelToken: cancelToken,
-    );
-
-    return _parseList(
-      response.data,
-      GoodsReceivingModel.fromJson,
-      fallback: 'Failed to load containers',
+    return _getList(
+        endpoint: '/shipment/receivings.php',
+        queryParams: {"id":id},
+        fromMap: GoodsReceivingModel.fromJson,
     );
   }
   Future<List<StorageItemsModel>> getStorageItems({String? input, CancelToken? cancelToken}) async {
@@ -2877,28 +2771,5 @@ class Repositories {
     return response.data;
   }
 
-  /// Expense Report
-  Future<ExpenseReportModel> getExpenseReport({String? dateFrom, String? dateTo, String? currency, int? accountNumber}) async {
-      final response = await _api.post(
-        endpoint: "/reports/expenseReport.php",
-        data: {
-          "date_from": dateFrom,
-          "date_to": dateTo,
-          "currency": currency,
-          "account_number": accountNumber,
-        },
-      );
 
-      // Check if response has error
-      if (response.data is Map<String, dynamic> &&
-          response.data['error'] != null) {
-        throw Exception(response.data['message'] ?? 'Failed to fetch expense report');
-      }
-
-      // Parse response
-      if (response.data is Map<String, dynamic>) {
-        return ExpenseReportModel.fromMap(response.data);
-      }
-      throw Exception('Invalid response format');
-  }
 }

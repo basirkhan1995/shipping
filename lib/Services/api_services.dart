@@ -37,7 +37,6 @@ class ApiServices {
       ),
     );
 
-
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {

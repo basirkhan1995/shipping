@@ -80,7 +80,7 @@ class SaleInvoiceBloc extends Bloc<SaleInvoiceEvent, SaleInvoiceState> {
     emit(SaleInvoiceLoading());
 
     try {
-      final response = await repo.fetchOrderById(orderId: event.orderId);
+      final response = await repo.getOrderById(orderId: event.orderId);
 
       if (response.isEmpty) {
         emit(SaleInvoiceError('Order not found'));

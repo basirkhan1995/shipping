@@ -94,7 +94,7 @@ class PurchaseInvoiceBloc extends Bloc<PurchaseInvoiceEvent, PurchaseInvoiceStat
   Future<void> _onLoadPurchaseInvoiceForEdit(LoadPurchaseInvoiceForEditEvent event, Emitter<PurchaseInvoiceState> emit) async {
     emit(PurchaseInvoiceLoading());
     try {
-      final response = await repo.fetchOrderById(orderId: event.orderId);
+      final response = await repo.getOrderById(orderId: event.orderId);
 
       if (response.isEmpty) {
         emit(PurchaseInvoiceError('Order not found'));
