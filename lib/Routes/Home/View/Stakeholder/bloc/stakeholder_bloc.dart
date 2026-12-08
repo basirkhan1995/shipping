@@ -37,10 +37,6 @@ class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
 
   Future<void> _onSetLock(SetStakeholderLockEvent event, Emitter<StakeholderState> emit) async {
     emit(SetStakeholderLockLoadingState(_currentList));
-
-    // Find the model we're toggling. Prefer _lastList (freshest), fall
-    // back to the current UI list, then to a bare-bones model as a last
-    // resort (extremely unlikely).
     final current = _findById(event.perID);
 
     if (current == null) {
@@ -122,18 +118,10 @@ class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
 
   // ── GET list ────────────────────────────────────────
 
-  Future<void> _onGetStakeholders(
-      GetStakeholdersEvent event,
-      Emitter<StakeholderState> emit,
-      ) async {
-    // Contract:
-    //   event.search == null → refresh using current _search
-    //   event.search == ''   → clear filter and load everything
-    //   event.search == 'x'  → filter by 'x'
+  Future<void> _onGetStakeholders(GetStakeholdersEvent event, Emitter<StakeholderState> emit) async {
     if (event.search != null) {
       _search = event.search!.trim();
     }
-
     emit(GetStakeholdersLoadingState());
 
     try {
@@ -147,11 +135,7 @@ class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
   }
 
   // ── Search ──────────────────────────────────────────
-
-  Future<void> _onSearchStakeholders(
-      SearchStakeholdersEvent event,
-      Emitter<StakeholderState> emit,
-      ) async {
+  Future<void> _onSearchStakeholders(SearchStakeholdersEvent event, Emitter<StakeholderState> emit) async {
     final query = event.query.trim();
 
     // Empty query → treat as "clear filter", NOT as "filter by ''".
@@ -173,21 +157,14 @@ class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
     add(GetStakeholdersEvent(search: _search));
   }
 
-  Future<void> _onClearSearch(
-      ClearStakeholderSearchEvent event,
-      Emitter<StakeholderState> emit,
-      ) async {
+  Future<void> _onClearSearch(ClearStakeholderSearchEvent event, Emitter<StakeholderState> emit) async {
     if (_search.isEmpty) return;
     _search = '';
     add(const GetStakeholdersEvent(search: ''));
   }
 
   // ── GET by id ───────────────────────────────────────
-
-  Future<void> _onGetStakeholderById(
-      GetStakeholderByIdEvent event,
-      Emitter<StakeholderState> emit,
-      ) async {
+  Future<void> _onGetStakeholderById(GetStakeholderByIdEvent event, Emitter<StakeholderState> emit) async {
     emit(GetStakeholderByIdLoadingState());
     try {
       final stakeholder =
@@ -202,19 +179,21 @@ class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
   }
 
   // ── ADD ─────────────────────────────────────────────
-
-  Future<void> _onAddStakeholder(
-      AddStakeholderEvent event,
-      Emitter<StakeholderState> emit,
-      ) async {
+  Future<void> _onAddStakeholder(AddStakeholderEvent event, Emitter<StakeholderState> emit) async {
     emit(AddStakeholderLoadingState(_currentList));
     try {
-      await _stakeholderRepo.addStakeholder(event.model);
-      final stakeholders = await _reload();
-      emit(AddStakeholderSuccessState(
-        stakeholders,
-        'Stakeholder added successfully',
-      ));
+      final response = await _stakeholderRepo.addStakeholder(event.model);
+      final msg = response["msg"];
+      final error = response["error"];
+      if(msg == "success"){
+        final stakeholders = await _reload();
+        emit(AddStakeholderSuccessState(
+          stakeholders,
+          'Stakeholder added successfully',
+        ));
+      }if(msg == "failed" && error == "code_exists"){
+        emit(AddStakeholderFailureState("This code has already exists"));
+      }
     } on ApiException catch (e) {
       emit(AddStakeholderFailureState(e.message));
     } catch (e) {
@@ -223,19 +202,21 @@ class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
   }
 
   // ── UPDATE ──────────────────────────────────────────
-
-  Future<void> _onUpdateStakeholder(
-      UpdateStakeholderEvent event,
-      Emitter<StakeholderState> emit,
-      ) async {
+  Future<void> _onUpdateStakeholder(UpdateStakeholderEvent event, Emitter<StakeholderState> emit) async {
     emit(UpdateStakeholderLoadingState(_currentList));
     try {
-      await _stakeholderRepo.updateStakeholder(event.model);
-      final stakeholders = await _reload();
-      emit(UpdateStakeholderSuccessState(
-        stakeholders,
-        'Stakeholder updated successfully',
-      ));
+      final response = await _stakeholderRepo.updateStakeholder(event.model);
+      final msg = response["msg"];
+      final error = response["error"];
+      if(msg == "success"){
+        final stakeholders = await _reload();
+        emit(AddStakeholderSuccessState(
+          stakeholders,
+          'Stakeholder updated successfully',
+        ));
+      }if(msg == "failed" && error == "code_exists"){
+        emit(AddStakeholderFailureState("This code has already exists"));
+      }
     } on ApiException catch (e) {
       emit(UpdateStakeholderFailureState(e.message));
     } catch (e) {
@@ -251,12 +232,18 @@ class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
       ) async {
     emit(DeleteStakeholderLoadingState(_currentList));
     try {
-      await _stakeholderRepo.deleteStakeholder(event.perId);
-      final stakeholders = await _reload();
-      emit(DeleteStakeholderSuccessState(
-        stakeholders,
-        'Stakeholder deleted successfully',
-      ));
+      final response = await _stakeholderRepo.deleteStakeholder(event.perId);
+      final msg = response["msg"];
+      final error = response["error"];
+      if(msg == "success"){
+        final stakeholders = await _reload();
+        emit(AddStakeholderSuccessState(
+          stakeholders,
+          'Stakeholder added successfully',
+        ));
+      }if(msg == "failed" && error == "code_exists"){
+        emit(AddStakeholderFailureState("This code has already exists"));
+      }
     } on ApiException catch (e) {
       emit(DeleteStakeholderFailureState(e.message));
     } catch (e) {

@@ -400,47 +400,26 @@ class Repositories {
     }
     _fail(body, fallback: 'Stakeholder not found');
   }
-  Future<int> addStakeholder(StakeholdersModel model) async {
+  Future<Map<String, dynamic>> addStakeholder(StakeholdersModel model) async {
     final res = await _api.post(
       endpoint: '/stakeholder/personal.php',
       data: model.toMap(),
     );
-    final body = _requireSuccess(
-      res.data,
-      fallback: 'Failed to add stakeholder',
-    );
-
-    final raw = body['personalID'] ?? body['perID'] ?? body['id'];
-    final id = _asInt(raw);
-    if (id != null) return id;
-
-    throw ApiException('Server returned success but no personal id');
+   return res.data;
   }
-  Future<void> updateStakeholder(StakeholdersModel model) async {
+  Future<Map<String, dynamic>> updateStakeholder(StakeholdersModel model) async {
     final res = await _api.put(
       endpoint: '/stakeholder/personal.php',
       data: model.toMap(),
     );
-    _requireSuccess(res.data, fallback: 'Failed to update stakeholder');
+   return res.data;
   }
-  Future<void> deleteStakeholder(int perId) async {
+  Future<Map<String, dynamic>> deleteStakeholder(int perId) async {
     final res = await _api.delete(
       endpoint: '/stakeholder/personal.php?id=$perId',
       data: {'id': perId},
     );
-    final body = _asMap(res.data);
-    if (body == null) {
-      throw ApiException('Failed to delete stakeholder');
-    }
-
-    final msg = body['msg']?.toString().toLowerCase() ?? '';
-    final message = body['message']?.toString().toLowerCase() ?? '';
-    if (msg == 'success' ||
-        message.contains('deleted') ||
-        message.contains('removed')) {
-      return;
-    }
-    _fail(body, fallback: 'Failed to delete stakeholder');
+   return res.data;
   }
 
   // Accounts...................................................................

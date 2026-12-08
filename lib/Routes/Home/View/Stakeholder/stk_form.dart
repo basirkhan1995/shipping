@@ -52,9 +52,13 @@ class _StakeholderFormDialogState extends State<StakeholderFormDialog> {
 
   Uint8List? _selectedImageBytes;
 
+  // ── Submit state (drives spinner + inline error) ────────────────
+  bool _isSubmitting = false;
+  String? _submitError;
+  late final StakeholderBloc _bloc;
+
   Future<void> _pickAndCropImage() async {
     final messenger = ScaffoldMessenger.of(context);
-    final bloc = context.read<StakeholderBloc>();
     final perId = widget.existing?.perId;
 
     final imageBytes = await Utils.pickImage();
@@ -70,7 +74,7 @@ class _StakeholderFormDialogState extends State<StakeholderFormDialog> {
       setState(() => _selectedImageBytes = cropped);
 
       if (perId != null) {
-        bloc.add(
+        _bloc.add(
           UploadStkProfileImageEvent(perId: perId, image: cropped),
         );
       }
@@ -145,6 +149,14 @@ class _StakeholderFormDialogState extends State<StakeholderFormDialog> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Resolve the bloc once — the dialog is always shown under the same
+    // BlocProvider as the calling screen.
+    _bloc = context.read<StakeholderBloc>();
+  }
+
+  @override
   void dispose() {
     _perCode.dispose();
     _firstName.dispose();
@@ -178,7 +190,10 @@ class _StakeholderFormDialogState extends State<StakeholderFormDialog> {
     return DateTime.tryParse(s);
   }
 
+  /// Validate → build model → dispatch via bloc → keep dialog open.
+  /// Success pops the dialog; failure keeps it open with inline error.
   void _submit() {
+    if (_isSubmitting) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final model = StakeholdersModel(
@@ -203,301 +218,359 @@ class _StakeholderFormDialogState extends State<StakeholderFormDialog> {
       addMailing: _isMailing ? 1 : 0,
     );
 
-    Navigator.pop(context, model);
+    setState(() {
+      _isSubmitting = true;
+      _submitError = null;
+    });
+
+    // Dispatch here — the caller no longer needs to add the event.
+    if (_isEdit) {
+      _bloc.add(UpdateStakeholderEvent(model));
+    } else {
+      _bloc.add(AddStakeholderEvent(model));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme;
     final tr = AppLocalizations.of(context)!;
-    return ZFormDialog(
-      title: _isEdit ? tr.editStakeholder.toUpperCase() : tr.addStakeholder,
-      icon: _isEdit ? Icons.edit_outlined : Icons.person_add_alt_1_outlined,
-      width: 750,
-      isButtonEnabled: true,
-      actionLabel: Text(_isEdit ? tr.save : tr.create),
-      onAction: _submit,
-      child: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_isEdit) ...[
+
+    return BlocListener<StakeholderBloc, StakeholderState>(
+      bloc: _bloc,
+      listenWhen: (_, s) =>
+      s is AddStakeholderSuccessState ||
+          s is AddStakeholderFailureState ||
+          s is UpdateStakeholderSuccessState ||
+          s is UpdateStakeholderFailureState,
+      listener: (context, state) {
+        if (!mounted) return;
+
+        if (state is AddStakeholderSuccessState ||
+            state is UpdateStakeholderSuccessState) {
+          // Success → close dialog (returns null, caller handles snackbar
+          // via its own success listener).
+          Navigator.of(context).pop();
+          return;
+        }
+
+        // Failure → keep dialog open, show error inline.
+        final message = state is AddStakeholderFailureState
+            ? state.message
+            : state is UpdateStakeholderFailureState
+            ? state.message
+            : 'Unexpected error';
+
+        setState(() {
+          _isSubmitting = false;
+          _submitError = message;
+        });
+      },
+      child: ZFormDialog(
+        title:
+        _isEdit ? tr.editStakeholder.toUpperCase() : tr.addStakeholder,
+        icon: _isEdit ? Icons.edit_outlined : Icons.person_add_alt_1_outlined,
+        width: 750,
+        isButtonEnabled: !_isSubmitting,
+        isLoading: _isSubmitting,
+        errorMessage: _submitError,
+        actionLabel: Text(_isEdit ? tr.save : tr.create),
+        onAction: _submit,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_isEdit) ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Stack(
+                        alignment: Alignment.bottomRight,
+                        children: [
+                          Hero(
+                            tag:
+                            'stakeholder_viewer_${widget.existing?.perId}',
+                            flightShuttleBuilder: _buildHeroShuttle,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    blurRadius: 20,
+                                    spreadRadius: 2,
+                                    color:
+                                    color.primary.withValues(alpha: .15),
+                                  ),
+                                ],
+                              ),
+                              child: ImageHelper.stakeholderProfile(
+                                imageName: widget.existing?.imageProfile,
+                                localImageBytes: _selectedImageBytes,
+                                size: 120,
+                                border: Border.all(
+                                  color:
+                                  color.outline.withValues(alpha: .3),
+                                  width: 2,
+                                ),
+                                shapeStyle: ShapeStyle.circle,
+                                onImageTap: () =>
+                                    ImageHelper.showImageViewer(
+                                      context: context,
+                                      imageName: widget.existing?.imageProfile,
+                                      localImageBytes: _selectedImageBytes,
+                                      heroTag:
+                                      'stakeholder_viewer_${widget.existing?.perId}',
+                                    ),
+                              ),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: _pickAndCropImage,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: color.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: color.surface, width: 2),
+                              ),
+                              child: const Icon(
+                                Icons.edit,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                ],
+
+                _section(tr.personal),
+                const SizedBox(height: 8),
+
+                // ── Code + First + Last name (one row) ───────────────
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        Hero(
-                          tag: 'stakeholder_viewer_${widget.existing?.perId}',
-                          flightShuttleBuilder: _buildHeroShuttle,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  blurRadius: 20,
-                                  spreadRadius: 2,
-                                  color: color.primary.withValues(alpha: .15),
-                                ),
-                              ],
-                            ),
-                            child: ImageHelper.stakeholderProfile(
-                              imageName: widget.existing?.imageProfile,
-                              localImageBytes: _selectedImageBytes,
-                              size: 120,
-                              border: Border.all(
-                                color: color.outline.withValues(alpha: .3),
-                                width: 2,
-                              ),
-                              shapeStyle: ShapeStyle.circle,
-                              onImageTap: () => ImageHelper.showImageViewer(
-                                context: context,
-                                imageName: widget.existing?.imageProfile,
-                                localImageBytes: _selectedImageBytes,
-                                heroTag:
-                                'stakeholder_viewer_${widget.existing?.perId}',
-                              ),
-                            ),
+                    SizedBox(
+                      width: 140,
+                      child: ZTextFieldEntitled(
+                        title: tr.perCode,
+                        hint: 'MZ-340',
+                        controller: _perCode,
+                        isRequired: true,
+                        focusNode: _perCodeFocus,
+                        autoFocus: false,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) =>
+                            _firstNameFocus.requestFocus(),
+                        inputFormat: [
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r'[A-Za-z0-9._-]'),
                           ),
-                        ),
-                        InkWell(
-                          onTap: _pickAndCropImage,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: color.primary,
-                              shape: BoxShape.circle,
-                              border:
-                              Border.all(color: color.surface, width: 2),
-                            ),
-                            child: const Icon(
-                              Icons.edit,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
+                          LengthLimitingTextInputFormatter(30),
+                        ],
+                        validator: (v) {
+                          final s = (v ?? '').trim();
+                          if (s.isEmpty) return null; // backend defaults to perID
+                          if (!RegExp(r'^[A-Za-z0-9._-]{1,30}$')
+                              .hasMatch(s)) {
+                            return 'A–Z, 0–9, . _ - only (max 30)';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ZTextFieldEntitled(
+                        title: tr.firstName,
+                        hint: 'John',
+                        isRequired: true,
+                        controller: _firstName,
+                        focusNode: _firstNameFocus,
+                        autoFocus: true,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) =>
+                            _lastNameFocus.requestFocus(),
+                        validator: (v) =>
+                        (v == null || v.trim().isEmpty)
+                            ? 'Required'
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ZTextFieldEntitled(
+                        title: tr.lastName,
+                        hint: 'Doe',
+                        controller: _lastName,
+                        focusNode: _lastNameFocus,
+                        autoFocus: false,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) =>
+                            _phoneFocus.requestFocus(),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: ZTextFieldEntitled(
+                        title: tr.phone,
+                        hint: '+930000000000',
+                        controller: _phone,
+                        focusNode: _phoneFocus,
+                        autoFocus: false,
+                        textInputAction: TextInputAction.next,
+                        keyboardType: TextInputType.phone,
+                        onFieldSubmitted: (_) =>
+                            _emailFocus.requestFocus(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ZTextFieldEntitled(
+                        title: tr.email,
+                        hint: 'you@example.com',
+                        controller: _email,
+                        focusNode: _emailFocus,
+                        autoFocus: false,
+                        textInputAction: TextInputAction.next,
+                        keyboardType: TextInputType.emailAddress,
+                        onFieldSubmitted: (_) =>
+                            _enidNoFocus.requestFocus(),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: ZTextFieldEntitled(
+                        title: tr.nationalId,
+                        hint: 'Tazkira',
+                        controller: _enidNo,
+                        focusNode: _enidNoFocus,
+                        autoFocus: false,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) =>
+                            _addNameFocus.requestFocus(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ZDropdown<String>(
+                        title: tr.gender,
+                        items: _genders,
+                        itemLabel: (g) => g,
+                        initialValue: tr.gender,
+                        selectedItem: _gender,
+                        onItemSelected: (v) =>
+                            setState(() => _gender = v),
+                        height: 40,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: GenericDatePicker(
+                        label: tr.dob,
+                        initialGregorianDate: _dobIso,
+                        onDateChanged: (iso) =>
+                            setState(() => _dobIso = iso),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                _section(tr.address),
+                const SizedBox(height: 8),
+
+                ZTextFieldEntitled(
+                  title: tr.address,
+                  hint: 'Home / Office',
+                  controller: _addName,
+                  focusNode: _addNameFocus,
+                  autoFocus: false,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) =>
+                      _addCityFocus.requestFocus(),
+                ),
+                const SizedBox(height: 12),
+
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: ZTextFieldEntitled(
+                        title: tr.city,
+                        hint: 'Mazar-e Sharif',
+                        controller: _addCity,
+                        focusNode: _addCityFocus,
+                        autoFocus: false,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) =>
+                            _addProvinceFocus.requestFocus(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: ZTextFieldEntitled(
+                        title: tr.province,
+                        hint: 'Balkh',
+                        controller: _addProvince,
+                        focusNode: _addProvinceFocus,
+                        autoFocus: false,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) =>
+                            _addCountryFocus.requestFocus(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: ZTextFieldEntitled(
+                        title: tr.country,
+                        hint: 'Afghanistan',
+                        controller: _addCountry,
+                        focusNode: _addCountryFocus,
+                        autoFocus: false,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) =>
+                            _addZipFocus.requestFocus(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ZTextFieldEntitled(
+                        title: tr.zipCode,
+                        hint: '1701',
+                        controller: _addZip,
+                        focusNode: _addZipFocus,
+                        autoFocus: false,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _submit(),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
               ],
-
-              _section(tr.personal),
-              const SizedBox(height: 8),
-
-              // ── Code + First + Last name (one row) ───────────────
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  SizedBox(
-                    width: 140,
-                    child: ZTextFieldEntitled(
-                      title: tr.perCode,
-                      hint: 'MZ-340',
-                      controller: _perCode,
-                      isRequired: true,
-                      focusNode: _perCodeFocus,
-                      autoFocus: false,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) =>
-                          _firstNameFocus.requestFocus(),
-                      inputFormat: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'[A-Za-z0-9._-]'),
-                        ),
-                        LengthLimitingTextInputFormatter(30),
-                      ],
-                      validator: (v) {
-                        final s = (v ?? '').trim();
-                        if (s.isEmpty) return null; // backend defaults to perID
-                        if (!RegExp(r'^[A-Za-z0-9._-]{1,30}$').hasMatch(s)) {
-                          return 'A–Z, 0–9, . _ - only (max 30)';
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ZTextFieldEntitled(
-                      title: tr.firstName,
-                      hint: 'John',
-                      isRequired: true,
-                      controller: _firstName,
-                      focusNode: _firstNameFocus,
-                      autoFocus: true,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) =>
-                          _lastNameFocus.requestFocus(),
-                      validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ZTextFieldEntitled(
-                      title: tr.lastName,
-                      hint: 'Doe',
-                      controller: _lastName,
-                      focusNode: _lastNameFocus,
-                      autoFocus: false,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) => _phoneFocus.requestFocus(),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: ZTextFieldEntitled(
-                      title: tr.phone,
-                      hint: '+930000000000',
-                      controller: _phone,
-                      focusNode: _phoneFocus,
-                      autoFocus: false,
-                      textInputAction: TextInputAction.next,
-                      keyboardType: TextInputType.phone,
-                      onFieldSubmitted: (_) => _emailFocus.requestFocus(),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ZTextFieldEntitled(
-                      title: tr.email,
-                      hint: 'you@example.com',
-                      controller: _email,
-                      focusNode: _emailFocus,
-                      autoFocus: false,
-                      textInputAction: TextInputAction.next,
-                      keyboardType: TextInputType.emailAddress,
-                      onFieldSubmitted: (_) => _enidNoFocus.requestFocus(),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: ZTextFieldEntitled(
-                      title: tr.nationalId,
-                      hint: 'Tazkira',
-                      controller: _enidNo,
-                      focusNode: _enidNoFocus,
-                      autoFocus: false,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) =>
-                          _addNameFocus.requestFocus(),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ZDropdown<String>(
-                      title: tr.gender,
-                      items: _genders,
-                      itemLabel: (g) => g,
-                      initialValue: tr.gender,
-                      selectedItem: _gender,
-                      onItemSelected: (v) => setState(() => _gender = v),
-                      height: 40,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: GenericDatePicker(
-                      label: tr.dob,
-                      initialGregorianDate: _dobIso,
-                      onDateChanged: (iso) =>
-                          setState(() => _dobIso = iso),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              _section(tr.address),
-              const SizedBox(height: 8),
-
-              ZTextFieldEntitled(
-                title: tr.address,
-                hint: 'Home / Office',
-                controller: _addName,
-                focusNode: _addNameFocus,
-                autoFocus: false,
-                textInputAction: TextInputAction.next,
-                onFieldSubmitted: (_) => _addCityFocus.requestFocus(),
-              ),
-              const SizedBox(height: 12),
-
-              Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: ZTextFieldEntitled(
-                      title: tr.city,
-                      hint: 'Mazar-e Sharif',
-                      controller: _addCity,
-                      focusNode: _addCityFocus,
-                      autoFocus: false,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) =>
-                          _addProvinceFocus.requestFocus(),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: ZTextFieldEntitled(
-                      title: tr.province,
-                      hint: 'Balkh',
-                      controller: _addProvince,
-                      focusNode: _addProvinceFocus,
-                      autoFocus: false,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) =>
-                          _addCountryFocus.requestFocus(),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: ZTextFieldEntitled(
-                      title: tr.country,
-                      hint: 'Afghanistan',
-                      controller: _addCountry,
-                      focusNode: _addCountryFocus,
-                      autoFocus: false,
-                      textInputAction: TextInputAction.next,
-                      onFieldSubmitted: (_) => _addZipFocus.requestFocus(),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ZTextFieldEntitled(
-                      title: tr.zipCode,
-                      hint: '1701',
-                      controller: _addZip,
-                      focusNode: _addZipFocus,
-                      autoFocus: false,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _submit(),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-            ],
+            ),
           ),
         ),
       ),
