@@ -53,8 +53,6 @@ class _Cols {
   static const double tableVPad = 8;
   static const double rowHPad   = 8;
   static const double rowVPad   = 2;
-
-  // Header text
   static const double headerFontSize = 12;
 }
 
