@@ -583,7 +583,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get retainedEarnings => 'سود انباشته';
 
   @override
-  String get remark => 'ملاحظه';
+  String get remark => 'ملاحظات';
 
   @override
   String get debit => 'دبت';

@@ -32,30 +32,26 @@ import '../model/shp_goods_model.dart';
 class _Cols {
   _Cols._();
 
-  // Column widths
   static const double index       = 30;
-  static const double unit        = 70;
-  static const double qty         = 70;
-  static const double qtyPcs      = 70;
-  static const double length      = 55;
-  static const double width       = 55;
-  static const double height      = 55;
+  static const double unit        = 60;
+  static const double qty         = 60;
+  static const double qtyPcs      = 60;
+  static const double length      = 60;
+  static const double width       = 60;
+  static const double height      = 60;
   static const double cbm         = 80;
   static const double weight      = 80;
   static const double totalWeight = 80;
-  static const double weightAvg   = 90;
+  static const double weightAvg   = 80;
   static const double rateType    = 100;
   static const double rate        = 80;
-  static const double totalRent   = 100;
+  static const double totalRent   = 90;
   static const double remove      = 40;
-
   static const int nameFlex = 3;
-
-  // Gaps & padding
   static const double colGap    = 4;
   static const double tableHPad = 8;
   static const double tableVPad = 8;
-  static const double rowHPad   = 8;   // ← now the SAME as tableHPad
+  static const double rowHPad   = 8;
   static const double rowVPad   = 2;
 
   // Header text
