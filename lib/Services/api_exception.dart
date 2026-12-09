@@ -1,7 +1,7 @@
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
-  final String? code;   // e.g. 'TOKEN_EXPIRED', 'TOKEN_INVALID'
+  final String? code;
 
 
   ApiException(

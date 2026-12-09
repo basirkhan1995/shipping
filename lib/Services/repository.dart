@@ -89,52 +89,23 @@ class Repositories {
         return null;
       }
     }
-
     if (value is Map<String, dynamic>) return value;
     if (value is Map) return Map<String, dynamic>.from(value);
     return null;
-  }
-
-  /// Returns a list routes of the body, or null if it isn't a list.
-  List<dynamic>? _asList(dynamic body) {
-    dynamic value = body;
-
-    if (value is String) {
-      final trimmed = value.trim();
-      if (trimmed.isEmpty) return null;
-      try {
-        value = jsonDecode(trimmed);
-      } catch (_) {
-        return null;
-      }
-    }
-
-    return value is List ? value : null;
   }
 
   /// Extracts the server's error message from `error`, `message`, or `msg`.
   String? _serverMessage(dynamic body) {
     final map = _asMap(body);
     if (map == null) return null;
-    final raw = map['error'] ?? map['message'] ?? map['msg'];
+    final raw = map['error'] ?? map['msg'];
     if (raw == null) return null;
     final s = raw.toString().trim();
     return s.isEmpty ? null : s;
   }
 
-  /// Throws an [ApiException] built from a failed response.
   Never _fail(dynamic body, {String fallback = 'Request failed'}) {
     throw ApiException(_serverMessage(body) ?? fallback);
-  }
-
-  /// Parses a response body as a typed list or throws [ApiException].
-  List<T> _parseList<T>(dynamic body, T Function(Map<String, dynamic>) fromMap, {String fallback = 'Failed to load data'}) {
-    final list = _asList(body);
-    if (list == null) _fail(body, fallback: fallback);
-    return list
-        .whereType<Map>()
-        .map((e) => fromMap(Map<String, dynamic>.from(e)))
-        .toList();
   }
 
   // ── One helper for all GET-list endpoints ──────────────────────
@@ -148,7 +119,7 @@ class Repositories {
     required String endpoint,
     required T Function(Map<String, dynamic> json) fromMap,
     Map<String, dynamic>? queryParams,
-    CancelToken? cancelToken,        // ← add this
+    CancelToken? cancelToken,
   }) async {
     final response = await _api.get(
       endpoint: endpoint,
@@ -160,13 +131,11 @@ class Repositories {
       throw ApiException(data['error']?.toString() ?? data['msg'].toString());
     }
     if (data is List) {
-      return data
-          .whereType<Map>()
-          .map((e) => fromMap(Map<String, dynamic>.from(e)))
-          .toList();
+      return data.whereType<Map>().map((e) => fromMap(Map<String, dynamic>.from(e))).toList();
     }
     return [];
   }
+
   Future<List<T>> _postList<T>({
     required String endpoint,
     required T Function(Map<String, dynamic> json) fromMap,
@@ -183,10 +152,7 @@ class Repositories {
       _fail(body, fallback: 'Failed to load data');
     }
     if (body is List) {
-      return body
-          .whereType<Map>()
-          .map((e) => fromMap(Map<String, dynamic>.from(e)))
-          .toList();
+      return body.whereType<Map>().map((e) => fromMap(Map<String, dynamic>.from(e))).toList();
     }
     return [];
   }
@@ -507,17 +473,12 @@ class Repositories {
 
   /// Currencies.................................................................
   Future<List<CurrenciesModel>> getCurrencies({required int? status, CancelToken? cancelToken,}) async {
-    final response = await _api.get(
-      endpoint: '/finance/currency.php',
-      queryParams: {
+    return _getList(
+        endpoint: '/finance/currency.php',
+        fromMap: CurrenciesModel.fromMap,
+        queryParams: {
         'status': ?status,
       },
-      cancelToken: cancelToken,
-    );
-    return _parseList(
-      response.data,
-      CurrenciesModel.fromMap,
-      fallback: 'Failed to load currencies',
     );
   }
   Future<Map<String, dynamic>> updateCcyStatus({required bool status, required String? ccyCode}) async {
@@ -770,46 +731,22 @@ class Repositories {
 
   /// Fund Transfer (single account → account) transaction ..................................................................
   Future<List<FundTransferListItem>> getFundTransfers({String? state, String? search, CancelToken? cancelToken,}) async {
-    final response = await _api.get(
-      endpoint: '/journal/fundTransfer.php',
+    return _getList(
+        endpoint: '/journal/fundTransfer.php',
+        fromMap: FundTransferListItem.fromMap,
       queryParams: {
         if (state != null && state.isNotEmpty) 'state': state,
         if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
       },
       cancelToken: cancelToken,
-    );
-    return _parseList(
-      response.data,
-      FundTransferListItem.fromMap,
-      fallback: 'Failed to load fund transfers',
-    );
+      );
   }
   Future<FundTransferDetail> getFundTransferByRef({required String reference, CancelToken? cancelToken}) async {
-    final response = await _api.get(
-      endpoint: '/journal/fundTransfer.php',
-      queryParams: {'ref': reference},
-      cancelToken: cancelToken,
+    return _getOne(
+        endpoint: '/journal/fundTransfer.php',
+        fromMap: FundTransferDetail.fromMap,
+        queryParams: {'ref': reference},
     );
-
-    final body = _asMap(response.data);
-    if (body == null) throw ApiException('Invalid server response');
-
-    // Server returns {msg: 'not_found'} / {msg: 'invalid_type'} on bad refs.
-    final msg = body['msg']?.toString().toLowerCase() ?? '';
-    if (msg.isNotEmpty && msg != 'success') {
-      throw ApiException(
-        body['error']?.toString() ??
-            (msg == 'not_found'
-                ? 'Fund transfer not found.'
-                : msg == 'invalid_type'
-                ? 'This reference is not a fund transfer.'
-                : msg == 'missing_ref'
-                ? 'Missing reference.'
-                : 'Failed to load fund transfer'),
-      );
-    }
-
-    return FundTransferDetail.fromMap(body);
   }
   Future<Map<String, dynamic>> addFundTransfer({
     required String usrName,
@@ -832,10 +769,7 @@ class Repositories {
         'narration': narration,
       },
     );
-
-    final body = _asMap(response.data);
-    if (body == null) throw ApiException('Invalid server response');
-    return body;
+    return response.data;
   }
 
   Future<Map<String, dynamic>> editFundTransfer({
@@ -881,17 +815,14 @@ class Repositories {
 
   /// GL Accounts...............................................................
   Future<List<GlAccountsModel>> getGl({String? input, CancelToken? cancelToken}) async {
-    final response = await _api.get(
+    return _getList(
       endpoint: '/finance/glAccount.php',
       queryParams: {
         if (input != null && input.trim().isNotEmpty) 'input': input.trim(),
       },
       cancelToken: cancelToken,
-    );
-    return _parseList(
-      response.data,
-      GlAccountsModel.fromMap,
-      fallback: 'Failed to load GL accounts',
+        fromMap: GlAccountsModel.fromMap,
+
     );
   }
 
@@ -917,15 +848,12 @@ class Repositories {
     return response.data;
   }
   Future<List<GlCategoriesModel>> getGlSubCategories({required int catId, CancelToken? cancelToken}) async {
-    final response = await _api.get(
+
+    return _getList(
       endpoint: '/finance/accountCategory.php',
+      fromMap: GlCategoriesModel.fromMap,
       queryParams: {'cat': catId},
       cancelToken: cancelToken,
-    );
-    return _parseList(
-      response.data,
-      GlCategoriesModel.fromMap,
-      fallback: 'Failed to load GL sub-categories',
     );
   }
 
@@ -2713,18 +2641,13 @@ class Repositories {
     );
   }
   Future<List<StorageItemsModel>> getStorageItems({String? input, CancelToken? cancelToken}) async {
-    final response = await _api.get(
+    return _getList(
+      fromMap: StorageItemsModel.fromMap,
       endpoint: '/shipment/listItems.php',
       cancelToken: cancelToken,
       queryParams: {
         "input":input
       }
-    );
-
-    return _parseList(
-      response.data,
-      StorageItemsModel.fromMap,
-      fallback: 'Failed to load items',
     );
   }
   Future<GoodsModel?> getGoodsById(int id, {CancelToken? cancelToken}) async {

@@ -135,6 +135,7 @@ class ShipmentBloc extends Bloc<ShipmentEvent, ShipmentState> {
       );
       if(res["msg"] == "success"){
         add(const RefreshShipments());
+        emit(ShipmentOperationSuccess(message: res["msg"], shpId: res["shpId"]));
       }else{
         emit(ShipmentOperationError(res.toString()));
       }
