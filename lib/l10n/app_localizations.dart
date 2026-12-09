@@ -5079,6 +5079,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weight Average'**
   String get weightAverage;
+
+  /// No description provided for @rateType.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Type'**
+  String get rateType;
+
+  /// No description provided for @agreedRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get agreedRate;
 }
 
 class _AppLocalizationsDelegate

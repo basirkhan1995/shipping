@@ -842,5 +842,7 @@
   "unitWeight": "Unit Weight",
   "unitCbm": "Unit CBM",
   "totals": "Totals",
-  "weightAverage": "Weight Average"
+  "weightAverage": "Weight Average",
+  "rateType": "Rate Type",
+  "agreedRate": "Rate"
 }

@@ -842,5 +842,7 @@
   "unitWeight": "وزن واحد",
   "unitCbm": "حجم واحد",
   "totals": "مجموعه",
-  "weightAverage": "اوسط وزن"
+  "weightAverage": "اوسط وزن",
+  "rateType": "نوعیت بار",
+  "agreedRate": "نرخ توافقی"
 }

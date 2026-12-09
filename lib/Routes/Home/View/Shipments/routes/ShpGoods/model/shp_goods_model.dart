@@ -144,6 +144,8 @@ class ItemRequest {
   final int itemQty;
   final int itemQtyPerPeice;
   final String itemStatus;
+  final String rate;
+  final String rateType;
 
   const ItemRequest({
     this.itemID,
@@ -158,6 +160,8 @@ class ItemRequest {
     required this.itemQty,
     required this.itemQtyPerPeice,
     required this.itemStatus,
+    required this.rate,
+    required this.rateType,
   });
 
   Map<String, dynamic> toJson() => {
@@ -173,6 +177,8 @@ class ItemRequest {
     'itemQty': itemQty,
     'itemQtyPerPeice': itemQtyPerPeice,
     'itemStatus': itemStatus,
+    'price': rate,
+    'weightCBM': rateType
   };
 }
 

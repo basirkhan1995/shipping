@@ -2565,4 +2565,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get weightAverage => 'اوسط وزن';
+
+  @override
+  String get rateType => 'نوعیت بار';
+
+  @override
+  String get agreedRate => 'نرخ توافقی';
 }

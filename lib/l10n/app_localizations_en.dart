@@ -2576,4 +2576,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weightAverage => 'Weight Average';
+
+  @override
+  String get rateType => 'Rate Type';
+
+  @override
+  String get agreedRate => 'Rate';
 }

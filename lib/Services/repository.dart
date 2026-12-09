@@ -2638,6 +2638,7 @@ class Repositories {
         endpoint: '/shipment/receivings.php',
         queryParams: {"id":id},
         fromMap: GoodsReceivingModel.fromJson,
+        cancelToken: cancelToken
     );
   }
   Future<List<StorageItemsModel>> getStorageItems({String? input, CancelToken? cancelToken}) async {
