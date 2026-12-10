@@ -2586,4 +2586,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get itemAlreadyExists =>
       'This Item is already in the invoice, do you wanna add it again.';
+
+  @override
+  String get sku => 'SKU';
 }

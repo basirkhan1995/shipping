@@ -176,14 +176,14 @@ class _BaseProCatViewState extends State<_BaseProCatView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    tr.productCategory,
+                    tr.productCategory.toUpperCase(),
                     style: textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
                     ),
                   ),
                   Text(
-                    tr.productCatHint,
+                    tr.productCatHint.toUpperCase(),
                     style: textTheme.bodyMedium?.copyWith(
                       letterSpacing: 0.5,
                       color: color.onSurface.withValues(alpha: .6),
@@ -449,7 +449,7 @@ class _BaseProCatViewState extends State<_BaseProCatView> {
                   ),
                   Expanded(
                     child: Text(
-                      tr.category,
+                      tr.category.toUpperCase(),
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: color.outline,
@@ -457,9 +457,9 @@ class _BaseProCatViewState extends State<_BaseProCatView> {
                     ),
                   ),
                   SizedBox(
-                    width: 50,
+                    width: 60,
                     child: Text(
-                      tr.status,
+                      tr.status.toUpperCase(),
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: color.outline,

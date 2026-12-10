@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shipping/Features/Widgets/utils.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_event.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_state.dart';
@@ -999,15 +1000,15 @@ class _DesktopNewSaleViewState extends State<_DesktopNewSaleView> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const SizedBox(width: 30, child: Text('#', textAlign: TextAlign.center)),
-          Expanded(child: Text(locale.products, style: title)),
-          SizedBox(width: 80, child: Text(locale.qty)),
-          if(visibility.isWholeSale)SizedBox(width: 100, child: Text(locale.batchTitle)),
-          SizedBox(width: 100, child: Text(locale.unit)),
-          SizedBox(width: 130, child: Text("${locale.unitPrice} | $baseCurrency")),
-          if (needsLocalConv)SizedBox(width: 130, child: Text("${locale.unitPrice} | ${_getAccountCurrency(context)}")),
-          SizedBox(width: 140, child: Text(locale.discount)),
-          SizedBox(width: 140, child: Text("${locale.totalTitle} | $baseCurrency")),
-          SizedBox(width: 60, child: Text(locale.actions)),
+          Expanded(child: Text(locale.products.toUpperCase(), style: title)),
+          SizedBox(width: 80, child: Text(locale.qty.toUpperCase())),
+          if(visibility.isWholeSale)SizedBox(width: 100, child: Text(locale.qtyPcs)),
+          SizedBox(width: 100, child: Text(locale.unit.toUpperCase())),
+          SizedBox(width: 130, child: Text("${locale.unitPrice.toUpperCase()} | ${Utils.ccy(type: baseCurrency!, locale: locale)}")),
+          if (needsLocalConv)SizedBox(width: 130, child: Text("${locale.unitPrice} | ${Utils.ccy(type: _getAccountCurrency(context), locale: locale)}")),
+          SizedBox(width: 140, child: Text(locale.discount.toUpperCase())),
+          SizedBox(width: 140, child: Text("${locale.totalTitle.toUpperCase()} | ${Utils.ccy(type: baseCurrency!, locale: locale)}")),
+          SizedBox(width: 65, child: Text(locale.actions.toUpperCase())),
         ].map((child) => DefaultTextStyle(style: title!, child: child)).toList(),
       ),
     );
@@ -1602,7 +1603,7 @@ class _DesktopNewSaleViewState extends State<_DesktopNewSaleView> {
 
               // Delete button
               SizedBox(
-                width: 67,
+                width: 72,
                 child: IconButton(
                   icon: const Icon(Icons.delete_outline, size: 20),
                   onPressed: () {

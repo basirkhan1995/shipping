@@ -5097,6 +5097,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This Item is already in the invoice, do you wanna add it again.'**
   String get itemAlreadyExists;
+
+  /// No description provided for @sku.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU'**
+  String get sku;
 }
 
 class _AppLocalizationsDelegate

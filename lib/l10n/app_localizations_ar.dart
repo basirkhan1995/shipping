@@ -2575,4 +2575,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get itemAlreadyExists =>
       'این جنس از قبل به لیست علاوه شده است، میخواهید دوباره اضافه شود؟';
+
+  @override
+  String get sku => 'کد محصول';
 }

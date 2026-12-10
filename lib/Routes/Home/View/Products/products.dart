@@ -517,15 +517,12 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    tr.products,
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(
+                    tr.products.toUpperCase(),
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w600, letterSpacing: 0.6),
                   ),
                   Text(
-                    tr.manageProducts,
+                    tr.manageProducts.toUpperCase(),
                     style: textTheme.bodyMedium?.copyWith(
                         color: color.outline,
                         letterSpacing: 0.6,
@@ -564,14 +561,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
               isActive: true,
               icon: Icons.add,
               onPressed: _openAddProductDialog,
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(tr.newProduct),
-                  const SizedBox(width: 6),
-                  _kbdHint("F1"),
-                ],
-              ),
+              label: Text(tr.newProduct),
             ),
           ],
         ),
@@ -602,8 +592,11 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
   // ─────────────────────────────────────────────────────────────
   //  TABLE HEADER
   // ─────────────────────────────────────────────────────────────
-  Widget _buildTableHeader(
-      AppLocalizations tr, TextStyle? titleStyle, ColorScheme color) {
+  Widget _buildTableHeader(AppLocalizations tr, ColorScheme color) {
+    TextStyle? titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+      fontSize: 13.5,
+      color: Theme.of(context).colorScheme.surface,
+    );
     final visibility = context.read<SettingsVisibleBloc>().state;
     if (widget.isMobile) {
       return const SizedBox.shrink();
@@ -663,7 +656,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
             SizedBox(
               width: 130,
               child: Text(
-                tr.productCode,
+                tr.sku.toUpperCase(),
                 style: titleStyle?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: color.outline,
@@ -673,7 +666,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
             Expanded(
               flex: 2,
               child: Text(
-                tr.productName,
+                tr.productName.toUpperCase(),
                 style: titleStyle?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: color.outline,
@@ -683,7 +676,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
             SizedBox(
               width: 120,
               child: Text(
-                tr.category,
+                tr.category.toUpperCase(),
                 textAlign: TextAlign.center,
                 style: titleStyle?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -695,7 +688,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
             SizedBox(
               width: 100,
               child: Text(
-                tr.available,
+                tr.available.toUpperCase(),
                 style: titleStyle?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: color.outline,
@@ -707,7 +700,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
               SizedBox(
                 width: 100,
                 child: Text(
-                  tr.totalItems,
+                  tr.totalItems.toUpperCase(),
                   style: titleStyle?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: color.outline,
@@ -718,7 +711,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
             SizedBox(
               width: 80,
               child: Text(
-                tr.unit,
+                tr.unit.toUpperCase(),
                 style: titleStyle?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: color.outline,
@@ -729,7 +722,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
             SizedBox(
               width: 80,
               child: Text(
-                tr.sellPrice,
+                tr.sellPrice.toUpperCase(),
                 style: titleStyle?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: color.outline,
@@ -740,7 +733,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
             SizedBox(
               width: 100,
               child: Text(
-                tr.status,
+                tr.status.toUpperCase(),
                 style: titleStyle?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: color.outline,
@@ -1151,9 +1144,6 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
     final textTheme = Theme.of(context).textTheme;
     final color = Theme.of(context).colorScheme;
     final tr = AppLocalizations.of(context)!;
-    TextStyle? titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
-      color: Theme.of(context).colorScheme.surface,
-    );
 
     return Shortcuts(
       shortcuts: <ShortcutActivator, Intent>{
@@ -1196,7 +1186,7 @@ class _BaseProductsViewState extends State<_BaseProductsView> {
                 if (!widget.isMobile) ...[
                   const SizedBox(height: 4),
                   _buildTableHeader(
-                      tr, titleStyle?.copyWith(letterSpacing: 1), color),
+                      tr,color),
                 ],
 
                 Expanded(
