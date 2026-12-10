@@ -47,7 +47,7 @@ int? _toInt(dynamic value) {
 }
 
 String? _toStringValue(dynamic value) =>
-    value == null ? null : value.toString();
+    value?.toString();
 
 class ProductsModel {
   final int? proId;
