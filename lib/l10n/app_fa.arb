@@ -844,5 +844,6 @@
   "totals": "مجموعه",
   "weightAverage": "اوسط وزن",
   "rateType": "نوعیت بار",
-  "agreedRate": "نرخ توافقی"
+  "agreedRate": "نرخ توافقی",
+  "itemAlreadyExists": "این جنس از قبل به لیست علاوه شده است، میخواهید دوباره اضافه شود؟"
 }

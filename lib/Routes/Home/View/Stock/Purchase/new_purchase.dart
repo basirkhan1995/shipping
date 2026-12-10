@@ -36,6 +36,7 @@ import '../../Settings/Visibility/bloc/settings_visible_bloc.dart';
 import '../Orders/bloc/orders_bloc.dart';
 import '../Print/print.dart';
 import '../Sale/features/amount_display.dart';
+import '../Sale/features/duplicate_entry_dialog.dart';
 import 'bloc/purchase_invoice_bloc.dart';
 import 'expense_section.dart';
 import 'features/purchase_product_field.dart';
@@ -1943,16 +1944,13 @@ class _PurchaseItemRowState extends State<_PurchaseItemRow> {
     return false;
   }
 
-  void _addProduct(ProductsModel product) {
+  Future<void> _addProduct(ProductsModel product) async {
     if (!mounted) return;
-
     final productId = product.proId.toString();
-
     if (_isProductDuplicate(productId)) {
-      _showDuplicateProductDialog(product);
+      await _showDuplicateProductDialog(product);
       return;
     }
-
     _performAddProduct(product);
   }
 
@@ -1969,263 +1967,37 @@ class _PurchaseItemRowState extends State<_PurchaseItemRow> {
     });
   }
 
-  void _showDuplicateProductDialog(ProductsModel product) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: .6),
-      builder: (dialogContext) {
-        final FocusNode dialogFocusNode = FocusNode();
+  Future<void> _showDuplicateProductDialog(ProductsModel product) async {
+    final tr = AppLocalizations.of(context)!;
 
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          dialogFocusNode.requestFocus();
-        });
-
-        return TweenAnimationBuilder(
-          tween: Tween<double>(begin: 0.8, end: 1.0),
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          builder: (context, scale, child) {
-            return Transform.scale(scale: scale, child: child);
-          },
-          child: Focus(
-            focusNode: dialogFocusNode,
-            autofocus: true,
-            onKeyEvent: (node, event) {
-              if (event is KeyDownEvent) {
-                if (event.logicalKey == LogicalKeyboardKey.escape) {
-                  Navigator.pop(dialogContext);
-                  _productController.clear();
-                  _headerProductController.clear();
-                  return KeyEventResult.handled;
-                } else if (event.logicalKey == LogicalKeyboardKey.enter) {
-                  Navigator.pop(dialogContext);
-                  _performAddProduct(product);
-                  return KeyEventResult.handled;
-                }
-              }
-              return KeyEventResult.ignored;
-            },
-            child: AlertDialog(
-              elevation: 0,
-              backgroundColor: Colors.transparent,
-              contentPadding: EdgeInsets.zero,
-              content: Container(
-                width: 450,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: .2),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(8),
-                          topRight: Radius.circular(8),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.warning_amber_rounded,
-                            color: Theme.of(context).colorScheme.error,
-                            size: 24,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                    "duplicateProduct",
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  "itemAlreadyExists",
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          TweenAnimationBuilder(
-                            tween: Tween<double>(begin: 0, end: 1),
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOutQuad,
-                            builder: (context, opacity, child) {
-                              return Opacity(opacity: opacity, child: child);
-                            },
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: .5),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: Theme.of(context).colorScheme.primary.withValues(alpha: .2),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.inventory_2_rounded,
-                                        color: Theme.of(context).colorScheme.primary,
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        AppLocalizations.of(context)!.productDetails.toUpperCase(),
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          color: Theme.of(context).colorScheme.primary,
-                                          letterSpacing: 0.5,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    product.proName ?? '',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).colorScheme.onSurface,
-                                    ),
-                                  ),
-                                  if (product.proCode != null && product.proCode!.isNotEmpty) ...[
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'Code: ${product.proCode}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.errorContainer,
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(
-                                color: Theme.of(context).colorScheme.error.withValues(alpha: .2),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.info_outline_rounded,
-                                  color: Theme.of(context).colorScheme.error,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    AppLocalizations.of(context)!.duplicateEntry,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Theme.of(context).colorScheme.error,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: ZOutlineButton(
-                                  backgroundHover: Theme.of(context).colorScheme.error,
-                                  onPressed: () {
-                                    Navigator.pop(dialogContext);
-                                    _productController.clear();
-                                    _headerProductController.clear();
-                                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                                      if (mounted && _productFocusNode.canRequestFocus) {
-                                        _productFocusNode.requestFocus();
-                                      }
-                                    });
-                                  },
-                                  label: Text(
-                                    AppLocalizations.of(context)!.cancel.toUpperCase(),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: ZOutlineButton(
-                                  onPressed: () {
-                                    Navigator.pop(dialogContext);
-                                    _performAddProduct(product);
-                                  },
-                                  isActive: true,
-                                  label: Text(
-                                    AppLocalizations.of(context)!.addAgain,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+    final confirmed = await DuplicateProductDialog.show(
+      context,
+      productName: product.proName ?? '',
+      batch: widget.item.stkBatch,
+      title: tr.duplicateEntry,
+      message: tr.itemAlreadyExists,
+      cancelLabel: tr.cancel,
+      confirmLabel: tr.addAgain,
+      productDetailsLabel: tr.productDetails,
+      batchLabel: tr.batchTitle,
     );
+
+    if (!mounted) return;
+
+    if (confirmed) {
+      _performAddProduct(product);
+    } else {
+      _productController.clear();
+      _headerProductController.clear();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _productFocusNode.canRequestFocus) {
+          _productFocusNode.requestFocus();
+        }
+      });
+    }
   }
+
+
 
   void _autoSelectFirstStorage() {
     final storageState = context.read<StorageBloc>().state;

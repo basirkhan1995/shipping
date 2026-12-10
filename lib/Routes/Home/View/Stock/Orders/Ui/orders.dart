@@ -393,6 +393,7 @@ class _DesktopOrdersViewState extends State<_DesktopOrdersView> {
           ),
 
           Row(
+            spacing: 8,
             children: [
               // ── Left: ribbon sections ──────────────────────────
               if (primary.isNotEmpty)
@@ -951,7 +952,7 @@ class _RibbonButton extends StatefulWidget {
   final String? shortcut;
   final VoidCallback onPressed;
 
-  static const double width = 125;
+  static const double width = 115;
   static const double height = 95;
 
   const _RibbonButton({
@@ -977,72 +978,66 @@ class _RibbonButtonState extends State<_RibbonButton> {
         ? color.primary.withValues(alpha: .6)
         : color.outlineVariant.withValues(alpha: .45);
 
-    return Tooltip(
-      message: widget.shortcut == null
-          ? widget.label
-          : '${widget.label}  (${widget.shortcut})',
-      waitDuration: const Duration(milliseconds: 400),
-      child: InkWell(
-        onTap: widget.onPressed,
-        onHover: (v) => setState(() => _hover = v),
-        borderRadius: BorderRadius.circular(5),
-        child: SizedBox(
-          width: _RibbonButton.width,
-          height: _RibbonButton.height,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            decoration: BoxDecoration(
-              color: _hover ? color.primary.withValues(alpha: .06)
-                  : color.primary.withValues(alpha: .04),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: borderColor, width: 1),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                SizedBox(
-                  height: 20,
-                  child: Icon(widget.icon, size: 25, color: color.primary),
-                ),
-                const SizedBox(height: 3),
-                SizedBox(
-                  height: 28,
-                  child: Center(
-                    child: Text(
-                      widget.label.toUpperCase(),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.labelSmall?.copyWith(
-                        fontSize: 12,
-                        letterSpacing: 0.3,
-                        fontWeight: FontWeight.w600,
-                        color: color.onSurface,
-                        height: 1.15,
-                      ),
+    return InkWell(
+      onTap: widget.onPressed,
+      onHover: (v) => setState(() => _hover = v),
+      borderRadius: BorderRadius.circular(5),
+      child: SizedBox(
+        width: _RibbonButton.width,
+        height: _RibbonButton.height,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          decoration: BoxDecoration(
+            color: _hover ? color.primary.withValues(alpha: .08)
+                : color.primary.withValues(alpha: .04),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: borderColor, width: _hover? 1.5 : 1),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              SizedBox(
+                height: 20,
+                child: Icon(widget.icon, size: 25, color: color.primary),
+              ),
+              const SizedBox(height: 3),
+              SizedBox(
+                height: 28,
+                child: Center(
+                  child: Text(
+                    widget.label.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelSmall?.copyWith(
+                      fontSize: 12,
+                      letterSpacing: 0.3,
+                      fontWeight: FontWeight.w600,
+                      color: color.onSurface,
+                      height: 1.15,
                     ),
                   ),
                 ),
-                SizedBox(
-                  height: 13,
-                  child: widget.shortcut == null
-                      ? const SizedBox.shrink()
-                      : Center(
-                    child: Text(
-                      widget.shortcut!,
-                      style: textTheme.labelSmall?.copyWith(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w500,
-                        color:
-                        color.onSurfaceVariant.withValues(alpha: .7),
-                      ),
+              ),
+              SizedBox(
+                height: 13,
+                child: widget.shortcut == null
+                    ? const SizedBox.shrink()
+                    : Center(
+                  child: Text(
+                    widget.shortcut!,
+                    style: textTheme.labelSmall?.copyWith(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w500,
+                      color:
+                      color.onSurfaceVariant.withValues(alpha: .7),
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1089,7 +1084,7 @@ class _RibbonSection extends StatelessWidget {
           children: [
             for (final spec in specs)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: _RibbonButton(
                   icon: spec.icon,
                   label: labelBuilder(spec.code),

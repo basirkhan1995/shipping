@@ -141,6 +141,12 @@ List<ZTabItem<HrTabName>> _buildTabs(
     LoginData login,
     ) {
   return <ZTabItem<HrTabName>>[
+    if (login.hasPermission(38) ?? false)
+      ZTabItem(
+        value: HrTabName.users,
+        label: AppLocalizations.of(context)!.users,
+        screen: const UsersView(),
+      ),
     if (login.hasPermission(36) ?? false)
       ZTabItem(
         value: HrTabName.employees,
@@ -152,12 +158,6 @@ List<ZTabItem<HrTabName>> _buildTabs(
         value: HrTabName.attendance,
         label: AppLocalizations.of(context)!.attendance,
         screen: const AttendanceView(),
-      ),
-    if (login.hasPermission(38) ?? false)
-      ZTabItem(
-        value: HrTabName.users,
-        label: AppLocalizations.of(context)!.users,
-        screen: const UsersView(),
       ),
   ];
 }

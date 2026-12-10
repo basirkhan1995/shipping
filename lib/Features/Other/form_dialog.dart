@@ -227,21 +227,21 @@ class _ZFormDialogState extends State<ZFormDialog> {
                       horizontal: 5.0, vertical: 5),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      widget.icon != null
-                          ? Icon(
+                      widget.icon != null ? Icon(
                         widget.icon,
                         color: Theme.of(context).colorScheme.secondary,
-                        size: 24,
-                      )
-                          : const SizedBox(),
+                        size: 22,
+                      ) : const SizedBox(),
                       widget.icon != null
                           ? const SizedBox(width: 8)
                           : const SizedBox(),
                       Text(
-                        widget.title,
+                        widget.title.toUpperCase(),
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 16,
+                          letterSpacing: 0.5,
                           color: Theme.of(context).colorScheme.secondary,
                           fontWeight: FontWeight.bold,
                         ),

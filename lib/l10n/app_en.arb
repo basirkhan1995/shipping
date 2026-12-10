@@ -844,5 +844,6 @@
   "totals": "Totals",
   "weightAverage": "Weight Average",
   "rateType": "Rate Type",
-  "agreedRate": "Rate"
+  "agreedRate": "Rate",
+  "itemAlreadyExists": "This Item is already in the invoice, do you wanna add it again."
 }

@@ -2571,4 +2571,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get agreedRate => 'نرخ توافقی';
+
+  @override
+  String get itemAlreadyExists =>
+      'این جنس از قبل به لیست علاوه شده است، میخواهید دوباره اضافه شود؟';
 }

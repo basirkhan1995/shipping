@@ -2582,4 +2582,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agreedRate => 'Rate';
+
+  @override
+  String get itemAlreadyExists =>
+      'This Item is already in the invoice, do you wanna add it again.';
 }

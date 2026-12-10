@@ -5091,6 +5091,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate'**
   String get agreedRate;
+
+  /// No description provided for @itemAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This Item is already in the invoice, do you wanna add it again.'**
+  String get itemAlreadyExists;
 }
 
 class _AppLocalizationsDelegate
