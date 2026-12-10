@@ -128,10 +128,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
         id: e.itrID,
       );
       if (!_ok(res)) {
-        emit(ShpGoodsErrorState(
-          res['message']?.toString() ??
-              res['error']?.toString() ??
-              'Delete failed',
+        emit(ShpGoodsErrorState(res['msg']?.toString() ?? res['error']?.toString() ?? 'Delete failed',
         ));
         return;
       }

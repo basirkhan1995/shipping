@@ -41,7 +41,7 @@ class _Cols {
   static const double height      = 55;
   static const double cbm         = 80;
   static const double weight      = 80;
-  static const double totalWeight = 80;
+  static const double totalWeight = 90;
   static const double weightAvg   = 80;
   static const double rateType    = 100;
   static const double rate        = 80;
@@ -53,7 +53,7 @@ class _Cols {
   static const double tableVPad = 8;
   static const double rowHPad   = 8;
   static const double rowVPad   = 2;
-  static const double headerFontSize = 12;
+  static const double headerFontSize = 11;
 }
 
 class ShpGoodsForm extends StatelessWidget {
