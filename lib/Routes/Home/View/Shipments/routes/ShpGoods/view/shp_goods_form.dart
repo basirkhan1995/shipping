@@ -75,7 +75,6 @@ class ShpGoodsForm extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class _ItemRowControllers {
   final String rowId;
-
   final TextEditingController name;
   final TextEditingController unit;
   final TextEditingController length;
@@ -115,7 +114,7 @@ class _ItemRowControllers {
         width = TextEditingController(),
         weight = TextEditingController(),
         rate = TextEditingController(),
-        rateType = 'CBM',
+        rateType = 'cbm',
         priority = 0,
         qty = TextEditingController(text: '1'),
         qtyPerPiece = TextEditingController(text: '1'),
@@ -149,8 +148,9 @@ class _ItemRowControllers {
     r.weight.text = _num(it.itemWeight);
     r.qty.text = '${it.itemQty}';
     r.priority = it.priority;
-    r.qtyPerPiece.text = '${it.itemQtyPerPeice}';
-    r.rateType = 'CBM';
+    r.qtyPerPiece.text = '${it.itemQtyPerPiece}';
+    r.rateType = it.weightCBM;
+    r.rate.text = it.rate;
     r.rateTypeManuallySet = true;
     r._recompute();
     return r;
@@ -178,11 +178,11 @@ class _ItemRowControllers {
     weightAvg.text = avg.toStringAsFixed(2);
 
     if (!rateTypeManuallySet) {
-      rateType = avg >= 1000 ? 'WEIGHT' : 'CBM';
+      rateType = avg >= 1000 ? 'weight' : 'cbm';
     }
 
     // totalRent = rate × (totalCbm or totalWeight depending on rateType)
-    final rent = rateType == 'WEIGHT' ? r * rowTotalWeight : r * rowCbm;
+    final rent = rateType == 'weight' ? r * rowTotalWeight : r * rowCbm;
     totalRent.text = rent.toStringAsFixed(2);
 
     onChanged();
@@ -240,7 +240,7 @@ class _ItemRowControllers {
       itemWeight: num.tryParse(weight.text.trim()) ?? 0,
       itemCategory: 1,
       itemQty: int.tryParse(qty.text.trim()) ?? 1,
-      itemQtyPerPeice: int.tryParse(qtyPerPiece.text.trim()) ?? 1,
+      itemQtyPerPiece: int.tryParse(qtyPerPiece.text.trim()) ?? 1,
       itemStatus: '',
     );
   }
@@ -387,7 +387,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         r.qty.text = '1';
         r.qtyPerPiece.text = '1';
         r.rate.clear();
-        r.rateType = 'CBM';
+        r.rateType = 'cbm';
         r.priority = 0;
         r.rateTypeManuallySet = false;
         r.itemId = null;
@@ -611,11 +611,13 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         itemLength: l,
         itemHeight: h,
         itemWidth: w,
+        weightCBM: src?.weightCBM ?? 'cbm',
+        rate: r.rate.text,
         priority: r.priority,
         itemWeight: wt,
         itemCategory: src?.itemCategory ?? '1',
         itemQty: q,
-        itemQtyPerPeice: int.tryParse(r.qtyPerPiece.text.trim()) ?? 1,
+        itemQtyPerPiece: int.tryParse(r.qtyPerPiece.text.trim()) ?? 1,
         cbm: perUnitCbm.toStringAsFixed(3),
         totalCBM: rowCbm.toStringAsFixed(3),
         status: src?.status ?? '',
@@ -1147,11 +1149,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   // ── Items table header ─────────────────────────────────────────────────
-  Widget _buildItemsHeader(
-      BuildContext context,
-      ColorScheme color,
-      TextTheme textTheme,
-      ) {
+  Widget _buildItemsHeader(BuildContext context, ColorScheme color, TextTheme textTheme) {
     final tr = AppLocalizations.of(context)!;
     final style = textTheme.titleSmall?.copyWith(
       fontWeight: FontWeight.w700,
@@ -1232,7 +1230,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   Widget _buildItemRow(BuildContext context, int index, ColorScheme color) {
     final row = _rows[index];
     final tr = AppLocalizations.of(context)!;
-    int priority = 0;
     return Container(
       key: ValueKey(row.rowId),
       decoration: BoxDecoration(
@@ -1396,8 +1393,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             child: RateTypeDropdown(
               value: row.rateType,
               items: [
-                RateFilterItems("CBM", tr.cbm),
-                RateFilterItems("WEIGHT", tr.weight),
+                RateFilterItems("cbm", tr.cbm),
+                RateFilterItems("weight", tr.weight),
               ],
               onChanged: (e) {
                 if (e == null) return;
@@ -1423,9 +1420,9 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           SizedBox(
             width: _Cols.priority,
             child: PriorityDropdown(
-              value: priority,
+              value: row.priority,
               onChanged: (value) {
-                priority = value ?? 1;
+                row.priority = value ?? 0;
               },
             ),
           ),

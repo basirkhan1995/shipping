@@ -77,11 +77,13 @@ class GoodsItemModel extends Equatable {
   final double itemWeight;
   final String itemCategory;
   final int itemQty;
-  final int itemQtyPerPeice;
+  final int itemQtyPerPiece;
   final String cbm;
   final String totalCBM;
   final String status;
   final int priority;
+  final String rate;
+  final String weightCBM;
 
   const GoodsItemModel({
     required this.itemID,
@@ -94,11 +96,13 @@ class GoodsItemModel extends Equatable {
     required this.itemWeight,
     required this.itemCategory,
     required this.itemQty,
-    required this.itemQtyPerPeice,
+    required this.itemQtyPerPiece,
     required this.cbm,
     required this.totalCBM,
     required this.status,
     required this.priority,
+    required this.rate,
+    required this.weightCBM
   });
 
   factory GoodsItemModel.fromJson(Map<String, dynamic> json) => GoodsItemModel(
@@ -112,21 +116,22 @@ class GoodsItemModel extends Equatable {
     itemWeight: _dbl(json['itemWeight']),
     itemCategory: json['itemCategory']?.toString() ?? '',
     itemQty: GoodsModel._int(json['itemQty']),
-    itemQtyPerPeice: GoodsModel._int(json['itemQtyPerPeice']),
+    itemQtyPerPiece: GoodsModel._int(json['itemQtyPerPeice']),
     cbm: json['CBM']?.toString() ?? '0.000',
     totalCBM: json['totalCBM']?.toString() ?? '0.000',
-    status: json['Status']?.toString() ?? '',
-    priority: json['itemShpPriority']
+    status: json['itemStatus']?.toString() ?? '',
+    priority: GoodsModel._int(json['itemShpPriority']),
+    weightCBM: json['weightCBM']?.toString() ?? 'cbm',
+    rate: json['price']?.toString() ?? '0',
   );
 
-  static double _dbl(dynamic v) =>
-      v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '') ?? 0;
+  static double _dbl(dynamic v) => v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '') ?? 0;
 
   @override
   List<Object?> get props => [
     itemID, itemName, itemDescription, itemUnit,
     itemLength, itemHeight, itemWidth, itemWeight,
-    itemCategory, itemQty, itemQtyPerPeice, cbm, totalCBM, status, priority
+    itemCategory, itemQty, itemQtyPerPiece, cbm, totalCBM, status, priority,weightCBM
   ];
 }
 
@@ -143,7 +148,7 @@ class ItemRequest {
   final int itemCategory;
   final int itemQty;
   final int priority;
-  final int itemQtyPerPeice;
+  final int itemQtyPerPiece;
   final String itemStatus;
   final String rate;
   final String rateType;
@@ -159,7 +164,7 @@ class ItemRequest {
     required this.itemWeight,
     required this.itemCategory,
     required this.itemQty,
-    required this.itemQtyPerPeice,
+    required this.itemQtyPerPiece,
     required this.itemStatus,
     required this.rate,
     this.priority = 0,
@@ -177,7 +182,7 @@ class ItemRequest {
     'itemWeight': itemWeight,
     'itemCategory': itemCategory,
     'itemQty': itemQty,
-    'itemQtyPerPeice': itemQtyPerPeice,
+    'itemQtyPerPeice': itemQtyPerPiece,
     'itemStatus': itemStatus,
     'price': rate,
     'itemShpPriority': priority,

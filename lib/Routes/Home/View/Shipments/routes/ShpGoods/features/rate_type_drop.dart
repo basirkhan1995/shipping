@@ -23,8 +23,8 @@ class RateTypeDropdown extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     final dropdownItems = items ?? [
-      RateFilterItems('CBM', l10n.cbm),
-      RateFilterItems('WEIGHT', l10n.weight),
+      RateFilterItems('cbm', l10n.cbm),
+      RateFilterItems('Weight', l10n.weight),
     ];
 
     // Find the selected item

@@ -343,7 +343,7 @@ class GoodsReceiptPrintSettings extends PrintServices {
           ),
           cell(item.itemUnit, widths['unit']!),
           cell('${item.itemQty}', widths['qty']!),
-          cell('${item.itemQtyPerPeice}', widths['qpp']!),
+          cell('${item.itemQtyPerPiece}', widths['qpp']!),
           cell(_fmtD(item.itemLength), widths['dim']!),
           cell(_fmtD(item.itemWidth), widths['dim']!),
           cell(_fmtD(item.itemHeight), widths['dim']!),
