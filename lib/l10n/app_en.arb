@@ -847,5 +847,7 @@
   "agreedRate": "Rate",
   "itemAlreadyExists": "This Item is already in the invoice, do you wanna add it again.",
   "sku": "SKU",
-  "priority": "Priority"
+  "priority": "Priority",
+  "loadingReceipt": "Loading Receipt",
+  "onboard": "One of the item in this receiving is in a shipping & cannot be deleted."
 }

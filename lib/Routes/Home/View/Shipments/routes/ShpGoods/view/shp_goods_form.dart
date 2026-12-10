@@ -439,7 +439,10 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       );
       return;
     }
-    setState(() => _isFetching = true);
+    setState(() {
+      _isFetching = true;
+      _dialogError = null;
+    });
     context.read<ShpGoodsBloc>().add(FetchGoodsByIdEvent(id));
   }
 
@@ -535,7 +538,10 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       items: items,
     );
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _dialogError = null;
+    });
     try {
       final bloc = context.read<ShpGoodsBloc>();
       if (isUpdate) {
@@ -567,6 +573,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     _pendingServerId = null;
     _editingId = null;
     _isFetching = false;
+    _dialogError = null;
     _showFetchBar = false;
     for (final r in _rows) {
       r.dispose();
@@ -786,10 +793,13 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     if (!mounted) return;
     if (ok != true) return;
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _dialogError = null;
+    });
     bloc.add(DeleteGoodsEvent(user: user, itrID: id));
   }
-
+  String? _dialogError;
   // ── Build ──────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
@@ -801,7 +811,17 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     return BlocListener<ShpGoodsBloc, ShpGoodsState>(
       listener: (context, state) {
         final tr = AppLocalizations.of(context)!;
-
+        if (state is ShpGoodsDeletedState) {
+          if (!mounted) return;
+          Navigator.of(context, rootNavigator: true).maybePop();  // close form
+          ToastManager.show(
+            context: context,
+            title: tr.successTitle,
+            message: 'Deleted successfully.',
+            type: ToastType.success,
+          );
+          return;
+        }
         if (state is ShpGoodsFetchedByIdState && _isFetching) {
           _populateFromFetch(state.goods);
           setState(() => _isFetching = false);
@@ -823,15 +843,22 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           );
           return;
         }
+        // if (state is ShpGoodsErrorState && (_isSubmitting || _isFetching)) {
+        //   if (_isFetching) setState(() => _isFetching = false);
+        //   if (_isSubmitting) setState(() => _isSubmitting = false);
+        //   ToastManager.show(
+        //     context: context,
+        //     title: 'Error',
+        //     message: state.error,
+        //     type: ToastType.error,
+        //   );
+        //   return;
+        // }
         if (state is ShpGoodsErrorState && (_isSubmitting || _isFetching)) {
+
           if (_isFetching) setState(() => _isFetching = false);
           if (_isSubmitting) setState(() => _isSubmitting = false);
-          ToastManager.show(
-            context: context,
-            title: 'Error',
-            message: state.error,
-            type: ToastType.error,
-          );
+          setState(() => _dialogError = state.error);
           return;
         }
         if (state is ShpGoodsSubmittedState) {
@@ -862,6 +889,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         }
       },
       child: ZFormDialog(
+        errorMessage: _dialogError,
         title: isEdit
             ? '${tr.update.toUpperCase()} #$_editingId'
             : tr.goodsReceipt.toUpperCase(),
@@ -903,65 +931,77 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         ),
         child: Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Stack(
             children: [
-              AnimatedSize(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeInOut,
-                alignment: Alignment.topCenter,
-                child: _showFetchBar
-                    ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildIdBar(context, color, tr, isEdit),
-                    const SizedBox(height: 5),
-                  ],
-                )
-                    : const SizedBox.shrink(),
-              ),
-              _buildHeaderSection(context, color, textTheme),
-              const SizedBox(height: 12),
-              // ── Items table: header + rows share one parent width ─────
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildItemsHeader(context, color, textTheme),
-                    const SizedBox(height: 6),
-                    Expanded(
-                      child: _rows.isEmpty
-                          ? const Center(
-                        child: NoDataWidget(
-                          title: 'No items',
-                          message: 'Click "Add item" below to start.',
-                          enableAction: false,
-                        ),
-                      )
-                          : ListView.separated(
-                        controller: _scrollCtrl,
-                        itemCount: _rows.length,
-                        separatorBuilder: (_, _) =>
-                        const SizedBox(height: _Cols.colGap),
-                        itemBuilder: (context, index) =>
-                            _buildItemRow(context, index, color),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ZOutlineButton(
-                    icon: Icons.add,
-                    label: Text(tr.addItem),
-                    onPressed: () => _addRow(),
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeInOut,
+                    alignment: Alignment.topCenter,
+                    child: _showFetchBar
+                        ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildIdBar(context, color, tr, isEdit),
+                        const SizedBox(height: 5),
+                      ],
+                    )
+                        : const SizedBox.shrink(),
                   ),
+                  _buildHeaderSection(context, color, textTheme),
+                  const SizedBox(height: 12),
+                  // ── Items table: header + rows share one parent width ─────
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildItemsHeader(context, color, textTheme),
+                        const SizedBox(height: 6),
+                        Expanded(
+                          child: _rows.isEmpty
+                              ? const Center(
+                            child: NoDataWidget(
+                              title: 'No items',
+                              message: 'Click "Add item" below to start.',
+                              enableAction: false,
+                            ),
+                          )
+                              : ListView.separated(
+                            controller: _scrollCtrl,
+                            itemCount: _rows.length,
+                            separatorBuilder: (_, _) =>
+                            const SizedBox(height: _Cols.colGap),
+                            itemBuilder: (context, index) =>
+                                _buildItemRow(context, index, color),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      ZOutlineButton(
+                        icon: Icons.add,
+                        label: Text(tr.addItem),
+                        onPressed: () => _addRow(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _buildSummaryBar(context, color, textTheme),
                 ],
               ),
-              const SizedBox(height: 10),
-              _buildSummaryBar(context, color, textTheme),
+              // ── transparent loading overlay
+              if (_isFetching)
+                Positioned.fill(
+                  child: _LoadingOverlay(
+                    message: '${tr.loadingReceipt} #${_idCtrl.text}',
+                    color: color,
+                  ),
+                ),
             ],
           ),
         ),
@@ -1639,6 +1679,61 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: color.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+class _LoadingOverlay extends StatelessWidget {
+  const _LoadingOverlay({this.message, required this.color});
+  final String? message;
+  final ColorScheme color;
+
+  @override
+  Widget build(BuildContext context) {
+    return AbsorbPointer(
+      absorbing: true,
+      child: Container(
+        color: Colors.black.withValues(alpha: 0.25),
+        alignment: Alignment.center,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          decoration: BoxDecoration(
+            color: color.surface.withValues(alpha: 0.95),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: color.primary,
+                ),
+              ),
+              if (message != null) ...[
+                const SizedBox(height: 14),
+                Text(
+                  message!,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: color.onSurface,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

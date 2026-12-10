@@ -20,8 +20,7 @@ class ZFormDialog extends StatefulWidget {
   final EdgeInsetsGeometry? margin;
   final Widget? expandedHeader;
 
-  /// NEW — extra widgets rendered in the header row, LEFT of the close icon.
-  /// Use this for toggle buttons, pills, etc., without losing the close button.
+  /// Extra widgets rendered in the header row, LEFT of the close icon.
   final Widget? headerLeading;
 
   final String? errorMessage;
@@ -54,41 +53,11 @@ class ZFormDialog extends StatefulWidget {
 }
 
 class _ZFormDialogState extends State<ZFormDialog> {
-  Widget _buildErrorBanner(BuildContext context, String message) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(5, 4, 5, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: scheme.error.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.error_outline, size: 18, color: scheme.onErrorContainer),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w500,
-                color: scheme.onErrorContainer,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final busy = widget.isLoading;
     final canPress = widget.isButtonEnabled && !busy;
+    final hasError = widget.errorMessage != null && widget.errorMessage!.isNotEmpty;
 
     return StatefulBuilder(
       builder: (context, setState) {
@@ -149,10 +118,8 @@ class _ZFormDialogState extends State<ZFormDialog> {
                             child: widget.child,
                           ),
                         ),
-                        if (widget.errorMessage != null &&
-                            widget.errorMessage!.isNotEmpty)
-                          _buildErrorBanner(context, widget.errorMessage!),
-                        if (widget.isActionTrue) buildAction(context, canPress),
+                        if (widget.isActionTrue && !hasError)
+                          buildAction(context, canPress),
                       ],
                     ),
                   ),
@@ -211,6 +178,16 @@ class _ZFormDialogState extends State<ZFormDialog> {
   }
 
   Widget buildHeader(BuildContext context, bool canPress) {
+    final scheme = Theme.of(context).colorScheme;
+    final hasError =
+        widget.errorMessage != null && widget.errorMessage!.isNotEmpty;
+
+    // In error mode: swap icon + title, use error color.
+    final titleText = hasError ? widget.errorMessage! : widget.title.toUpperCase();
+    final titleColor = hasError ? scheme.error : scheme.secondary;
+    final leadingIcon = hasError ? Icons.error_outline_rounded : widget.icon;
+    final leadingIconColor = hasError ? scheme.error : scheme.secondary;
+
     return Container(
       margin: EdgeInsets.zero,
       padding: EdgeInsets.zero,
@@ -222,39 +199,41 @@ class _ZFormDialogState extends State<ZFormDialog> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 5.0, vertical: 5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      widget.icon != null ? Icon(
-                        widget.icon,
-                        color: Theme.of(context).colorScheme.secondary,
-                        size: 22,
-                      ) : const SizedBox(),
-                      widget.icon != null
-                          ? const SizedBox(width: 8)
-                          : const SizedBox(),
-                      Text(
-                        widget.title.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 16,
-                          letterSpacing: 0.5,
-                          color: Theme.of(context).colorScheme.secondary,
-                          fontWeight: FontWeight.bold,
+                // ── left: icon + title / error message ─────────────
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 5.0, vertical: 5),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (leadingIcon != null) ...[
+                          Icon(leadingIcon, color: leadingIconColor, size: 22),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          child: Text(
+                            titleText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: hasError ? 14 : 16,
+                              letterSpacing: 0.5,
+                              color: titleColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
 
-                // ── NEW: headerLeading slot + close button ──────────
+                // ── right: headerLeading (hidden on error) + close ─
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (widget.headerLeading != null)
+                    if (widget.headerLeading != null && !hasError)
                       Padding(
                         padding: const EdgeInsets.only(right: 4),
                         child: widget.headerLeading,

@@ -23,9 +23,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final loginData = LoginData.fromMap(session.loginData);
         emit(AuthenticatedState(loginData));
 
-        // ── Fetch the full profile immediately so `comLogo` (which was
-        //    trimmed from the session blob) comes back as a `data:` URL.
-        //    The widget renders the cached image from there.
         if (loginData.usrName != null) {
           add(RefreshProfileEvent(loginData.usrName!));
         }

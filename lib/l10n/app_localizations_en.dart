@@ -2592,4 +2592,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priority => 'Priority';
+
+  @override
+  String get loadingReceipt => 'Loading Receipt';
+
+  @override
+  String get onboard =>
+      'One of the item in this receiving is in a shipping & cannot be deleted.';
 }

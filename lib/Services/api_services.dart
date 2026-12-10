@@ -305,7 +305,7 @@ class ApiServices {
         queryParameters: queryParams,
         cancelToken: cancelToken,
         options: Options(
-          responseType: ResponseType.plain,
+          responseType: ResponseType.json,
           headers: headers ?? const {},
         ),
       );

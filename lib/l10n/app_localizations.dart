@@ -5109,6 +5109,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Priority'**
   String get priority;
+
+  /// No description provided for @loadingReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading Receipt'**
+  String get loadingReceipt;
+
+  /// No description provided for @onboard.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the item in this receiving is in a shipping & cannot be deleted.'**
+  String get onboard;
 }
 
 class _AppLocalizationsDelegate

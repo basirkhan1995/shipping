@@ -2581,4 +2581,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get priority => 'لومړیتوب';
+
+  @override
+  String get loadingReceipt => 'در حال باز کردن';
+
+  @override
+  String get onboard =>
+      'یکی از اجناس موجود در بل بارگیری شده است و قابل حذف نیست.';
 }
