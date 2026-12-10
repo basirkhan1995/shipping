@@ -2580,4 +2580,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get sku => 'کد محصول';
+
+  @override
+  String get priority => 'اولویت';
 }

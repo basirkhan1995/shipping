@@ -5103,6 +5103,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SKU'**
   String get sku;
+
+  /// No description provided for @priority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get priority;
 }
 
 class _AppLocalizationsDelegate

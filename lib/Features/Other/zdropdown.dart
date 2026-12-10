@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -21,6 +22,7 @@ class ZDropdown<T> extends StatefulWidget {
   final bool multiSelect;
 
   final Widget Function(T)? leadingBuilder;
+  final Widget Function(T)? itemBuilder;
   final String Function(T) itemLabel;
   final bool isLoading;
   final Widget? customTitle;
@@ -40,6 +42,7 @@ class ZDropdown<T> extends StatefulWidget {
     this.itemStyle,
     this.radius,
     this.leadingBuilder,
+    this.itemBuilder,
     this.disableAction = false,
     this.initialValue,
     this.isLoading = false,
@@ -53,6 +56,7 @@ class ZDropdown<T> extends StatefulWidget {
 class _ZDropdownState<T> extends State<ZDropdown<T>> {
   bool _isOpen = false;
   OverlayEntry? _overlayEntry;
+
   final GlobalKey _buttonKey = GlobalKey();
   final FocusNode _focusNode = FocusNode();
 
@@ -62,9 +66,13 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
   @override
   void initState() {
     super.initState();
+
     _selectedItem = widget.selectedItem;
-    _selectedItems =
-    widget.selectedItems != null ? List.from(widget.selectedItems!) : [];
+
+    _selectedItems = widget.selectedItems != null
+        ? List.from(widget.selectedItems!)
+        : [];
+
     _focusNode.addListener(_onFocusChange);
   }
 
@@ -78,7 +86,10 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
     if (_overlayEntry != null) {
       _overlayEntry!.remove();
       _overlayEntry = null;
-      setState(() => _isOpen = false);
+
+      if (mounted) {
+        setState(() => _isOpen = false);
+      }
     }
   }
 
@@ -86,13 +97,16 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
   void didUpdateWidget(covariant ZDropdown<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (!widget.multiSelect && widget.selectedItem != oldWidget.selectedItem) {
+    if (!widget.multiSelect &&
+        widget.selectedItem != oldWidget.selectedItem) {
       _selectedItem = widget.selectedItem;
     }
 
-    if (widget.multiSelect && widget.selectedItems != oldWidget.selectedItems) {
-      _selectedItems =
-      widget.selectedItems != null ? List.from(widget.selectedItems!) : [];
+    if (widget.multiSelect &&
+        widget.selectedItems != oldWidget.selectedItems) {
+      _selectedItems = widget.selectedItems != null
+          ? List.from(widget.selectedItems!)
+          : [];
     }
   }
 
@@ -110,10 +124,12 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
             ? _selectedItems.remove(item)
             : _selectedItems.add(item);
       });
+
       widget.onMultiSelectChanged?.call(_selectedItems);
       _refreshOverlay();
     } else {
       setState(() => _selectedItem = item);
+
       widget.onItemSelected(item);
       _removeOverlay();
     }
@@ -122,31 +138,50 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
   void _refreshOverlay() {
     if (_isOpen) {
       _removeOverlay();
+
       _overlayEntry = _createOverlayEntry(context);
       Overlay.of(context).insert(_overlayEntry!);
+
       setState(() => _isOpen = true);
     }
   }
 
   /// Builds the header label shown on the closed dropdown button.
-  /// - Multi-select: never dumps item labels; shows a localized count instead.
-  /// - Single-select: shows the selected item's label, else initialValue.
   String _buildDisplayText(AppLocalizations tr) {
     if (widget.multiSelect) {
       if (_selectedItems.isEmpty) {
         return widget.initialValue ?? '';
       }
+
       if (_selectedItems.length == widget.items.length &&
           widget.items.isNotEmpty) {
-        // Fully-selected → show "All" (localized)
         return tr.all;
       }
-      // ✅ Localized "Selected · N"
+
       return tr.selectedCount(_selectedItems.length);
     }
+
     return _selectedItem != null
         ? widget.itemLabel(_selectedItem as T)
         : widget.initialValue ?? '';
+  }
+
+  Widget _buildSelectedContent(String displayText) {
+    if (!widget.multiSelect &&
+        _selectedItem != null &&
+        widget.itemBuilder != null) {
+      return widget.itemBuilder!(_selectedItem as T);
+    }
+
+    return Text(
+      displayText,
+      overflow: TextOverflow.ellipsis,
+      style: widget.itemStyle ??
+          Theme.of(context)
+              .textTheme
+              .titleSmall
+              ?.copyWith(fontSize: 14),
+    );
   }
 
   @override
@@ -162,9 +197,10 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
         children: [
           if (widget.customTitle != null)
             widget.customTitle!
-          else if (widget.title != null && widget.title!.isNotEmpty) ...[
+          else if (widget.title != null &&
+              widget.title!.isNotEmpty) ...[
             Text(
-              widget.title ?? "",
+              widget.title ?? '',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 fontSize: 12,
                 color: Theme.of(context).colorScheme.outline,
@@ -172,16 +208,19 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
             ),
             const SizedBox(height: 4),
           ],
+
           GestureDetector(
             onTap: widget.disableAction || widget.isLoading
                 ? null
                 : () {
               _focusNode.requestFocus();
+
               if (_isOpen) {
                 _removeOverlay();
               } else {
                 _overlayEntry = _createOverlayEntry(context);
                 Overlay.of(context).insert(_overlayEntry!);
+
                 setState(() => _isOpen = true);
               }
             },
@@ -190,27 +229,25 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
               height: widget.height ?? 40,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(widget.radius ?? 4),
+                borderRadius:
+                BorderRadius.circular(widget.radius ?? 4),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.outline.withAlpha(80),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .outline
+                      .withAlpha(80),
                 ),
               ),
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      displayText,
-                      overflow: TextOverflow.ellipsis,
-                      style: widget.itemStyle ??
-                          Theme.of(context)
-                              .textTheme
-                              .titleSmall
-                              ?.copyWith(fontSize: 14),
-                    ),
+                    child: _buildSelectedContent(displayText),
                   ),
-                  Icon(_isOpen
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down),
+                  Icon(
+                    _isOpen
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                  ),
                 ],
               ),
             ),
@@ -223,6 +260,7 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
   OverlayEntry _createOverlayEntry(BuildContext context) {
     final renderBox =
     _buttonKey.currentContext!.findRenderObject() as RenderBox;
+
     final offset = renderBox.localToGlobal(Offset.zero);
     final color = Theme.of(context).colorScheme;
     final tr = AppLocalizations.of(context)!;
@@ -245,7 +283,8 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
             width: renderBox.size.width,
             child: Material(
               elevation: 2,
-              borderRadius: BorderRadius.circular(widget.radius ?? 4),
+              borderRadius:
+              BorderRadius.circular(widget.radius ?? 4),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: widget.maxDropdownHeight ?? 300,
@@ -253,10 +292,12 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: color.surface,
-                    borderRadius: BorderRadius.circular(widget.radius ?? 4),
+                    borderRadius:
+                    BorderRadius.circular(widget.radius ?? 4),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(widget.radius ?? 4),
+                    borderRadius:
+                    BorderRadius.circular(widget.radius ?? 4),
                     child: SingleChildScrollView(
                       padding: EdgeInsets.zero,
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -264,27 +305,36 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (widget.multiSelect && widget.items.isNotEmpty)
+                          // Select All
+                          if (widget.multiSelect &&
+                              widget.items.isNotEmpty)
                             InkWell(
                               onTap: () {
                                 final allSelected =
-                                    _selectedItems.length == widget.items.length;
+                                    _selectedItems.length ==
+                                        widget.items.length;
+
                                 setState(() {
                                   _selectedItems = allSelected
                                       ? []
                                       : List.from(widget.items);
                                 });
+
                                 widget.onMultiSelectChanged
                                     ?.call(_selectedItems);
+
                                 _refreshOverlay();
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 8),
+                                  horizontal: 8,
+                                  vertical: 8,
+                                ),
                                 decoration: BoxDecoration(
                                   border: Border(
                                     bottom: BorderSide(
-                                      color: color.outline.withAlpha(30),
+                                      color:
+                                      color.outline.withAlpha(30),
                                     ),
                                   ),
                                 ),
@@ -294,41 +344,52 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
                                       width: 24,
                                       height: 24,
                                       child: Checkbox(
-                                        value: _selectedItems.length ==
+                                        value:
+                                        _selectedItems.length ==
                                             widget.items.length &&
                                             widget.items.isNotEmpty,
                                         onChanged: (_) {},
-                                        visualDensity: VisualDensity.compact,
+                                        visualDensity:
+                                        VisualDensity.compact,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
                                       tr.selectAll,
-                                      style: const TextStyle(fontSize: 13),
+                                      style:
+                                      const TextStyle(fontSize: 13),
                                     ),
                                   ],
                                 ),
                               ),
                             ),
+
+                          // Dropdown items
                           ...widget.items.asMap().entries.map((entry) {
                             final index = entry.key;
                             final item = entry.value;
+
                             final isSelected = widget.multiSelect
                                 ? _selectedItems.contains(item)
                                 : item == _selectedItem;
+
                             return InkWell(
                               onTap: () => _onItemTapped(item),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 8),
+                                  horizontal: 8,
+                                  vertical: 8,
+                                ),
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? color.primary.withAlpha(15)
                                       : null,
-                                  border: index < widget.items.length - 1
+                                  border: index <
+                                      widget.items.length - 1
                                       ? Border(
                                     bottom: BorderSide(
-                                      color: color.outline.withAlpha(20),
+                                      color: color.outline
+                                          .withAlpha(20),
                                     ),
                                   )
                                       : null,
@@ -343,27 +404,37 @@ class _ZDropdownState<T> extends State<ZDropdown<T>> {
                                           value: isSelected,
                                           onChanged: (_) =>
                                               _onItemTapped(item),
-                                          visualDensity: VisualDensity.compact,
+                                          visualDensity:
+                                          VisualDensity.compact,
                                         ),
                                       ),
+
                                     if (widget.leadingBuilder != null)
                                       widget.leadingBuilder!(item),
-                                    if (widget.multiSelect) ...[
+
+                                    if (widget.multiSelect)
                                       const SizedBox(width: 8),
-                                    ],
+
                                     Expanded(
-                                      child: Text(
+                                      child: widget.itemBuilder != null
+                                          ? widget.itemBuilder!(item)
+                                          : Text(
                                         widget.itemLabel(item),
                                         style: TextStyle(
                                           fontSize: 13,
-                                          fontWeight: isSelected &&
-                                              !widget.multiSelect
+                                          fontWeight:
+                                          isSelected &&
+                                              !widget
+                                                  .multiSelect
                                               ? FontWeight.w500
-                                              : FontWeight.normal,
+                                              : FontWeight
+                                              .normal,
                                         ),
                                       ),
                                     ),
-                                    if (isSelected && !widget.multiSelect)
+
+                                    if (isSelected &&
+                                        !widget.multiSelect)
                                       Icon(
                                         Icons.check,
                                         size: 16,

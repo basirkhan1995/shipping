@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/PrintSettings/report_model.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/features/rate_type_drop.dart';
-
 import '../../../../../../../Features/Date/shamsi_converter.dart';
 import '../../../../../../../Features/Date/z_datefield.dart';
 import '../../../../../../../Features/Other/form_dialog.dart';
@@ -24,6 +23,7 @@ import '../../../../Stakeholder/bloc/stakeholder_bloc.dart';
 import '../../../../Stakeholder/model/stk_model.dart';
 import '../PDF/goods_receipt_pdf.dart';
 import '../bloc/shp_goods_bloc.dart';
+import '../features/priority.dart';
 import '../model/shp_goods_model.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -33,20 +33,20 @@ class _Cols {
   _Cols._();
 
   static const double index       = 30;
-  static const double unit        = 60;
-  static const double qty         = 60;
-  static const double qtyPcs      = 60;
-  static const double length      = 60;
-  static const double width       = 60;
-  static const double height      = 60;
+  static const double unit        = 55;
+  static const double qty         = 55;
+  static const double qtyPcs      = 55;
+  static const double length      = 55;
+  static const double width       = 55;
+  static const double height      = 55;
   static const double cbm         = 80;
   static const double weight      = 80;
   static const double totalWeight = 80;
   static const double weightAvg   = 80;
   static const double rateType    = 100;
   static const double rate        = 80;
-  static const double totalRent   = 90;
-  static const double remove      = 40;
+  static const double priority   = 80;
+  static const double remove      = 35;
   static const int nameFlex = 3;
   static const double colGap    = 4;
   static const double tableHPad = 8;
@@ -85,6 +85,7 @@ class _ItemRowControllers {
   final TextEditingController qty;
   final TextEditingController qtyPerPiece;
   final TextEditingController rate;
+  int priority = 0;
 
   /// 'CBM' | 'WEIGHT' — mutable; may be auto-flipped by _recompute().
   String rateType;
@@ -115,6 +116,7 @@ class _ItemRowControllers {
         weight = TextEditingController(),
         rate = TextEditingController(),
         rateType = 'CBM',
+        priority = 0,
         qty = TextEditingController(text: '1'),
         qtyPerPiece = TextEditingController(text: '1'),
         cbm = TextEditingController(text: '0.000'),
@@ -146,8 +148,8 @@ class _ItemRowControllers {
     r.width.text = _num(it.itemWidth);
     r.weight.text = _num(it.itemWeight);
     r.qty.text = '${it.itemQty}';
+    r.priority = it.priority;
     r.qtyPerPiece.text = '${it.itemQtyPerPeice}';
-    // Fetched rows treat the stored rateType as truth; don't auto-flip.
     r.rateType = 'CBM';
     r.rateTypeManuallySet = true;
     r._recompute();
@@ -172,12 +174,9 @@ class _ItemRowControllers {
     cbm.text = rowCbm.toStringAsFixed(3);
     totalWeight.text = rowTotalWeight.toStringAsFixed(2);
 
-    // weightAverage = total weight / total cbm (guarded)
     final avg = rowCbm > 0 ? rowTotalWeight / rowCbm : 0.0;
     weightAvg.text = avg.toStringAsFixed(2);
 
-    // Auto-pick rate type from average weight, but only until the user
-    // manually changes it.
     if (!rateTypeManuallySet) {
       rateType = avg >= 1000 ? 'WEIGHT' : 'CBM';
     }
@@ -233,6 +232,7 @@ class _ItemRowControllers {
       itemDescription: '',
       rate: rate.text,
       rateType: rateType,
+      priority: priority,
       itemUnit: unit.text.trim().isEmpty ? 'Pcs' : unit.text.trim(),
       itemLength: num.tryParse(length.text.trim()) ?? 0,
       itemHeight: num.tryParse(height.text.trim()) ?? 0,
@@ -388,6 +388,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         r.qtyPerPiece.text = '1';
         r.rate.clear();
         r.rateType = 'CBM';
+        r.priority = 0;
         r.rateTypeManuallySet = false;
         r.itemId = null;
         r._recompute();
@@ -503,8 +504,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       return;
     }
 
-    final items =
-    _rows.map((r) => r.toRequest()).whereType<ItemRequest>().toList();
+    final items = _rows.map((r) => r.toRequest()).whereType<ItemRequest>().toList();
 
     if (items.isEmpty) {
       ToastManager.show(
@@ -600,6 +600,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       final perUnitCbm = (l * w * h) / 1000000;
       final rowCbm = perUnitCbm * q;
 
+
       final src = findFetched(r.itemId);
 
       items.add(GoodsItemModel(
@@ -610,6 +611,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
         itemLength: l,
         itemHeight: h,
         itemWidth: w,
+        priority: r.priority,
         itemWeight: wt,
         itemCategory: src?.itemCategory ?? '1',
         itemQty: q,
@@ -1003,11 +1005,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   // ── Header ─────────────────────────────────────────────────────────────
-  Widget _buildHeaderSection(
-      BuildContext context,
-      ColorScheme color,
-      TextTheme textTheme,
-      ) {
+  Widget _buildHeaderSection(BuildContext context, ColorScheme color, TextTheme textTheme) {
     final tr = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1143,7 +1141,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           maxLength: 200,
           showClearButton: true,
           onFieldSubmitted: (_) => _focusFirstItem(),
-        ),
+        )
       ],
     );
   }
@@ -1221,8 +1219,8 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             child: Text(tr.agreedRate.toUpperCase(), style: style),
           ),
           SizedBox(
-            width: _Cols.totalRent,
-            child: Text(tr.totalRent.toUpperCase(), style: style),
+            width: _Cols.priority,
+            child: Text(tr.priority.toUpperCase(), style: style),
           ),
           const SizedBox(width: _Cols.remove),
         ],
@@ -1234,7 +1232,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   Widget _buildItemRow(BuildContext context, int index, ColorScheme color) {
     final row = _rows[index];
     final tr = AppLocalizations.of(context)!;
-
+    int priority = 0;
     return Container(
       key: ValueKey(row.rowId),
       decoration: BoxDecoration(
@@ -1423,16 +1421,18 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
             ),
           ),
           SizedBox(
-            width: _Cols.totalRent,
-            child: _readOnlyField(
-              controller: row.totalRent,
-              color: color,
-              hint: '0.00',
+            width: _Cols.priority,
+            child: PriorityDropdown(
+              value: priority,
+              onChanged: (value) {
+                priority = value ?? 1;
+              },
             ),
           ),
           SizedBox(
             width: _Cols.remove,
             child: IconButton(
+              padding: EdgeInsets.zero,
               tooltip: 'Remove',
               icon: Icon(Icons.delete_outline, size: 18, color: color.error),
               onPressed: () => _removeRow(index),

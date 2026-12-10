@@ -31,10 +31,7 @@ class ZTextFieldEntitled extends StatelessWidget {
   final bool autoFocus;
   final int? maxLength;
   final List<TextInputFormatter>? inputFormat;
-
-  /// ✅ ONLY ADD THIS
   final List<String>? suggestions;
-
   const ZTextFieldEntitled({
     super.key,
     required this.title,
@@ -136,10 +133,7 @@ class ZTextFieldEntitled extends StatelessWidget {
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(3),
                 borderSide: BorderSide(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .secondary
-                      .withValues(alpha: .3),
+                  color: Theme.of(context).colorScheme.secondary.withValues(alpha: .3),
                 ),
               ),
               focusedBorder: OutlineInputBorder(
@@ -169,7 +163,7 @@ class ZTextFieldEntitled extends StatelessWidget {
               isDense: compactMode ?? true,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 5,
-                vertical: vertical ?? 12.0,
+                vertical: vertical ?? 13.0,
               ),
             ),
           );

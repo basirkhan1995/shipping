@@ -846,5 +846,6 @@
   "rateType": "Rate Type",
   "agreedRate": "Rate",
   "itemAlreadyExists": "This Item is already in the invoice, do you wanna add it again.",
-  "sku": "SKU"
+  "sku": "SKU",
+  "priority": "Priority"
 }

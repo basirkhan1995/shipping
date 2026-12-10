@@ -57,10 +57,7 @@ class GoodsModel extends Equatable {
     entryDate: entryDate ?? this.entryDate,
     items: items ?? this.items,
   );
-
-  static int _int(dynamic v) =>
-      v is int ? v : int.tryParse(v?.toString() ?? '') ?? 0;
-
+  static int _int(dynamic v) => v is int ? v : int.tryParse(v?.toString() ?? '') ?? 0;
   @override
   List<Object?> get props => [
     receivingNo, perID, fullName, stgId, customerCode,
@@ -84,6 +81,7 @@ class GoodsItemModel extends Equatable {
   final String cbm;
   final String totalCBM;
   final String status;
+  final int priority;
 
   const GoodsItemModel({
     required this.itemID,
@@ -100,6 +98,7 @@ class GoodsItemModel extends Equatable {
     required this.cbm,
     required this.totalCBM,
     required this.status,
+    required this.priority,
   });
 
   factory GoodsItemModel.fromJson(Map<String, dynamic> json) => GoodsItemModel(
@@ -117,6 +116,7 @@ class GoodsItemModel extends Equatable {
     cbm: json['CBM']?.toString() ?? '0.000',
     totalCBM: json['totalCBM']?.toString() ?? '0.000',
     status: json['Status']?.toString() ?? '',
+    priority: json['itemShpPriority']
   );
 
   static double _dbl(dynamic v) =>
@@ -126,7 +126,7 @@ class GoodsItemModel extends Equatable {
   List<Object?> get props => [
     itemID, itemName, itemDescription, itemUnit,
     itemLength, itemHeight, itemWidth, itemWeight,
-    itemCategory, itemQty, itemQtyPerPeice, cbm, totalCBM, status,
+    itemCategory, itemQty, itemQtyPerPeice, cbm, totalCBM, status, priority
   ];
 }
 
@@ -142,6 +142,7 @@ class ItemRequest {
   final num itemWeight;
   final int itemCategory;
   final int itemQty;
+  final int priority;
   final int itemQtyPerPeice;
   final String itemStatus;
   final String rate;
@@ -161,6 +162,7 @@ class ItemRequest {
     required this.itemQtyPerPeice,
     required this.itemStatus,
     required this.rate,
+    this.priority = 0,
     required this.rateType,
   });
 
@@ -178,6 +180,7 @@ class ItemRequest {
     'itemQtyPerPeice': itemQtyPerPeice,
     'itemStatus': itemStatus,
     'price': rate,
+    'itemShpPriority': priority,
     'weightCBM': rateType
   };
 }

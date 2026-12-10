@@ -2589,4 +2589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sku => 'SKU';
+
+  @override
+  String get priority => 'Priority';
 }
