@@ -67,8 +67,7 @@ class ShipmentHeaderModel {
       shpPortName: json['shpPortName']?.toString() ?? '',
       shpContainerNo: json['shpContainerNo']?.toString() ?? '',
       shpSequenceNo: json['shpSequenceNo']?.toString() ?? '',
-      shpLoadingDate:
-      _parseDate(json['shpLoadingDate']) ?? DateTime.now(),
+      shpLoadingDate: _parseDate(json['shpLoadingDate']) ?? DateTime.now(),
       shpUnloadingDate: _parseDate(json['shpUnloadingDate']),
       shpDescription: json['shpDescription']?.toString() ?? '',
       shpEntryDate: json['shpEntryDate']?.toString() ?? '',
@@ -198,8 +197,8 @@ class ShipmentItemModel {
       unitCBM: _toDouble(json['unitCBM']),
       totalCBM: _toDouble(json['totalCBM']),
 
-      ratePerWeight: _toDouble(json['shiTotalWeightPrice']),
-      ratePerCbm: _toDouble(json['shiTotalCBMPrice']),
+      ratePerWeight: _toDouble(json['shiWeightPrice']),
+      ratePerCbm: _toDouble(json['shiCBMPrice']),
       extraCharges: _toDouble(json['shiExtraCharges']),
       itemRent: _toDouble(json['totalRent']),
 
