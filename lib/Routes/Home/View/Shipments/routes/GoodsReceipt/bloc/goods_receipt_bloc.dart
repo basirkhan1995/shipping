@@ -1,26 +1,25 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/goods_rece_model.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/shp_goods_model.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/model/storage_items_model.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/model/goods_rece_model.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/model/shp_goods_model.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/model/storage_items_model.dart';
 import 'package:shipping/Services/repository.dart';
 
 import '../../../../../../../Services/localization_services.dart';
 
-part 'shp_goods_event.dart';
-part 'shp_goods_state.dart';
+part 'goods_receipt_event.dart';
+part 'goods_receipt_state.dart';
 
-class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
+class GoodsReceiptBloc extends Bloc<GoodsReceiptEvent, GoodsReceiptState> {
   final Repositories repo;
 
-  ShpGoodsBloc(this.repo) : super(ShpGoodsInitial()) {
+  GoodsReceiptBloc(this.repo) : super(GoodsReceiptInitial()) {
     on<LoadGoodsEvent>(_onLoad);
     on<FetchGoodsByIdEvent>(_onFetchById);
     on<AddGoodsEvent>(_onAdd);
     on<UpdateGoodsEvent>(_onUpdate);
     on<DeleteGoodsEvent>(_onDelete);
-    on<LoadStorageItemsEvent>(_onFetchStorageItems);
   }
 
   bool _ok(Map<String, dynamic> res) =>
@@ -28,19 +27,8 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
           res['status'] == 'success' ||
           res['msg'] == 'success';
 
-
-  Future<void> _onFetchStorageItems(LoadStorageItemsEvent e, Emitter<ShpGoodsState> emit) async {
-    emit(StorageItemsLoadingState());
-    try {
-      final g = await repo.getStorageItems(input: e.input);
-      emit(StorageItemsLoadedState(g));
-    } catch (err) {
-      emit(ShpGoodsErrorState(err.toString()));
-    }
-  }
-
   // ── List ────────────────────────────────────────────────────────────────
-  Future<void> _onLoad(LoadGoodsEvent _, Emitter<ShpGoodsState> emit) async {
+  Future<void> _onLoad(LoadGoodsEvent _, Emitter<GoodsReceiptState> emit) async {
     emit(ShpGoodsReceivingLoadingState());
     try {
       final list = await repo.getAllGoods();
@@ -52,7 +40,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
 
   // ── Fetch single ────────────────────────────────────────────────────────
   Future<void> _onFetchById(
-      FetchGoodsByIdEvent e, Emitter<ShpGoodsState> emit) async {
+      FetchGoodsByIdEvent e, Emitter<GoodsReceiptState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
       final g = await repo.getGoodsById(e.id);
@@ -67,7 +55,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
   }
 
   // ── Add ─────────────────────────────────────────────────────────────────
-  Future<void> _onAdd(AddGoodsEvent e, Emitter<ShpGoodsState> emit) async {
+  Future<void> _onAdd(AddGoodsEvent e, Emitter<GoodsReceiptState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
       final res = await repo.addGoods(newItem: e.request);
@@ -95,7 +83,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
   }
 
   // ── Update ──────────────────────────────────────────────────────────────
-  Future<void> _onUpdate(UpdateGoodsEvent e, Emitter<ShpGoodsState> emit) async {
+  Future<void> _onUpdate(UpdateGoodsEvent e, Emitter<GoodsReceiptState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
       final res = await repo.updateGoods(newItem: e.request);
@@ -123,7 +111,7 @@ class ShpGoodsBloc extends Bloc<ShpGoodsEvent, ShpGoodsState> {
   }
 
   // ── Delete ──────────────────────────────────────────────────────────────
-  Future<void> _onDelete(DeleteGoodsEvent e, Emitter<ShpGoodsState> emit) async {
+  Future<void> _onDelete(DeleteGoodsEvent e, Emitter<GoodsReceiptState> emit) async {
 
     final tr = localizationService.loc;
     debugPrint('tr.onboard = "${tr.onboard}"');   // ← add this

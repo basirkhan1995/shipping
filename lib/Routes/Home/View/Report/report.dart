@@ -9,7 +9,7 @@ import 'package:shipping/Routes/Home/View/Report/Inventory/Cardx/Ui/cardx.dart';
 import 'package:shipping/Routes/Home/View/Report/Inventory/OrdersReport/Ui/order_report.dart';
 import 'package:shipping/Routes/Home/View/Report/Inventory/StockAvailability/product_report.dart';
 import 'package:shipping/Routes/Home/View/Report/Shipping/ContainerInvoices/container_invoices.dart';
-import 'package:shipping/Routes/Home/View/Report/StorageItemsReport/storage_items_report.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/storage_goods.dart';
 import 'package:shipping/Routes/Home/View/Report/TrialBalance/trial_balance.dart';
 import 'package:shipping/Routes/Home/View/Report/AllTransactions/txn_report.dart';
 import 'package:shipping/Routes/Home/View/Report/UserLog/user_log_report.dart';

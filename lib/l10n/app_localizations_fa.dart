@@ -2473,7 +2473,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get printContainer => 'چاپ کانتینر';
 
   @override
-  String get goodsReceipt => 'تسلیمی اجناس';
+  String get goodsReceipt => 'رسید انبار';
 
   @override
   String get referralCode => 'کد نمبر';
@@ -2590,4 +2590,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get onboard =>
       'یکی از اجناس موجود در بل بارگیری شده است و قابل حذف نیست.';
+
+  @override
+  String get goods => 'کالا ها';
+
+  @override
+  String get goodsHint => 'لیست اجناس موجود برای بارگیری';
 }

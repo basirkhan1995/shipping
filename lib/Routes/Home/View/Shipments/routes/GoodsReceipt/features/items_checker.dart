@@ -6,8 +6,8 @@ import 'package:shipping/Features/Widgets/extensions.dart';
 import 'package:shipping/Features/Widgets/search_field.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/l10n/app_localizations.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/bloc/shp_goods_bloc.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/model/storage_items_model.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/bloc/goods_receipt_bloc.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/model/storage_items_model.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public entry points
@@ -91,19 +91,19 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
   void _loadAll() {
     if (!mounted) return;
     setState(() => _isFetching = true);
-    context.read<ShpGoodsBloc>().add(const LoadStorageItemsEvent());
+    context.read<GoodsReceiptBloc>().add(const LoadStorageItemsEvent());
   }
 
   void _searchFor(String q) {
     if (!mounted) return;
     setState(() => _isFetching = true);
-    context.read<ShpGoodsBloc>().add(LoadStorageItemsEvent(input: q));
+    context.read<GoodsReceiptBloc>().add(LoadStorageItemsEvent(input: q));
   }
 
   void _loadById(String input) {
     if (!mounted) return;
     setState(() => _isFetching = true);
-    context.read<ShpGoodsBloc>().add(LoadStorageItemsEvent(input: input));
+    context.read<GoodsReceiptBloc>().add(LoadStorageItemsEvent(input: input));
   }
 
   void _onQueryChanged() {
@@ -194,7 +194,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
       child: SizedBox(
         width: panelW,
         height: panelH,
-        child: BlocListener<ShpGoodsBloc, ShpGoodsState>(
+        child: BlocListener<GoodsReceiptBloc, GoodsReceiptState>(
           listenWhen: (_, s) =>
           s is StorageItemsLoadedState || s is ShpGoodsErrorState,
           listener: (context, s) {
@@ -217,7 +217,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
               setState(() => _isFetching = false);
             }
           },
-          child: BlocBuilder<ShpGoodsBloc, ShpGoodsState>(
+          child: BlocBuilder<GoodsReceiptBloc, GoodsReceiptState>(
             builder: (context, state) {
               final blocLoading = state is StorageItemsLoadingState;
               final loading = blocLoading || _isFetching;

@@ -5,13 +5,13 @@ import 'package:shipping/Features/Widgets/no_data_widget.dart';
 import 'package:shipping/Features/Widgets/search_field.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/model/goods_rece_model.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/view/shp_goods_form.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/model/goods_rece_model.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/view/goods_receipt_form.dart';
 import 'package:shipping/l10n/app_localizations.dart';
-import '../bloc/shp_goods_bloc.dart';
+import '../bloc/goods_receipt_bloc.dart';
 
-class ShpGoodsView extends StatelessWidget {
-  const ShpGoodsView({super.key});
+class GoodsReceiptView extends StatelessWidget {
+  const GoodsReceiptView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +31,7 @@ void _openAddForm(BuildContext context) {
     context: context,
     barrierDismissible: false,
     builder: (_) => BlocProvider.value(
-      value: context.read<ShpGoodsBloc>(),
+      value: context.read<GoodsReceiptBloc>(),
       child: const ShpGoodsForm(),
     ),
   );
@@ -42,7 +42,7 @@ void _openEditForm(BuildContext context, int receivingNo) {
     context: context,
     barrierDismissible: false,
     builder: (_) => BlocProvider.value(
-      value: context.read<ShpGoodsBloc>(),
+      value: context.read<GoodsReceiptBloc>(),
       child: ShpGoodsForm(initialId: receivingNo),
     ),
   );
@@ -117,20 +117,20 @@ class _MobileListBodyState extends State<_MobileListBody> {
   }
 
   void _reload() =>
-      context.read<ShpGoodsBloc>().add(const LoadGoodsEvent());
+      context.read<GoodsReceiptBloc>().add(const LoadGoodsEvent());
 
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme;
 
-    return BlocConsumer<ShpGoodsBloc, ShpGoodsState>(
+    return BlocConsumer<GoodsReceiptBloc, GoodsReceiptState>(
       listener: (context, state) {
         if (state is ShpGoodsReceivingLoadedState) {
           _cache = state.receiving;
         }
       },
       builder: (context, state) {
-        if (state is ShpGoodsInitial ||
+        if (state is GoodsReceiptInitial ||
             state is ShpGoodsReceivingLoadingState) {
           return Center(
             child: UniversalShimmer.dataList(
@@ -235,7 +235,7 @@ class _DesktopViewState extends State<_DesktopView> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<ShpGoodsBloc>().add(const LoadGoodsEvent());
+        context.read<GoodsReceiptBloc>().add(const LoadGoodsEvent());
       }
     });
   }
@@ -246,7 +246,7 @@ class _DesktopViewState extends State<_DesktopView> {
     super.dispose();
   }
 
-  void _reload() => context.read<ShpGoodsBloc>().add(const LoadGoodsEvent());
+  void _reload() => context.read<GoodsReceiptBloc>().add(const LoadGoodsEvent());
 
   @override
   Widget build(BuildContext context) {
@@ -268,7 +268,7 @@ class _DesktopViewState extends State<_DesktopView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tr.items.toUpperCase(),
+                      tr.goodsReceipt.toUpperCase(),
                       style: textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                         letterSpacing: 1,
@@ -371,14 +371,14 @@ class _DesktopViewState extends State<_DesktopView> {
   }
 
   Widget _buildBody(ColorScheme color) {
-    return BlocConsumer<ShpGoodsBloc, ShpGoodsState>(
+    return BlocConsumer<GoodsReceiptBloc, GoodsReceiptState>(
       listener: (context, state) {
         if (state is ShpGoodsReceivingLoadedState) {
           _cache = state.receiving;
         }
       },
       builder: (context, state) {
-        if (state is ShpGoodsInitial ||
+        if (state is GoodsReceiptInitial ||
             state is ShpGoodsReceivingLoadingState) {
           return Center(
             child: UniversalShimmer.dataList(

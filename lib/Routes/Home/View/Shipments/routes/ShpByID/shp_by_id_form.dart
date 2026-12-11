@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Widgets/ztextfield.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/bloc/storage_items_bloc.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/bloc/storage_items_bloc.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 import '../../../../../../Features/Other/form_dialog.dart';
 import '../../../../../../Features/Other/generic_textfield.dart';
@@ -12,7 +12,7 @@ import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
 import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_event.dart';
 import '../../../Stakeholder/View/StkAccount/bloc/stk_accounts_state.dart';
 import '../../../Stakeholder/model/stk_model.dart';
-import '../StorageItems/storage_items_field.dart';
+import '../StorageGoods/storage_goods_field.dart';
 import 'bloc/shp_by_id_bloc.dart';
 import 'model/shp_details_model.dart';
 

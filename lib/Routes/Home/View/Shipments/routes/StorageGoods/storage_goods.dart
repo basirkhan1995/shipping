@@ -7,10 +7,10 @@ import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/search_field.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
 import 'package:shipping/l10n/app_localizations.dart';
-import '../../Shipments/routes/StorageItems/model/storage_items_model.dart';
-import '../../Shipments/routes/StorageItems/bloc/storage_items_bloc.dart';
-import '../../Shipments/routes/StorageItems/bloc/storage_items_event.dart';
-import '../../Shipments/routes/StorageItems/bloc/storage_items_state.dart';
+import 'model/storage_items_model.dart';
+import 'bloc/storage_items_bloc.dart';
+import 'bloc/storage_items_event.dart';
+import 'bloc/storage_items_state.dart';
 
 class StorageItemsReportView extends StatelessWidget {
   const StorageItemsReportView({super.key});
@@ -26,11 +26,10 @@ class _DesktopView extends StatefulWidget {
   State<_DesktopView> createState() => _DesktopViewState();
 }
 
-// Column widths — one place, used by header and row.
 class _W {
   static const receipt = 100.0;
   static const referral = 150.0;
-  static const customer = 180.0; // fullName
+  static const customer = 180.0;
   static const storage = 110.0;
   static const qty = 60.0;
   static const unit = 60.0;
@@ -131,42 +130,58 @@ class _DesktopViewState extends State<_DesktopView> {
 
     return Scaffold(
       backgroundColor: color.surface,
-      appBar: AppBar(
-        elevation: 0,
-        titleSpacing: 0,
-        title: Text(
-          tr.storageItems,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        actionsPadding: const EdgeInsets.all(8),
-        actions: [
-          if (_hasActiveFilters)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: _PillButton(
-                icon: Icons.filter_alt_off_outlined,
-                label: tr.clearFilters,
-                onPressed: _clearFilters,
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: _PillButton(
-              icon: Icons.refresh,
-              label: tr.refresh,
-              tooltip: 'Refresh (Ctrl+R)',
-              onPressed: () => context
-                  .read<StorageItemsBloc>()
-                  .add(const RefreshStorageItemsEvent()),
-            ),
-          ),
-        ],
-      ),
       body: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2.0,vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tr.goods.toUpperCase(),
+                          style: const TextStyle(
+                              fontSize: 20,
+                              letterSpacing: 0.5,
+                              fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          tr.goodsHint.toUpperCase(),
+                          style: const TextStyle(
+                              fontSize: 11,
+                              letterSpacing: 0.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      if (_hasActiveFilters)...[
+                        _PillButton(
+                          icon: Icons.filter_alt_off_outlined,
+                          label: tr.clearFilters,
+                          status: true,
+                          onPressed: _clearFilters,
+                        ),
+                        SizedBox(width: 5),
+                      ],
+                      _PillButton(
+                        icon: Icons.refresh,
+                        label: tr.refresh,
+                        onPressed: () => context
+                            .read<StorageItemsBloc>()
+                            .add(const RefreshStorageItemsEvent()),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
             _buildFilterRow(color, textTheme),
             const SizedBox(height: 10),
             _buildSummaryStrip(color, textTheme),
@@ -774,67 +789,26 @@ class _StorageItemRow extends StatelessWidget {
   }
 }
 
-// ── SHARED PILL BUTTON ─────────────────────────────────────────────
-class _PillButton extends StatefulWidget {
+class _PillButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final String? tooltip;
   final VoidCallback onPressed;
+  final bool status;
 
   const _PillButton({
     required this.icon,
     required this.label,
     required this.onPressed,
-    this.tooltip,
+    this.status = false,
   });
 
   @override
-  State<_PillButton> createState() => _PillButtonState();
-}
-
-class _PillButtonState extends State<_PillButton> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    final button = InkWell(
-      onTap: widget.onPressed,
-      onHover: (v) => setState(() => _hover = v),
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        height: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: _hover
-              ? color.primary.withValues(alpha: .08)
-              : color.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(20),
-          border:
-          Border.all(color: color.outlineVariant.withValues(alpha: .3)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(widget.icon, size: 16, color: color.primary),
-            const SizedBox(width: 6),
-            Text(
-              widget.label,
-              style: textTheme.labelMedium?.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: color.onSurface,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return ZOutlineButton(
+      icon: icon,
+      isActive: status,
+      onPressed: onPressed,
+      label: Text(label),
     );
-
-    if (widget.tooltip == null) return button;
-    return Tooltip(message: widget.tooltip!, child: button);
   }
 }

@@ -5121,6 +5121,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One of the item in this receiving is in a shipping & cannot be deleted.'**
   String get onboard;
+
+  /// No description provided for @goods.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods'**
+  String get goods;
+
+  /// No description provided for @goodsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Items list for shipping with quantity and condition'**
+  String get goodsHint;
 }
 
 class _AppLocalizationsDelegate

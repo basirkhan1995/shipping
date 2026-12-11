@@ -2599,4 +2599,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboard =>
       'One of the item in this receiving is in a shipping & cannot be deleted.';
+
+  @override
+  String get goods => 'Goods';
+
+  @override
+  String get goodsHint => 'Items list for shipping with quantity and condition';
 }

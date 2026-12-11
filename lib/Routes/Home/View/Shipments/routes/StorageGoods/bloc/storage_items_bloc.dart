@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dio/dio.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/bloc/storage_items_event.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/StorageItems/bloc/storage_items_state.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/bloc/storage_items_event.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/bloc/storage_items_state.dart';
 import 'package:shipping/Services/repository.dart';
 
 import '../model/storage_items_model.dart';

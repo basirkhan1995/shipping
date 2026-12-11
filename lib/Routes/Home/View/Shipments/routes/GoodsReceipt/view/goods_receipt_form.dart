@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/PrintSettings/report_model.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/features/rate_type_drop.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/features/rate_type_drop.dart';
 import '../../../../../../../Features/Date/shamsi_converter.dart';
 import '../../../../../../../Features/Date/z_datefield.dart';
 import '../../../../../../../Features/Other/form_dialog.dart';
@@ -22,7 +22,7 @@ import '../../../../Settings/Visibility/bloc/settings_visible_bloc.dart';
 import '../../../../Stakeholder/bloc/stakeholder_bloc.dart';
 import '../../../../Stakeholder/model/stk_model.dart';
 import '../PDF/goods_receipt_pdf.dart';
-import '../bloc/shp_goods_bloc.dart';
+import '../bloc/goods_receipt_bloc.dart';
 import '../features/priority.dart';
 import '../model/shp_goods_model.dart';
 
@@ -440,7 +440,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       _isFetching = true;
       _dialogError = null;
     });
-    context.read<ShpGoodsBloc>().add(FetchGoodsByIdEvent(id));
+    context.read<GoodsReceiptBloc>().add(FetchGoodsByIdEvent(id));
   }
 
   void _populateFromFetch(GoodsModel g) {
@@ -540,7 +540,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
       _dialogError = null;
     });
     try {
-      final bloc = context.read<ShpGoodsBloc>();
+      final bloc = context.read<GoodsReceiptBloc>();
       if (isUpdate) {
         bloc.add(UpdateGoodsEvent(request));
       } else {
@@ -764,7 +764,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     final id = _editingId;
     if (id == null) return;
 
-    final bloc = context.read<ShpGoodsBloc>();
+    final bloc = context.read<GoodsReceiptBloc>();
     final auth = context.read<AuthBloc>().state;
     final user =
     (auth is AuthenticatedState) ? (auth.loginData.usrName ?? '') : '';
@@ -805,7 +805,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     final tr = AppLocalizations.of(context)!;
     final isEdit = _editingId != null;
 
-    return BlocListener<ShpGoodsBloc, ShpGoodsState>(
+    return BlocListener<GoodsReceiptBloc, GoodsReceiptState>(
       listener: (context, state) {
         final tr = AppLocalizations.of(context)!;
         if (state is ShpGoodsDeletedState) {

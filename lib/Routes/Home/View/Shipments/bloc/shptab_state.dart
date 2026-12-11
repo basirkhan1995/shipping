@@ -1,6 +1,6 @@
 part of 'shptab_bloc.dart';
 
-enum ShpTabName {shipping, goods}
+enum ShpTabName {shipping, goodsReceipt, items}
 
 class ShpTabState extends Equatable {
   final ShpTabName tabs;

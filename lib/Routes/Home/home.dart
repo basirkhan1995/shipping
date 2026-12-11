@@ -4,7 +4,7 @@ import 'package:shipping/Routes/Home/View/HR/hr.dart';
 import 'package:shipping/Routes/Home/View/Products/products.dart';
 import 'package:shipping/Routes/Home/View/Settings/View/Company/bloc/company_settings_menu_bloc.dart';
 import 'package:shipping/Routes/Home/View/Settings/bloc/settings_tab_bloc.dart';
-import 'package:shipping/Routes/Home/View/Shipments/shipments.dart';
+import 'package:shipping/Routes/Home/View/Shipments/shipping_tab.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/all_stakeholder.dart';
 import 'package:shipping/Routes/Home/View/Transactions/transactions.dart';
 import 'package:shipping/Routes/Home/View/Transfer/transfer.dart';

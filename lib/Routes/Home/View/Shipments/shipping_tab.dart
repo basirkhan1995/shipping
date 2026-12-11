@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/storage_goods.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/Shipping/shipping.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/ShpGoods/view/shp_goods.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/view/goods_receipt.dart';
 import '../../../../Features/Other/responsive_widget.dart';
 import '../../../../Features/Widgets/tab_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -146,9 +147,16 @@ List<ZTabItem<ShpTabName>> _buildTabs(
       ),
     if (login.hasPermission(37) ?? false)
       ZTabItem(
-        value: ShpTabName.goods,
-        label: AppLocalizations.of(context)!.items,
-        screen: const ShpGoodsView(),
+        value: ShpTabName.goodsReceipt,
+        label: AppLocalizations.of(context)!.goodsReceipt,
+        screen: const GoodsReceiptView(),
+      ),
+
+    if (login.hasPermission(37) ?? false)
+      ZTabItem(
+        value: ShpTabName.items,
+        label: AppLocalizations.of(context)!.goods,
+        screen: const StorageItemsReportView(),
       ),
   ];
 }
