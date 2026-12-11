@@ -28,6 +28,7 @@ class SystemView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 8,
                 children: [
+
                   ThemeSelectorWidget(
                     width: 330,
                     style: ThemeSelectorStyle.toggle,

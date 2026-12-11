@@ -104,7 +104,7 @@ class _ThemeDropdownSelectorState extends State<ThemeDropdownSelector> {
   final FocusNode _focusNode = FocusNode();
 
   final List<Map<String, dynamic>> _themeModes = [
-    {'mode': 'system', 'icon': Icons.settings},
+    {'mode': 'system', 'icon': Icons.sunny_snowing},
     {'mode': 'light', 'icon': Icons.light_mode},
     {'mode': 'dark', 'icon': Icons.dark_mode},
   ];
@@ -361,7 +361,7 @@ class ThemeToggleSelector extends StatelessWidget {
     final List<ThemeOption> themeOptions = [
       ThemeOption(
         mode: 'system',
-        icon: Icons.settings,
+        icon: Icons.sunny_snowing,
         label: _getThemeLabel(context, 'system'),
       ),
       ThemeOption(
@@ -493,7 +493,7 @@ class AndroidStyleThemeSelector extends StatelessWidget {
     final List<ThemeOption> themeOptions = [
       ThemeOption(
         mode: 'system',
-        icon: Icons.settings,
+        icon: Icons.sunny_snowing,
         label: _getThemeLabel(context, 'system'),
       ),
       ThemeOption(

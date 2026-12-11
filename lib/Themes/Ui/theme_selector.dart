@@ -26,12 +26,11 @@ class ThemeSelector extends StatefulWidget {
 class _ThemeSelectorState extends State<ThemeSelector> {
   bool _isOpen = false;
   late OverlayEntry _overlayEntry;
-  final GlobalKey _buttonKey = GlobalKey(); // Key for the button
+  final GlobalKey _buttonKey = GlobalKey();
   final FocusNode _focusNode = FocusNode();
 
-  // Define available theme modes (without hardcoded names)
   final List<Map<String, dynamic>> _themeModes = [
-    {'mode': 'system', 'icon': Icons.settings},
+    {'mode': 'system', 'icon': Icons.sunny_snowing},
     {'mode': 'light', 'icon': Icons.light_mode},
     {'mode': 'dark', 'icon': Icons.dark_mode},
   ];
@@ -45,7 +44,7 @@ class _ThemeSelectorState extends State<ThemeSelector> {
   @override
   Widget build(BuildContext context) {
     final themeCubit = context.read<ThemeBloc>();
-    final currentTheme = themeCubit.state; // Get current theme mode
+    final currentTheme = themeCubit.state;
     final color = Theme.of(context).colorScheme;
     return Focus(
       focusNode: _focusNode,
@@ -155,9 +154,8 @@ class _ThemeSelectorState extends State<ThemeSelector> {
   OverlayEntry _createOverlayEntry(BuildContext context) {
     final themeBloc = context.read<ThemeBloc>();
     final selectedTheme = themeBloc.state.name
-        .toLowerCase(); // Get the selected theme name
+        .toLowerCase();
 
-    // Get the position and size of the button using the global key
     RenderBox renderBox =
         _buttonKey.currentContext!.findRenderObject() as RenderBox;
     Offset offset = renderBox.localToGlobal(Offset.zero);
