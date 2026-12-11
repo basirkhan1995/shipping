@@ -119,7 +119,7 @@ class GoodsItemModel extends Equatable {
     itemQtyPerPiece: GoodsModel._int(json['itemQtyPerPeice']),
     cbm: json['CBM']?.toString() ?? '0.000',
     totalCBM: json['totalCBM']?.toString() ?? '0.000',
-    status: json['itemStatus']?.toString() ?? '',
+    status: json['Status']?.toString() ?? '',
     priority: GoodsModel._int(json['itemShpPriority']),
     weightCBM: json['weightCBM']?.toString() ?? 'cbm',
     rate: json['price']?.toString() ?? '0',

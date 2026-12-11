@@ -26,36 +26,6 @@ import '../bloc/shp_goods_bloc.dart';
 import '../features/priority.dart';
 import '../model/shp_goods_model.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Table layout constants — single source of truth.
-// ─────────────────────────────────────────────────────────────────────────────
-class _Cols {
-  _Cols._();
-
-  static const double index       = 30;
-  static const double unit        = 55;
-  static const double qty         = 55;
-  static const double qtyPcs      = 55;
-  static const double length      = 55;
-  static const double width       = 55;
-  static const double height      = 55;
-  static const double cbm         = 80;
-  static const double weight      = 80;
-  static const double totalWeight = 90;
-  static const double weightAvg   = 80;
-  static const double rateType    = 100;
-  static const double rate        = 80;
-  static const double priority   = 80;
-  static const double remove      = 35;
-  static const int nameFlex = 3;
-  static const double colGap    = 4;
-  static const double tableHPad = 8;
-  static const double tableVPad = 8;
-  static const double rowHPad   = 8;
-  static const double rowVPad   = 2;
-  static const double headerFontSize = 11;
-}
-
 class ShpGoodsForm extends StatelessWidget {
   final int? initialId;
   const ShpGoodsForm({super.key, this.initialId});
@@ -70,9 +40,33 @@ class ShpGoodsForm extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Row controller
-// ─────────────────────────────────────────────────────────────────────────────
+class _Cols {
+  _Cols._();
+  static const double index       = 30;
+  static const double unit        = 55;
+  static const double qty         = 55;
+  static const double qtyPcs      = 55;
+  static const double length      = 55;
+  static const double width       = 55;
+  static const double height      = 55;
+  static const double cbm         = 80;
+  static const double weight      = 80;
+  static const double totalWeight = 90;
+  static const double weightAvg   = 80;
+  static const double rateType    = 100;
+  static const double rate        = 80;
+  static const double priority   = 80;
+  static const double status   = 80;
+  static const double remove      = 35;
+  static const int nameFlex = 3;
+  static const double colGap    = 4;
+  static const double tableHPad = 8;
+  static const double tableVPad = 8;
+  static const double rowHPad   = 8;
+  static const double rowVPad   = 2;
+  static const double headerFontSize = 11;
+}
+
 class _ItemRowControllers {
   final String rowId;
   final TextEditingController name;
@@ -85,8 +79,9 @@ class _ItemRowControllers {
   final TextEditingController qtyPerPiece;
   final TextEditingController rate;
   int priority = 0;
+  String status = "Pending";
 
-  /// 'CBM' | 'WEIGHT' — mutable; may be auto-flipped by _recompute().
+  /// 'CBM' | 'WEIGHT'
   String rateType;
 
   /// Once the user changes the dropdown manually we stop auto-flipping.
@@ -116,6 +111,7 @@ class _ItemRowControllers {
         rate = TextEditingController(),
         rateType = 'cbm',
         priority = 0,
+        status = "Pending",
         qty = TextEditingController(text: '1'),
         qtyPerPiece = TextEditingController(text: '1'),
         cbm = TextEditingController(text: '0.000'),
@@ -151,6 +147,7 @@ class _ItemRowControllers {
     r.qtyPerPiece.text = '${it.itemQtyPerPiece}';
     r.rateType = it.weightCBM;
     r.rate.text = it.rate;
+    r.status = it.status;
     r.rateTypeManuallySet = true;
     r._recompute();
     return r;
@@ -843,17 +840,6 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
           );
           return;
         }
-        // if (state is ShpGoodsErrorState && (_isSubmitting || _isFetching)) {
-        //   if (_isFetching) setState(() => _isFetching = false);
-        //   if (_isSubmitting) setState(() => _isSubmitting = false);
-        //   ToastManager.show(
-        //     context: context,
-        //     title: 'Error',
-        //     message: state.error,
-        //     type: ToastType.error,
-        //   );
-        //   return;
-        // }
         if (state is ShpGoodsErrorState && (_isSubmitting || _isFetching)) {
 
           if (_isFetching) setState(() => _isFetching = false);
@@ -957,7 +943,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildItemsHeader(context, color, textTheme),
+                        _buildItemsHeader(context, color, textTheme,isEdit),
                         const SizedBox(height: 6),
                         Expanded(
                           child: _rows.isEmpty
@@ -974,7 +960,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
                             separatorBuilder: (_, _) =>
                             const SizedBox(height: _Cols.colGap),
                             itemBuilder: (context, index) =>
-                                _buildItemRow(context, index, color),
+                                _buildItemRow(context, index, color,isEdit),
                           ),
                         ),
                       ],
@@ -1189,7 +1175,7 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   // ── Items table header ─────────────────────────────────────────────────
-  Widget _buildItemsHeader(BuildContext context, ColorScheme color, TextTheme textTheme) {
+  Widget _buildItemsHeader(BuildContext context, ColorScheme color, TextTheme textTheme, bool isEdit) {
     final tr = AppLocalizations.of(context)!;
     final style = textTheme.titleSmall?.copyWith(
       fontWeight: FontWeight.w700,
@@ -1198,68 +1184,35 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
     );
 
     return Container(
+      margin: EdgeInsets.symmetric(horizontal: 2),
       padding: const EdgeInsets.symmetric(
         horizontal: _Cols.tableHPad,
         vertical: _Cols.tableVPad,
       ),
       decoration: BoxDecoration(
         color: color.primary,
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(1),
       ),
       child: Row(
         spacing: _Cols.colGap,
         children: [
-          SizedBox(
-            width: _Cols.index,
-            child: Text('#', style: style, textAlign: TextAlign.center),
-          ),
-          Expanded(
-            flex: _Cols.nameFlex,
-            child: Text(tr.itemDescription.toUpperCase(), style: style),
-          ),
-          SizedBox(
-            width: _Cols.unit,
-            child: Text(tr.unit.toUpperCase(), style: style),
-          ),
-          SizedBox(
-            width: _Cols.qty,
-            child: Text(tr.qty.toUpperCase(), style: style),
-          ),
-          SizedBox(
-            width: _Cols.qtyPcs,
-            child: Text(tr.qtyPcs.toUpperCase(), style: style),
-          ),
+          SizedBox(width: _Cols.index, child: Text('#', style: style, textAlign: TextAlign.center)),
+          Expanded(flex: _Cols.nameFlex, child: Text(tr.itemDescription.toUpperCase(), style: style)),
+          SizedBox(width: _Cols.unit, child: Text(tr.unit.toUpperCase(), style: style)),
+          SizedBox(width: _Cols.qty, child: Text(tr.qty.toUpperCase(), style: style)),
+          SizedBox(width: _Cols.qtyPcs, child: Text(tr.qtyPcs.toUpperCase(), style: style)),
           SizedBox(width: _Cols.length, child: Text(tr.length, style: style)),
           SizedBox(width: _Cols.width, child: Text(tr.width, style: style)),
           SizedBox(width: _Cols.height, child: Text(tr.height, style: style)),
-          SizedBox(
-            width: _Cols.cbm,
-            child: Text(tr.cbm.toUpperCase(), style: style),
-          ),
-          SizedBox(
-            width: _Cols.weight,
-            child: Text(tr.weight.toUpperCase(), style: style),
-          ),
-          SizedBox(
-            width: _Cols.totalWeight,
-            child: Text(tr.totalWeight.toUpperCase(), style: style),
-          ),
-          SizedBox(
-            width: _Cols.weightAvg,
-            child: Text(tr.weightAvg.toUpperCase(), style: style),
-          ),
-          SizedBox(
-            width: _Cols.rateType,
-            child: Text(tr.rateType.toUpperCase(), style: style),
-          ),
-          SizedBox(
-            width: _Cols.rate,
-            child: Text(tr.agreedRate.toUpperCase(), style: style),
-          ),
-          SizedBox(
-            width: _Cols.priority,
-            child: Text(tr.priority.toUpperCase(), style: style),
-          ),
+          SizedBox(width: _Cols.cbm, child: Text(tr.cbm.toUpperCase(), style: style)),
+          SizedBox(width: _Cols.weight, child: Text(tr.weight.toUpperCase(), style: style)),
+          SizedBox(width: _Cols.totalWeight, child: Text(tr.totalWeight.toUpperCase(), style: style)),
+          SizedBox(width: _Cols.weightAvg, child: Text(tr.weightAvg.toUpperCase(), style: style)),
+          SizedBox(width: _Cols.rateType, child: Text(tr.rateType.toUpperCase(), style: style)),
+          SizedBox(width: _Cols.rate, child: Text(tr.agreedRate.toUpperCase(), style: style)),
+          SizedBox(width: _Cols.priority, child: Text(tr.priority.toUpperCase(), style: style)),
+          if(isEdit)
+          SizedBox(width: _Cols.status, child: Text(tr.status.toUpperCase(), style: style)),
           const SizedBox(width: _Cols.remove),
         ],
       ),
@@ -1267,17 +1220,14 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
   }
 
   // ── Item row ───────────────────────────────────────────────────────────
-  Widget _buildItemRow(BuildContext context, int index, ColorScheme color) {
+  Widget _buildItemRow(BuildContext context, int index, ColorScheme color, bool isEdit) {
     final row = _rows[index];
     final tr = AppLocalizations.of(context)!;
     return Container(
       key: ValueKey(row.rowId),
       decoration: BoxDecoration(
-        color: index.isEven
-            ? color.surface
-            : color.outline.withValues(alpha: .03),
+        color: index.isEven ? color.surface : color.outline.withValues(alpha: .03),
       ),
-      // Same horizontal padding as the header → identical column x positions.
       padding: const EdgeInsets.symmetric(
         vertical: _Cols.rowVPad,
         horizontal: _Cols.rowHPad,
@@ -1464,6 +1414,23 @@ class _ShpGoodsFormBodyState extends State<_ShpGoodsFormBody> {
               onChanged: (value) {
                 row.priority = value ?? 0;
               },
+            ),
+          ),
+          if(isEdit)
+          Container(
+            height: 34,
+            width: _Cols.status,
+            decoration: BoxDecoration(
+              color: color.outlineVariant.withValues(alpha: .2),
+              border: Border.all(
+                color: color.outline.withValues(alpha: .4)
+              )
+            ),
+            child: Center(
+              child: Text(
+                 row.status,
+                style: TextStyle(fontSize: 11),
+              ),
             ),
           ),
           SizedBox(
@@ -1694,13 +1661,13 @@ class _LoadingOverlay extends StatelessWidget {
     return AbsorbPointer(
       absorbing: true,
       child: Container(
-        color: Colors.black.withValues(alpha: 0.25),
+        color: Colors.black.withValues(alpha: 0.15),
         alignment: Alignment.center,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           decoration: BoxDecoration(
             color: color.surface.withValues(alpha: 0.95),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(5),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.15),
