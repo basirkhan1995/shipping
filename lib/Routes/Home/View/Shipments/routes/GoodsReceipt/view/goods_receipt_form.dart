@@ -26,9 +26,9 @@ import '../bloc/goods_receipt_bloc.dart';
 import '../features/priority.dart';
 import '../model/shp_goods_model.dart';
 
-class ShpGoodsForm extends StatelessWidget {
+class GoodsReceiptForm extends StatelessWidget {
   final int? initialId;
-  const ShpGoodsForm({super.key, this.initialId});
+  const GoodsReceiptForm({super.key, this.initialId});
 
   @override
   Widget build(BuildContext context) {

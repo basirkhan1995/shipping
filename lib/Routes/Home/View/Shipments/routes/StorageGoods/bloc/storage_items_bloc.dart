@@ -11,8 +11,6 @@ import '../model/storage_items_model.dart';
 class StorageItemsBloc extends Bloc<StorageItemsEvent, StorageItemsState> {
   final Repositories _service;
 
-  CancelToken? _cancelToken;
-
   /// Debounce for keystroke searches.
   Timer? _debounce;
 
@@ -25,7 +23,6 @@ class StorageItemsBloc extends Bloc<StorageItemsEvent, StorageItemsState> {
   @override
   Future<void> close() {
     _debounce?.cancel();
-    _cancelToken?.cancel('bloc closed');
     return super.close();
   }
 
@@ -107,18 +104,10 @@ class StorageItemsBloc extends Bloc<StorageItemsEvent, StorageItemsState> {
 
     emit(StorageItemsLoading(previous: previous));
 
-    _cancelToken?.cancel('superseded');
-    final token = CancelToken();
-    _cancelToken = token;
-
     try {
       final items = await _service.getStorageItems(
         input: (input == null || input.trim().isEmpty) ? null : input.trim(),
-        cancelToken: token,
       );
-
-      // A newer request superseded this one — drop the result.
-      if (token.isCancelled) return;
 
       emit(StorageItemsLoaded(
         items: items,
@@ -127,12 +116,9 @@ class StorageItemsBloc extends Bloc<StorageItemsEvent, StorageItemsState> {
         dateTo: dateTo,
       ));
     } on DioException catch (e) {
-      if (CancelToken.isCancel(e)) return;
       emit(StorageItemsError(_messageFrom(e)));
     } catch (e) {
       emit(StorageItemsError(e.toString()));
-    } finally {
-      if (identical(_cancelToken, token)) _cancelToken = null;
     }
   }
 

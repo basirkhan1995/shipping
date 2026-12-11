@@ -32,7 +32,7 @@ void _openAddForm(BuildContext context) {
     barrierDismissible: false,
     builder: (_) => BlocProvider.value(
       value: context.read<GoodsReceiptBloc>(),
-      child: const ShpGoodsForm(),
+      child: const GoodsReceiptForm(),
     ),
   );
 }
@@ -43,7 +43,7 @@ void _openEditForm(BuildContext context, int receivingNo) {
     barrierDismissible: false,
     builder: (_) => BlocProvider.value(
       value: context.read<GoodsReceiptBloc>(),
-      child: ShpGoodsForm(initialId: receivingNo),
+      child: GoodsReceiptForm(initialId: receivingNo),
     ),
   );
 }

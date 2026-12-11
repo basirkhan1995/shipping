@@ -57,7 +57,6 @@ class _ZFormDialogState extends State<ZFormDialog> {
   Widget build(BuildContext context) {
     final busy = widget.isLoading;
     final canPress = widget.isButtonEnabled && !busy;
-    final hasError = widget.errorMessage != null && widget.errorMessage!.isNotEmpty;
 
     return StatefulBuilder(
       builder: (context, setState) {
@@ -118,7 +117,7 @@ class _ZFormDialogState extends State<ZFormDialog> {
                             child: widget.child,
                           ),
                         ),
-                        if (widget.isActionTrue && !hasError)
+                        if (widget.isActionTrue)
                           buildAction(context, canPress),
                       ],
                     ),

@@ -364,8 +364,9 @@ class _DesktopState extends State<_Desktop> {
               padding: const EdgeInsets.symmetric(horizontal: 8.0,vertical: 5),
               child: Row(
                 children: [
-                  Text(tr.accountNumber,style: textTheme.titleMedium?.copyWith(color: color.outline)),
-                  SizedBox(width: 55),
+                  SizedBox(
+                      width: myLocale == "en"? 150 : 118,
+                      child: Text(tr.accountNumber,style: textTheme.titleMedium?.copyWith(color: color.outline))),
                   Expanded(child: Text(tr.accountName,style: textTheme.titleMedium?.copyWith(color: color.outline))),
                   SizedBox(
                     width: 200,
@@ -426,7 +427,7 @@ class _DesktopState extends State<_Desktop> {
                                 spacing: 10,
                                 children: [
                                   SizedBox(
-                                      width: 80,
+                                      width: 90,
                                       child: Text(gl.accNumber.toString(),style: Theme.of(context).textTheme.titleMedium)),
                                    myLocale == "en"? SizedBox(width: 50) : SizedBox(width: 20),
                                   Expanded(child: Text(gl.accName??"",style: Theme.of(context).textTheme.titleMedium)),

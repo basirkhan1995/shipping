@@ -5133,6 +5133,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Items list for shipping with quantity and condition'**
   String get goodsHint;
+
+  /// No description provided for @receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receipt;
 }
 
 class _AppLocalizationsDelegate

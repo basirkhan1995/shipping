@@ -156,7 +156,7 @@ List<ZTabItem<ShpTabName>> _buildTabs(
       ZTabItem(
         value: ShpTabName.items,
         label: AppLocalizations.of(context)!.goods,
-        screen: const StorageItemsReportView(),
+        screen: const StorageItemsView(),
       ),
   ];
 }

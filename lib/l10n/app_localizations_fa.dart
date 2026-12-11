@@ -2596,4 +2596,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get goodsHint => 'لیست اجناس موجود برای بارگیری';
+
+  @override
+  String get receipt => 'نمبرسند';
 }

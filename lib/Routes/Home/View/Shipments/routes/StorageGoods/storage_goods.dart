@@ -7,13 +7,15 @@ import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/search_field.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
 import 'package:shipping/l10n/app_localizations.dart';
+import '../GoodsReceipt/bloc/goods_receipt_bloc.dart';
+import '../GoodsReceipt/view/goods_receipt_form.dart';
 import 'model/storage_items_model.dart';
 import 'bloc/storage_items_bloc.dart';
 import 'bloc/storage_items_event.dart';
 import 'bloc/storage_items_state.dart';
 
-class StorageItemsReportView extends StatelessWidget {
-  const StorageItemsReportView({super.key});
+class StorageItemsView extends StatelessWidget {
+  const StorageItemsView({super.key});
 
   @override
   Widget build(BuildContext context) => const _DesktopView();
@@ -27,7 +29,7 @@ class _DesktopView extends StatefulWidget {
 }
 
 class _W {
-  static const receipt = 100.0;
+  static const receipt = 75.0;
   static const referral = 150.0;
   static const customer = 180.0;
   static const storage = 110.0;
@@ -235,7 +237,7 @@ class _DesktopViewState extends State<_DesktopView> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: color.primaryContainer.withValues(alpha: .45),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(5),
             border: Border.all(
               color: color.primary.withValues(alpha: .25),
               width: 1,
@@ -243,44 +245,19 @@ class _DesktopViewState extends State<_DesktopView> {
           ),
           child: Row(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    tr.totalQty.toUpperCase(),
-                    style: textTheme.labelSmall?.copyWith(
-                      color: color.onPrimaryContainer,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: .8,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    totals['qty']!.toAmountInt(),
-                    style: textTheme.titleLarge?.copyWith(
-                      color: color.onPrimaryContainer,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: .3,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 24),
               _summaryStat(color, textTheme,
-                  icon: Icons.inventory_2_outlined,
+                  label: tr.totalQty,
+                  value: totals['qty']!.toAmountInt()),
+              _summaryStat(color, textTheme,
                   label: tr.noItems,
                   value: '${totals['count']!.toInt()}'),
               _summaryStat(color, textTheme,
-                  icon: Icons.line_weight,
                   label: tr.totalWeight,
                   value: totals['weight']!.toAmount()),
               _summaryStat(color, textTheme,
-                  icon: Icons.compress,
                   label: tr.totalCbm,
                   value: totals['cbm']!.toAmount(decimal: 3)),
               _summaryStat(color, textTheme,
-                  icon: Icons.balance,
                   label: tr.weightAvg,
                   value: totals['avg']!.toAmount()),
             ],
@@ -293,47 +270,36 @@ class _DesktopViewState extends State<_DesktopView> {
   Widget _summaryStat(
       ColorScheme color,
       TextTheme textTheme, {
-        required IconData icon,
         required String label,
         required String value,
       }) {
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 16,
-                color: color.onPrimaryContainer.withValues(alpha: .6)),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label.toUpperCase(),
-                    style: textTheme.labelSmall?.copyWith(
-                      fontSize: 9,
-                      letterSpacing: .6,
-                      fontWeight: FontWeight.w600,
-                      color: color.onPrimaryContainer.withValues(alpha: .7),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    value,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: color.onPrimaryContainer,
-                      fontSize: 13,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+            Text(
+              label.toUpperCase(),
+              style: textTheme.labelSmall?.copyWith(
+                color: color.onPrimaryContainer,
+                fontWeight: FontWeight.w600,
+                letterSpacing: .8,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              value,
+              style: textTheme.titleLarge?.copyWith(
+                color: color.onPrimaryContainer,
+                fontWeight: FontWeight.bold,
+                letterSpacing: .3,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -361,7 +327,7 @@ class _DesktopViewState extends State<_DesktopView> {
         children: [
           SizedBox(
             width: _W.receipt,
-            child: Text(tr.receiptNo.toUpperCase(), style: style),
+            child: Text(tr.receipt.toUpperCase(), style: style),
           ),
           Expanded(
             child: Text(tr.itemDescription.toUpperCase(), style: style),
@@ -525,20 +491,27 @@ class _StorageItemRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-
+    void openEditForm(BuildContext context, int receivingNo) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => BlocProvider.value(
+          value: context.read<GoodsReceiptBloc>(),
+          child: GoodsReceiptForm(initialId: receivingNo),
+        ),
+      );
+    }
     return InkWell(
       onTap: () {
         onTap?.call();
-        _showDetails(context, item);
+        openEditForm(context,item.receivingNo!);
       },
       hoverColor: color.primary.withValues(alpha: .03),
       highlightColor: color.primary.withValues(alpha: .03),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
-          color: isHighlighted
-              ? color.primary.withValues(alpha: .06)
-              : isOdd
+          color: isOdd
               ? color.outline.withValues(alpha: .06)
               : null,
         ),
@@ -564,6 +537,7 @@ class _StorageItemRow extends StatelessWidget {
                 _nameOf(item),
                 style: textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
+                  fontSize: 14
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -679,113 +653,6 @@ class _StorageItemRow extends StatelessWidget {
     if (q <= 0) return Colors.red;
     if (q < 10) return Colors.orange;
     return Colors.green;
-  }
-
-  void _showDetails(BuildContext context, StorageItemsModel item) {
-    final color = Theme.of(context).colorScheme;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: color.surface,
-            borderRadius:
-            const BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: color.outlineVariant,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.itemName ?? '',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          if ((item.itemDescription ?? '').isNotEmpty)
-                            Text(
-                              item.itemDescription!,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: color.onSurfaceVariant,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _detailRow(color, 'Receipt No', '${item.receivingNo ?? '-'}'),
-                _detailRow(color, 'Item ID', '${item.itemId ?? '-'}'),
-                _detailRow(color, 'Referral Code', item.customerCode ?? '-'),
-                _detailRow(color, 'Customer', item.fullName ?? '-'),
-                _detailRow(color, 'Storage', item.stgName ?? '-'),
-                _detailRow(color, 'Qty',
-                    '${item.itemQty ?? 0} ${item.itemUnit ?? ''}'),
-                _detailRow(color, 'Total Weight',
-                    '${_fmt(item.totalWeight)} KG'),
-                _detailRow(color, 'Total CBM', '${_fmt(item.totalCbm)} CBM'),
-                SizedBox(height: MediaQuery.of(context).padding.bottom),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _detailRow(ColorScheme color, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 130,
-            child: Text(
-              label,
-              style: TextStyle(
-                color: color.onSurfaceVariant,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

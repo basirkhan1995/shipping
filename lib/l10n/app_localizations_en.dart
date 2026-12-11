@@ -2605,4 +2605,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goodsHint => 'Items list for shipping with quantity and condition';
+
+  @override
+  String get receipt => 'Receipt';
 }

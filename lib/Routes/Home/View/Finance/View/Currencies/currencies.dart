@@ -373,7 +373,7 @@ class _DesktopState extends State<_Desktop> {
                           .textTheme
                           .titleLarge
                           ?.copyWith(
-                          letterSpacing: 1.2,
+                          letterSpacing: 0.5,
                           fontWeight: FontWeight.w500,
                           color: Theme.of(context).colorScheme.outline),
                     ),

@@ -851,5 +851,6 @@
   "loadingReceipt": "Loading Receipt",
   "onboard": "One of the item in this receiving is in a shipping & cannot be deleted.",
   "goods": "Goods",
-  "goodsHint": "Items list for shipping with quantity and condition"
+  "goodsHint": "Items list for shipping with quantity and condition",
+  "receipt": "Receipt"
 }

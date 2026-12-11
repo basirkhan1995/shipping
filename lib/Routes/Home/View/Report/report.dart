@@ -279,7 +279,7 @@ class _ReportBody extends StatelessWidget {
             title: tr.items,
             description: tr.items,
             onTap: (ctx) =>
-                ZNavigator.goto(context: ctx, const StorageItemsReportView()),
+                ZNavigator.goto(context: ctx, const StorageItemsView()),
           ),
         ],
       ),
