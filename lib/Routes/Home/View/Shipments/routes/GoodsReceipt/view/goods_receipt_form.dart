@@ -1661,7 +1661,7 @@ class _LoadingOverlay extends StatelessWidget {
     return AbsorbPointer(
       absorbing: true,
       child: Container(
-        color: Colors.black.withValues(alpha: 0.15),
+        color: Theme.of(context).colorScheme.surfaceContainerHigh.withValues(alpha: 0.3),
         alignment: Alignment.center,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),

@@ -131,11 +131,11 @@ class Liability {
         ? []
         : List<dynamic>.from(
         json["Long-Term Liability"]!.map((x) => x)),
-    // ✅ FIXED: straight apostrophe to match JSON key
-    ownersEquity: json["Owner's Equity"] == null
+
+    ownersEquity: json["Owner’s Equity"] == null
         ? []
         : List<AssetItem>.from(
-        json["Owner's Equity"]!.map((x) => AssetItem.fromMap(x))),
+        json["Owner’s Equity"]!.map((x) => AssetItem.fromMap(x))),
     shareholders: json["Shareholders"] == null
         ? []
         : List<dynamic>.from(json["Shareholders"]!.map((x) => x)),
@@ -156,8 +156,7 @@ class Liability {
     "Long-Term Liability": longTermLiability == null
         ? []
         : List<dynamic>.from(longTermLiability!.map((x) => x)),
-    // ✅ FIXED: straight apostrophe to match JSON key
-    "Owner's Equity": ownersEquity == null
+    "Owner’s Equity": ownersEquity == null
         ? []
         : List<dynamic>.from(ownersEquity!.map((x) => x.toMap())),
     "Shareholders": shareholders == null

@@ -321,7 +321,7 @@ class _DesktopState extends State<_Desktop> {
         children: [
           // ===================== FILTER BAR =====================
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -431,7 +431,7 @@ class _DesktopState extends State<_Desktop> {
         Expanded(
           flex: 4,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -453,12 +453,12 @@ class _DesktopState extends State<_Desktop> {
         ),
         // Right Column - Transactions (60%)
         Expanded(
-          flex: 6,
+          flex: 7,
           child: Container(
+            margin: EdgeInsets.all(12),
             decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(color: Colors.grey.shade300, width: 1),
-              ),
+             border: Border.all(
+                 color: Theme.of(context).colorScheme.outline.withValues(alpha: .5))
             ),
             child: branch.transactions != null && branch.transactions!.isNotEmpty
                 ? _buildTransactionHistorySection(branch, tr)
@@ -822,20 +822,14 @@ class _DesktopState extends State<_Desktop> {
     );
   }
 
-  // ==================== TRANSACTION HISTORY SECTION ====================
+// ==================== TRANSACTION HISTORY SECTION ====================
   Widget _buildTransactionHistorySection(CashBalancesModel branch, AppLocalizations tr) {
     final transactions = branch.transactions!;
-
-    // Group transactions by currency
-    final transactionsByCurrency = <String, List<Transaction>>{};
-    for (var txn in transactions) {
-      final currency = txn.currency ?? 'UNKNOWN';
-      transactionsByCurrency.putIfAbsent(currency, () => []).add(txn);
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // ---------- Section header ----------
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
@@ -876,146 +870,211 @@ class _DesktopState extends State<_Desktop> {
             ],
           ),
         ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: transactionsByCurrency.entries.map((entry) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: Utils.currencyColors(entry.key).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '${entry.key} (${entry.value.length})',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Utils.currencyColors(entry.key),
-                      fontSize: 12,
-                    ),
+
+        // ---------- FIXED TABLE HEADER ----------
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .4),
+            border: Border(bottom: BorderSide(color: Colors.grey.shade300, width: 1)),
+          ),
+          child: Row(
+            children: [
+              // Date
+              Expanded(
+                flex: 2,
+                child: Text(
+                  tr.date,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 8),
-                ...entry.value.map((txn) => _buildTransactionItem(txn, entry.key)),
-                const SizedBox(height: 16),
-              ],
-            )).toList(),
+              ),
+              // Account No
+              Expanded(
+                flex: 3,
+                child: Text(
+                  tr.accountNumber,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              // Account Name
+              Expanded(
+                flex: 4,
+                child: Text(
+                  tr.accountName,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              // Narration
+              Expanded(
+                flex: 5,
+                child: Text(
+                  tr.narration,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              // Amount
+              Expanded(
+                flex: 3,
+                child: Text(
+                  tr.amount,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              // Balance
+              Expanded(
+                flex: 3,
+                child: Text(
+                  tr.balance,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // ---------- FLAT LIST (no currency grouping) ----------
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            itemCount: transactions.length,
+            separatorBuilder: (_, _) => Divider(
+              height: 1,
+              thickness: 1,
+              color: Colors.grey.withValues(alpha: .08),
+            ),
+            itemBuilder: (context, index) {
+              return _buildTransactionItem(transactions[index]);
+            },
           ),
         ),
       ],
     );
   }
 
-  Widget _buildTransactionItem(Transaction txn, String currency) {
+  Widget _buildTransactionItem(Transaction txn) {
     final debit = double.tryParse(txn.debit ?? '0') ?? 0;
     final credit = double.tryParse(txn.credit ?? '0') ?? 0;
     final runningBalance = double.tryParse(txn.runningBalance ?? '0') ?? 0;
-    final isDebit = debit > 0;
-    final amount = isDebit ? debit : credit;
+    final currency = txn.currency ?? '';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 0),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(4),
-       border: Border.all(color: Colors.grey.withValues(alpha: .1)),
-      ),
+    // Single signed amount: debit = +, credit = −
+    final isDebit = debit > 0;
+    final signedAmount = isDebit ? debit : -credit;
+    final amountColor = isDebit ? Colors.green.shade700 : Colors.red.shade700;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          // Left: DR/CR indicator strip
-          Container(
-            width: 3,
-            height: 44,
-            decoration: BoxDecoration(
-              color: isDebit ? Colors.green.shade600 : Colors.red.shade600,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // Middle: date + account + narration
+          // Date
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  txn.date != null ? txn.date!.toFormattedDate() : 'N/A',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        txn.creditAccountName ?? '-',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (txn.creditAccountNumber != null) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 5, vertical: 1),
-                        child: Text(
-                          '#${txn.creditAccountNumber}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                if (txn.narration != null && txn.narration!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    txn.narration??"",
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ],
+            flex: 2,
+            child: Text(
+              txn.date != null ? txn.date!.toFormattedDate() : '-',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey.shade700,
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
 
-          const SizedBox(width: 8),
+          // Account No (credit only)
+          Expanded(
+            flex: 3,
+            child: Text(
+              txn.creditAccountNumber?.toString() ?? '-',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
 
-          // Right: amount + running balance
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${isDebit ? '+' : '-'}${amount.toAmount()} $currency',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: isDebit ? Colors.green.shade700 : Colors.red.shade700,
-                ),
+          // Account Name (credit only)
+          Expanded(
+            flex: 4,
+            child: Text(
+              txn.creditAccountName ?? '-',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
-              const SizedBox(height: 2),
-              Text(
-                '${runningBalance.toAmount()} $currency',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w500,
-                ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+
+          // Narration
+          Expanded(
+            flex: 5,
+            child: Text(
+              txn.narration ?? '-',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey.shade600,
               ),
-            ],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+
+          // Amount (signed, colored)
+          Expanded(
+            flex: 3,
+            child: Text(
+              '${signedAmount >= 0 ? '+' : '−'}${signedAmount.abs().toAmount()} $currency',
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: amountColor,
+              ),
+            ),
+          ),
+
+          // Running Balance
+          Expanded(
+            flex: 3,
+            child: Text(
+              '${runningBalance.toAmount()} $currency',
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey.shade700,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
         ],
       ),

@@ -1033,20 +1033,20 @@ class _DesktopState extends State<_Desktop> {
                           width: dateWith,
                           child: Text(
                             tr.date,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
                         SizedBox(
                           width: refWidth,
                           child: Text(
                             tr.reference,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
                         Expanded(
                           child: Text(
                             tr.narration,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
                         SizedBox(
@@ -1054,7 +1054,7 @@ class _DesktopState extends State<_Desktop> {
                           child: Text(
                             textAlign: TextAlign.end,
                             tr.debit,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
                         SizedBox(
@@ -1062,7 +1062,7 @@ class _DesktopState extends State<_Desktop> {
                           child: Text(
                             textAlign: TextAlign.end,
                             tr.credit,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
                         SizedBox(
@@ -1070,7 +1070,7 @@ class _DesktopState extends State<_Desktop> {
                           child: Text(
                             textAlign: TextAlign.end,
                             tr.balance,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
                         const SizedBox(width: 15),
@@ -1082,6 +1082,8 @@ class _DesktopState extends State<_Desktop> {
                   Divider(
                     endIndent: 10,
                     indent: 10,
+                    color: Theme.of(context).colorScheme.primary,
+                    height: 1.7,
                   ),
 
                   Expanded(
