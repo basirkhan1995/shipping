@@ -909,7 +909,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get unblock => 'فعال کردن';
 
   @override
-  String get transport => 'حمل و نقل';
+  String get transport => 'ترانسپورت';
 
   @override
   String get inventory => 'انبار';

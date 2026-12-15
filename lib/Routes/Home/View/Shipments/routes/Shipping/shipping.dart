@@ -736,7 +736,7 @@ class _ShipmentRowWidget extends StatelessWidget {
           const SizedBox(width: 32),
           StatusDotIndicator(
             status: shipment.shpStatus,
-            size: 15,
+            size: 14,
             showText: true,
             spacing: 3,
             textPosition: 'before',

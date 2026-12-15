@@ -586,10 +586,12 @@ class _GenericMenuWithScreenState<T> extends State<GenericMenuWithScreen<T>> {
                               });
                             },
                             child: Container(
+                              margin: EdgeInsets.all(5),
                               padding: EdgeInsets.all(isMenuExpanded? 3 : 5),
                               decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.outline.withValues(alpha: .06),
-                                borderRadius: BorderRadius.circular(15),
+                                color: Theme.of(context).colorScheme.outline.withValues(alpha: .08),
+                                borderRadius: BorderRadius.circular(50),
+                                border: Border.all(color: Theme.of(context).colorScheme.outline.withValues(alpha: .1))
                               ),
                               child: Center(
                                 child: Icon(
