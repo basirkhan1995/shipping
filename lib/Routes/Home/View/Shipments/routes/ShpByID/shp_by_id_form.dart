@@ -424,7 +424,8 @@ class _ShpItemFormState extends State<ShpItemForm> {
                       _unitCbm    = unitCbm;
                       _unitWeight = unitWt;
                       _unitLabel  = item.itemUnit ?? '';
-
+                      _ratePerCbm.text = item.shiCBMPrice ?? '0.00';
+                      _ratePerWeight.text = item.shiWeightPrice ?? '0.00';
                       _description.text = item.itemName ?? '';
                       _selectedItemId = item.itemId;
                       if (qty > 0) {
