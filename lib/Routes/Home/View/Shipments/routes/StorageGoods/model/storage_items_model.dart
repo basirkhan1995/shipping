@@ -21,6 +21,8 @@ class StorageItemsModel {
   final String? customerCode;
   final int? stgId;
   final String? stgName;
+  final String? shiCBMPrice;
+  final String? shiWeightPrice;
 
   StorageItemsModel({
     this.itemId,
@@ -39,6 +41,8 @@ class StorageItemsModel {
     this.customerCode,
     this.stgId,
     this.stgName,
+    this.shiCBMPrice,
+    this.shiWeightPrice
   });
 
   StorageItemsModel copyWith({
@@ -58,6 +62,8 @@ class StorageItemsModel {
     String? customerCode,
     int? stgId,
     String? stgName,
+    String? shiCBMPrice,
+    String? shiWeightPrice,
   }) =>
       StorageItemsModel(
         itemId: itemId ?? this.itemId,
@@ -76,6 +82,8 @@ class StorageItemsModel {
         customerCode: customerCode ?? this.customerCode,
         stgId: stgId ?? this.stgId,
         stgName: stgName ?? this.stgName,
+        shiCBMPrice: shiCBMPrice ?? this.shiCBMPrice,
+        shiWeightPrice: shiWeightPrice ?? this.shiWeightPrice
       );
 
   factory StorageItemsModel.fromMap(Map<String, dynamic> json) => StorageItemsModel(
@@ -95,6 +103,8 @@ class StorageItemsModel {
     customerCode: json["customerCode"],
     stgId: json["stgID"],
     stgName: json["stgName"],
+    shiCBMPrice: json["shiCBMPrice"],
+    shiWeightPrice: json["shiWeightPrice"]
   );
 
   Map<String, dynamic> toMap() => {
@@ -114,5 +124,7 @@ class StorageItemsModel {
     "customerCode": customerCode,
     "stgID": stgId,
     "stgName": stgName,
+    "shiCBMPrice":shiCBMPrice,
+    "shiWeightPrice": shiWeightPrice
   };
 }
