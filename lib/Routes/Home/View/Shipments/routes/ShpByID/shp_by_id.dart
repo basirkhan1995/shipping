@@ -1,7 +1,7 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:shipping/Features/Widgets/cover.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/toast.dart';
@@ -145,7 +145,20 @@ class _ShpByIdBody extends StatelessWidget {
       builder: (context, state) {
         if (state is ShpByIdLoading && state.previous == null) {
           return Scaffold(
-            body: Center(child: UniversalShimmer.invoiceLoading()),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 12,
+                children: [
+                  SpinKitWave(
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 40,
+                    type: SpinKitWaveType.center,
+                  ),
+                  Text(tr.loading),
+                ],
+              ),
+            ),
           );
         }
 
