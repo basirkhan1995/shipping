@@ -136,7 +136,7 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
     setState(() {
       _editing = e;
       _accountNo.text = '${e.sPayAccount} | ${e.accName}';
-      _amount.text = e.trdAmount;
+      _amount.text = e.trdAmount.toAmount();
       _narration.text = e.narration;
       _error = null;
       _acc = null;
@@ -292,7 +292,7 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Expanded(flex: 4, child: _buildAccountPicker()),
+                    Expanded(flex: 3, child: _buildAccountPicker()),
                     const SizedBox(width: 8),
                     Expanded(
                       flex: 2,
@@ -703,7 +703,7 @@ class _ExpenseRow extends StatelessWidget {
                 width: _ExpenseCols.amount,
                 child: Text(
                   '${expense.trdAmount.toAmount()} ${expense.trdCcy}',
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
@@ -719,7 +719,7 @@ class _ExpenseRow extends StatelessWidget {
                 child: Text(
                   expense.trnStateText.toUpperCase(),
                   overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: TextStyle(
                     fontSize: 11,
                     color: color.primary,

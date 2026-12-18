@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Other/responsive_widget.dart';
+import 'package:shipping/Features/Widgets/extensions.dart';
 import 'package:shipping/Features/Widgets/no_data_widget.dart';
 import 'package:shipping/Features/Widgets/search_field.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
@@ -352,17 +353,17 @@ class _DesktopViewState extends State<_DesktopView> {
           Expanded(child: Text(tr.remark.toUpperCase(), style: style)),
           SizedBox(
             width: 100,
-            child: Text(tr.totalQty.toUpperCase(),
+            child: Text(tr.qty.toUpperCase(),
                 style: style, textAlign: TextAlign.end),
           ),
           SizedBox(
             width: 120,
-            child: Text(tr.totalCbm.toUpperCase(),
+            child: Text(tr.cbm.toUpperCase(),
                 style: style, textAlign: TextAlign.end),
           ),
           SizedBox(
             width: 130,
-            child: Text(tr.totalWeight.toUpperCase(),
+            child: Text(tr.weight.toUpperCase(),
                 style: style, textAlign: TextAlign.end),
           ),
         ],
@@ -627,7 +628,7 @@ class _ReceiptRow extends StatelessWidget {
           ),
           cell(receipt.totalQty, width: 100, align: TextAlign.end, weight: FontWeight.bold),
           cell(receipt.totalCbm, width: 120, align: TextAlign.end, weight: FontWeight.w700, textColor: color.primary),
-          cell('${receipt.totalWeight} kg', width: 130, align: TextAlign.end, weight: FontWeight.w700),
+          cell('${receipt.totalWeight.toAmount(decimal: 2)} kg', width: 130, align: TextAlign.end, weight: FontWeight.w700),
         ],
       ),
     );

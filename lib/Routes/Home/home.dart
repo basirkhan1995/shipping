@@ -147,7 +147,7 @@ class _DesktopView extends StatelessWidget {
         value: MenuName.report,
         label: AppLocalizations.of(context)!.report,
         screen: const ReportView(),
-        icon: Icons.insert_drive_file_outlined,
+        icon: Icons.file_open_outlined,
       ),
     ];
 

@@ -356,12 +356,12 @@ class _DesktopViewState extends State<_DesktopView> {
           ),
           SizedBox(
             width: _W.totalWeight,
-            child: Text(tr.totalWeight.toUpperCase(),
+            child: Text(tr.weight.toUpperCase(),
                 textAlign: TextAlign.end, style: style),
           ),
           SizedBox(
             width: _W.totalCbm,
-            child: Text(tr.totalCbm.toUpperCase(),
+            child: Text(tr.cbm.toUpperCase(),
                 textAlign: TextAlign.end, style: style),
           ),
         ],
@@ -609,7 +609,7 @@ class _StorageItemRow extends StatelessWidget {
             SizedBox(
               width: _W.totalWeight,
               child: Text(
-                _fmt(item.totalWeight),
+                item.totalWeight.toAmount(decimal: 2),
                 textAlign: TextAlign.end,
                 style: textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w700,
