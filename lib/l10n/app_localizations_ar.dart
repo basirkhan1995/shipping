@@ -2399,7 +2399,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get overLimitAdd => 'حساب خپل د پور حد ته رسیدلی دی. توکی اضافه نشو.';
+  String get overLimitAdd => 'حساب خپل د پور حد ته رسیدلی دی.';
 
   @override
   String get blockedAdd => 'دا حساب بند دی. توکی اضافه نشو.';
@@ -2418,8 +2418,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get itemUpdated => 'توکی تازه شو';
 
   @override
-  String get overLimitUpdate =>
-      'حساب خپل د پور حد ته رسیدلی دی. توکی تازه نشو.';
+  String get overLimitUpdate => 'حساب خپل د پور حد ته رسیدلی دی.';
 
   @override
   String get blockedUpdate => 'دا حساب بند دی. توکی تازه نشو.';

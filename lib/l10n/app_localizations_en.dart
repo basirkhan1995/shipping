@@ -2408,8 +2408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get overLimitAdd =>
-      'Account has reached its debit limit. The item was not added.';
+  String get overLimitAdd => 'Account has reached its debit limit.';
 
   @override
   String get blockedAdd => 'This account is blocked. The item was not added.';
@@ -2428,8 +2427,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemUpdated => 'Item updated';
 
   @override
-  String get overLimitUpdate =>
-      'Account has reached its debit limit. The item was not updated.';
+  String get overLimitUpdate => 'Account has reached its debit limit.';
 
   @override
   String get blockedUpdate =>

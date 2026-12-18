@@ -4771,7 +4771,7 @@ abstract class AppLocalizations {
   /// No description provided for @overLimitAdd.
   ///
   /// In en, this message translates to:
-  /// **'Account has reached its debit limit. The item was not added.'**
+  /// **'Account has reached its debit limit.'**
   String get overLimitAdd;
 
   /// No description provided for @blockedAdd.
@@ -4801,7 +4801,7 @@ abstract class AppLocalizations {
   /// No description provided for @overLimitUpdate.
   ///
   /// In en, this message translates to:
-  /// **'Account has reached its debit limit. The item was not updated.'**
+  /// **'Account has reached its debit limit.'**
   String get overLimitUpdate;
 
   /// No description provided for @blockedUpdate.

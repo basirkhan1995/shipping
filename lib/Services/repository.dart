@@ -51,6 +51,7 @@ import '../Routes/Home/View/Settings/View/General/UserRole/model/role_model.dart
 import '../Routes/Home/View/Settings/View/ProductCategory/model/pro_cat_model.dart';
 import '../Routes/Home/View/Shipments/routes/Shipping/model/shp_model.dart';
 import '../Routes/Home/View/Shipments/routes/ShpByID/model/shp_details_model.dart';
+import '../Routes/Home/View/Shipments/routes/ShpExpenses/model/shp_exp_model.dart';
 import '../Routes/Home/View/Shipments/routes/StorageGoods/model/storage_items_model.dart';
 import '../Routes/Home/View/Stakeholder/model/stk_model.dart';
 import '../Routes/Home/View/Stock/GoodsShift/model/shift_model.dart';
@@ -2691,6 +2692,41 @@ class Repositories {
         "user":user,
         "receivingNo": id
       },
+    );
+    return response.data;
+  }
+
+  ///Shipping Expenses..........................................................
+  Future<List<ShippingExpensesModel>> getShpExpenses({required int shpId})async{
+    return _getList(
+      fromMap: ShippingExpensesModel.fromMap,
+        endpoint: '/shipment/shippingExpenses.php',
+        queryParams: {
+          "shpID":shpId
+        }
+    );
+  }
+
+  Future<Map<String, dynamic>> addShippingExpense({required ShpExpenseRequest req}) async {
+    final response = await _api.post(
+      endpoint: "/shipment/shippingExpenses.php",
+      data: req.toJson(),
+    );
+    return response.data;
+  }
+
+  Future<Map<String, dynamic>> updateShippingExpense({required ShpExpenseRequest req}) async {
+    final response = await _api.put(
+      endpoint: "/shipment/shippingExpenses.php",
+      data: req.toJson(),
+    );
+    return response.data;
+  }
+
+  Future<Map<String, dynamic>> deleteShippingExpense({required ShpExpenseRequest req}) async {
+    final response = await _api.put(
+      endpoint: "/shipment/shippingExpenses.php",
+      data: req.toJson(),
     );
     return response.data;
   }

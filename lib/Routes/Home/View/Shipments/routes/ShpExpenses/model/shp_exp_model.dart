@@ -1,162 +1,111 @@
+import 'dart:convert';
 
+List<ShippingExpensesModel> shippingExpensesModelFromMap(String str) => List<ShippingExpensesModel>.from(json.decode(str).map((x) => ShippingExpensesModel.fromMap(x)));
 
-class ShipmentExpenseModel {
-  final int expId;
-  final int shpId;
-  final String shpReference;
-  final String? containerNo;
-  final String? sequenceNo;
-  final double amount;
-  final String ccy;
-  final int drAccount;
-  final int crAccount;
-  final String? crAccountName;
+String shippingExpensesModelToMap(List<ShippingExpensesModel> data) => json.encode(List<dynamic>.from(data.map((x) => x.toMap())));
+
+class ShippingExpensesModel {
+  final int sPayId;
+  final String sPayTrnReference;
   final String narration;
-  final String? entryDate;
+  final int sPayAccount;
+  final String accName;
+  final String payType;
+  final String trdAmount;
+  final String trdCcy;
+  final String entryDate;
+  final String trnStateText;
 
-  const ShipmentExpenseModel({
-    required this.expId,
-    required this.shpId,
-    required this.shpReference,
-    this.containerNo,
-    this.sequenceNo,
-    required this.amount,
-    required this.ccy,
-    required this.drAccount,
-    required this.crAccount,
-    this.crAccountName,
+  ShippingExpensesModel({
+    required this.sPayId,
     required this.narration,
-    this.entryDate,
+    required this.sPayTrnReference,
+    required this.sPayAccount,
+    required this.accName,
+    required this.payType,
+    required this.trdAmount,
+    required this.trdCcy,
+    required this.entryDate,
+    required this.trnStateText,
   });
 
-  factory ShipmentExpenseModel.fromMap(Map<String, dynamic> json) {
-    return ShipmentExpenseModel(
-      expId: _toInt(json['expId']),
-      shpId: _toInt(json['shpId']),
-      shpReference: json['shpReference']?.toString() ?? '',
-      containerNo: json['containerNo']?.toString(),
-      sequenceNo: json['sequenceNo']?.toString(),
-      amount: _toDouble(json['amount']),
-      ccy: json['ccy']?.toString() ?? '',
-      drAccount: _toInt(json['drAccount']),
-      crAccount: _toInt(json['crAccount']),
-      crAccountName: json['crAccountName']?.toString(),
-      narration: json['narration']?.toString() ?? '',
-      entryDate: json['entryDate']?.toString(),
-    );
-  }
+  ShippingExpensesModel copyWith({
+    int? sPayId,
+    String? sPayTrnReference,
+    String? narration,
+    int? sPayAccount,
+    String? accName,
+    String? payType,
+    String? trdAmount,
+    String? trdCcy,
+    String? entryDate,
+    String? trnStateText,
+  }) =>
+      ShippingExpensesModel(
+        sPayId: sPayId ?? this.sPayId,
+        sPayTrnReference: sPayTrnReference ?? this.sPayTrnReference,
+        sPayAccount: sPayAccount ?? this.sPayAccount,
+        accName: accName ?? this.accName,
+        payType: payType ?? this.payType,
+        trdAmount: trdAmount ?? this.trdAmount,
+        trdCcy: trdCcy ?? this.trdCcy,
+        entryDate: entryDate ?? this.entryDate,
+        narration: narration ?? this.narration,
+        trnStateText: trnStateText ?? this.trnStateText,
+      );
+
+  factory ShippingExpensesModel.fromMap(Map<String, dynamic> json) => ShippingExpensesModel(
+    sPayId: json["sPayID"],
+    sPayTrnReference: json["sPayTrnReference"],
+    sPayAccount: json["sPayAccount"],
+    accName: json["accName"],
+    payType: json["payType"],
+    trdAmount: json["trdAmount"],
+    trdCcy: json["trdCcy"],
+    entryDate: json["entryDate"],
+    narration: json["narration"]?.toString() ?? '',
+    trnStateText: json["trnStateText"],
+  );
 
   Map<String, dynamic> toMap() => {
-    'expId': expId,
-    'shpId': shpId,
-    'shpReference': shpReference,
-    'containerNo': containerNo,
-    'sequenceNo': sequenceNo,
-    'amount': amount,
-    'ccy': ccy,
-    'drAccount': drAccount,
-    'crAccount': crAccount,
-    'crAccountName': crAccountName,
-    'narration': narration,
-    'entryDate': entryDate,
+    "sPayID": sPayId,
+    "sPayTrnReference": sPayTrnReference,
+    "sPayAccount": sPayAccount,
+    "accName": accName,
+    "payType": payType,
+    "trdAmount": trdAmount,
+    "trdCcy": trdCcy,
+    "entryDate": entryDate,
+    "trnStateText": trnStateText,
   };
 }
 
-// Write result (add + update) — the API returns the resolved record
-class ShipmentExpenseWriteResult {
-  final int expId;
+class ShpExpenseRequest{
+  final int? sPayId;
+  final String? reference;
   final int shpId;
-  final String shpReference;
-  final double amount;
-  final String ccy;
-  final int drAccount;
-  final int crAccount;
+  final int accountNo;
   final String narration;
+  final double amount;
+  final String user;
 
-  const ShipmentExpenseWriteResult({
-    required this.expId,
-    required this.shpId,
-    required this.shpReference,
-    required this.amount,
-    required this.ccy,
-    required this.drAccount,
-    required this.crAccount,
-    required this.narration,
+  const ShpExpenseRequest({
+   this.sPayId,
+   this.reference,
+   required this.shpId,
+   required this.accountNo,
+   required this.narration,
+   required this.amount,
+   required this.user
   });
 
-  factory ShipmentExpenseWriteResult.fromMap(Map<String, dynamic> json) {
-    return ShipmentExpenseWriteResult(
-      expId: _toInt(json['expId']),
-      shpId: _toInt(json['shpId']),
-      shpReference: json['shpReference']?.toString() ?? '',
-      amount: _toDouble(json['amount']),
-      ccy: json['ccy']?.toString() ?? '',
-      drAccount: _toInt(json['drAccount']),
-      crAccount: _toInt(json['crAccount']),
-      narration: json['narration']?.toString() ?? '',
-    );
-  }
-}
-
-// List result — mirrors the `{ ok, shpId, shpReference, count, data }` envelope
-class ShipmentExpenseListResult {
-  final int shpId;
-  final String shpReference;
-  final int count;
-  final List<ShipmentExpenseModel> items;
-
-  const ShipmentExpenseListResult({
-    required this.shpId,
-    required this.shpReference,
-    required this.count,
-    required this.items,
-  });
-
-  factory ShipmentExpenseListResult.fromMap(Map<String, dynamic> json) {
-    final raw = json['data'];
-    return ShipmentExpenseListResult(
-      shpId: _toInt(json['shpId']),
-      shpReference: json['shpReference']?.toString() ?? '',
-      count: _toInt(json['count']),
-      items: raw is List
-          ? raw
-          .whereType<Map>()
-          .map((e) => ShipmentExpenseModel.fromMap(
-        Map<String, dynamic>.from(e),
-      ))
-          .toList()
-          : const [],
-    );
-  }
-}
-
-// Delete result
-class ShipmentExpenseDeleteResult {
-  final int expId;
-  final String shpReference;
-
-  const ShipmentExpenseDeleteResult({
-    required this.expId,
-    required this.shpReference,
-  });
-
-  factory ShipmentExpenseDeleteResult.fromMap(Map<String, dynamic> json) {
-    return ShipmentExpenseDeleteResult(
-      expId: _toInt(json['expId']),
-      shpReference: json['shpReference']?.toString() ?? '',
-    );
-  }
-}
-
-// Tiny tolerant helpers (mirror shp_details_model.dart)
-int _toInt(dynamic v) {
-  if (v == null) return 0;
-  return int.tryParse(v.toString()) ??
-      double.tryParse(v.toString())?.toInt() ??
-      0;
-}
-
-double _toDouble(dynamic v) {
-  if (v == null) return 0.0;
-  return double.tryParse(v.toString()) ?? 0.0;
+  Map<String, dynamic> toJson() => {
+  if (sPayId != null) 'sPayID': sPayId,
+  'user': user,
+  "shippingID": shpId,
+  "sPayTrnReference": reference,
+  "amount": amount,
+  "account": accountNo,
+  "narration": narration,
+  };
 }

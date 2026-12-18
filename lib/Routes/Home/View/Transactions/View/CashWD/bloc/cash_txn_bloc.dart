@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../../../../../../../Services/api_exception.dart';
+import '../../../../../../../Services/localization_services.dart';
 import '../../../../../../../Services/repository.dart';
 import '../../../model/trn_model.dart';
 import '../model/wd_model.dart';
@@ -18,10 +19,7 @@ class CashTxnBloc extends Bloc<CashTxnEvent, CashTxnState> {
     on<CashTxnReset>((_, emit) => emit(const CashTxnIdle()));
   }
 
-  Future<void> _onLoad(
-      CashTxnLoadRequested e,
-      Emitter<CashTxnState> emit,
-      ) async {
+  Future<void> _onLoad(CashTxnLoadRequested e, Emitter<CashTxnState> emit) async {
     emit(const CashTxnLoading());
     try {
       final d = await _repo.getCashTxnByRef(reference: e.reference);
@@ -66,15 +64,18 @@ class CashTxnBloc extends Bloc<CashTxnEvent, CashTxnState> {
   }
 
 
-  Future<void> _onCreate(
-      CashTxnCreateRequested e,
-      Emitter<CashTxnState> emit,
-      ) async {
+  Future<void> _onCreate(CashTxnCreateRequested e, Emitter<CashTxnState> emit) async {
+    final tr = localizationService.loc;
     emit(const CashTxnSubmitting());
     try {
       final result = await _repo.addCashTxn(newTransaction: e.draft);
-      final detail = await _reloadForPrint(result, e.draft.trnReference);
-      emit(CashTxnSuccess(result, detail: detail));
+      final error = result['msg'];
+      if(error == "over limit"){
+        emit(CashTxnFailure(tr.overLimitAdd));
+      }else{
+        final detail = await _reloadForPrint(result, e.draft.trnReference);
+        emit(CashTxnSuccess(result, detail: detail));
+      }
     } on ApiException catch (x) {
       emit(CashTxnFailure(x.message));
     } catch (x) {
@@ -82,15 +83,18 @@ class CashTxnBloc extends Bloc<CashTxnEvent, CashTxnState> {
     }
   }
 
-  Future<void> _onUpdate(
-      CashTxnUpdateRequested e,
-      Emitter<CashTxnState> emit,
-      ) async {
+  Future<void> _onUpdate(CashTxnUpdateRequested e, Emitter<CashTxnState> emit) async {
+    final tr = localizationService.loc;
     emit(const CashTxnSubmitting());
     try {
       final result = await _repo.updateCashTxn(newTxn: e.draft);
-      final detail = await _reloadForPrint(result, e.draft.trnReference);
-      emit(CashTxnSuccess(result, detail: detail));
+      final error = result['msg'];
+      if(error == "over limit"){
+        emit(CashTxnFailure(tr.overLimitAdd));
+      }else{
+        final detail = await _reloadForPrint(result, e.draft.trnReference);
+        emit(CashTxnSuccess(result, detail: detail));
+      }
     } on ApiException catch (x) {
       emit(CashTxnFailure(x.message));
     } catch (x) {

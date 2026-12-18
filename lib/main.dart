@@ -50,6 +50,7 @@ import 'package:shipping/Routes/Home/View/Settings/Visibility/bloc/settings_visi
 import 'package:shipping/Routes/Home/View/Shipments/bloc/shptab_bloc.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/bloc/goods_receipt_bloc.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/features/items_checker.dart';
+import 'package:shipping/Routes/Home/View/Shipments/routes/ShpExpenses/bloc/shp_expense_bloc.dart';
 import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/bloc/storage_items_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/Security/bloc/stk_security_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
@@ -196,6 +197,7 @@ class MyApp extends StatelessWidget {
           BlocProvider(create: (context) => ShipmentBloc(Repositories(ApiServices()))),
           BlocProvider(create: (context) => ExpenseReportBloc(Repositories(ApiServices()))),
           BlocProvider(create: (context) => ContainerInvoicesBloc(Repositories(ApiServices()))),
+          BlocProvider(create: (context) => ShpExpenseBloc(Repositories(ApiServices()))),
         ],
         child: BlocBuilder<LocalizationBloc, Locale>(
          builder: (context, locale) {

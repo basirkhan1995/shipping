@@ -2400,8 +2400,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get overLimitAdd =>
-      'حساب به حد بدهکاری خود رسیده است. آیتم اضافه نشد.';
+  String get overLimitAdd => 'حساب به حد بدهکاری خود رسیده است.';
 
   @override
   String get blockedAdd => 'این حساب مسدود است. آیتم اضافه نشد.';
@@ -2420,8 +2419,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get itemUpdated => 'آیتم به‌روزرسانی شد';
 
   @override
-  String get overLimitUpdate =>
-      'حساب به حد بدهکاری خود رسیده است. آیتم به‌روزرسانی نشد.';
+  String get overLimitUpdate => 'حساب به حد بدهکاری خود رسیده است.';
 
   @override
   String get blockedUpdate => 'این حساب مسدود است. آیتم به‌روزرسانی نشد.';
