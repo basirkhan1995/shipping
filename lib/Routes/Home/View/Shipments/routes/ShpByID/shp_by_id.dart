@@ -245,7 +245,7 @@ class _ShpByIdBody extends StatelessWidget {
               ///Expense Handling
               ZOutlineButton(
                 icon: Icons.trending_down_rounded,
-                label: Text(tr.addExpense),
+                label: Text(tr.expenses),
                 disable: isMutating,
                 onPressed: isMutating ? null : () => openExpenseDialog(context, shpId),
               ),
@@ -688,7 +688,7 @@ class _ItemsList extends StatelessWidget {
               },
               child: _ItemRow(
                 item: item,
-                index: index + 1, // 1-based index
+                index: index + 1,
                 shpId: shpId,
                 isOdd: index.isOdd,
                 isMutating: isMutating,

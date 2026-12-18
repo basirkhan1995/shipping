@@ -388,17 +388,11 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
   // ─────────────────────────────────────────────────────────
   // TOTAL SUMMARY
   // ─────────────────────────────────────────────────────────
-  Widget _buildTotalSummary(
-      AppLocalizations tr,
-      ColorScheme color,
-      List<ShippingExpensesModel> expenses,
-      ) {
+  Widget _buildTotalSummary(AppLocalizations tr, ColorScheme color, List<ShippingExpensesModel> expenses) {
     final total = expenses.fold<double>(
-      0,
-          (sum, e) => sum + (double.tryParse(e.trdAmount) ?? 0),
+      0, (sum, e) => sum + (double.tryParse(e.trdAmount) ?? 0),
     );
     final currency = expenses.isEmpty ? '' : expenses.first.trdCcy;
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
