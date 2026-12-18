@@ -35,9 +35,8 @@ class ShpExpenseBloc extends Bloc<ShpExpenseEvent, ShpExpenseState> {
         emit(ShpExpenseErrorState("Account debit is over limit"));
       }
       if(msg == "success"){
-        emit(ShpExpenseSuccessState());
         final list = await _repo.getShpExpenses(shpId: e.request.shpId);
-        emit(ShpExpenseLoadedState(list));
+        emit(ShpExpenseLoadedState(list, justSaved: true));
       }
     }on ApiException catch(e){
       emit(ShpExpenseErrorState(e.toString()));
@@ -53,9 +52,8 @@ class ShpExpenseBloc extends Bloc<ShpExpenseEvent, ShpExpenseState> {
         emit(ShpExpenseErrorState("Account debit is over limit"));
       }
       if(msg == "success"){
-        emit(ShpExpenseSuccessState());
         final list = await _repo.getShpExpenses(shpId: e.request.shpId);
-        emit(ShpExpenseLoadedState(list));
+        emit(ShpExpenseLoadedState(list, justSaved: true));
       }
     }on ApiException catch(e){
       emit(ShpExpenseErrorState(e.toString()));
@@ -68,9 +66,8 @@ class ShpExpenseBloc extends Bloc<ShpExpenseEvent, ShpExpenseState> {
       final res = await _repo.deleteShippingExpense(req: e.request);
       final msg = res["msg"];
       if(msg == "success"){
-        emit(ShpExpenseSuccessState());
         final list = await _repo.getShpExpenses(shpId: e.request.shpId);
-        emit(ShpExpenseLoadedState(list));
+        emit(ShpExpenseLoadedState(list, justSaved: true));
       }
     }on ApiException catch(e){
       emit(ShpExpenseErrorState(e.toString()));

@@ -9,10 +9,6 @@ final class ShpExpenseInitial extends ShpExpenseState {
   List<Object> get props => [];
 }
 
-final class ShpExpenseSuccessState extends ShpExpenseState {
-  @override
-  List<Object> get props => [];
-}
 
 final class ShpExpenseErrorState extends ShpExpenseState {
   final String error;
@@ -26,9 +22,12 @@ final class ShpExpenseLoadingState extends ShpExpenseState {
   List<Object> get props => [];
 }
 
-final class ShpExpenseLoadedState extends ShpExpenseState{
+final class ShpExpenseLoadedState extends ShpExpenseState {
   final List<ShippingExpensesModel> expenses;
-  const ShpExpenseLoadedState(this.expenses);
+  final bool justSaved;
+
+  const ShpExpenseLoadedState(this.expenses, {this.justSaved = false});
+
   @override
-  List<Object> get props => [expenses];
+  List<Object> get props => [expenses, justSaved];
 }

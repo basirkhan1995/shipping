@@ -1015,7 +1015,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
   Widget _details(StorageItemsModel s) {
     final tr = AppLocalizations.of(context)!;
     final totals = _computeTotals(_suggestions);
-    double _parsePrice(String? v) => double.tryParse((v ?? '').trim()) ?? 0;
+    double parsePrice(String? v) => double.tryParse((v ?? '').trim()) ?? 0;
     double totalWA = s.totalWeight.toDoubleAmount() / s.totalCbm.toDoubleAmount();
     return SingleChildScrollView(
       child: Column(
@@ -1042,9 +1042,9 @@ class _StorageItemsFieldState extends State<StorageItemsField>
             _detailRow(Icons.line_weight, tr.weightAverage, totalWA.toAmount(decimal: 2), unit: 'KG'),
             _detailRow(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0', unit: 'CBM'),
             _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', isLast: true, unit: 'CBM'),
-            if (_parsePrice(s.shiCBMPrice) > 0)
+            if (parsePrice(s.shiCBMPrice) > 0)
               _detailRow(Icons.monetization_on_rounded, tr.rate, s.shiCBMPrice!, isLast: true, unit: 'CBM'),
-            if (_parsePrice(s.shiWeightPrice) > 0)
+            if (parsePrice(s.shiWeightPrice) > 0)
             _detailRow(Icons.monetization_on_rounded, tr.rate, s.shiWeightPrice!, isLast: true, unit: 'KG'),
           ]),
           const SizedBox(height: 8),

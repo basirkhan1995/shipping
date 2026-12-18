@@ -16,6 +16,15 @@ import '../../../Stakeholder/model/stk_model.dart';
 import 'bloc/shp_expense_bloc.dart';
 import 'model/shp_exp_model.dart';
 
+/// Shared column widths so the header and each row line up exactly.
+class _ExpenseCols {
+  static const double date = 100;
+  static const double account = 200;
+  static const double amount = 190;
+  static const double status = 100;
+  static const double menu = 36;
+}
+
 /// Opens the expense dialog. Returns true if the user clicked Done.
 Future<bool?> showShpExpenseDialog(
     BuildContext context, {
@@ -68,7 +77,6 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
   @override
   void initState() {
     super.initState();
-    // Kick off the load as soon as the dialog opens.
     context.read<ShpExpenseBloc>().add(
       ShpLoadExpensesEvent(shpId: widget.shpId),
     );
@@ -99,8 +107,6 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
     return m?.group(0);
   }
 
-  /// Parses the numeric account id out of the controller text
-  /// (falls back to `_acc.accNumber`).
   int? get _effectiveAccountId {
     final fromPicker = _acc?.accNumber;
     if (fromPicker != null) return fromPicker;
@@ -126,7 +132,6 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
     }
   }
 
-  /// Fill the form from a tapped row for update.
   void _fillForm(ShippingExpensesModel e) {
     setState(() {
       _editing = e;
@@ -168,7 +173,6 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
     }
 
     if (_isEditing) {
-      // Update: sPayId is guaranteed non-null because _editing != null.
       final editing = _editing!;
       context.read<ShpExpenseBloc>().add(
         ShpUpdateExpenseEvent(
@@ -253,12 +257,10 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
         if (state is ShpExpenseErrorState) {
           if (mounted) setState(() => _error = state.error);
         }
-        if (state is ShpExpenseSuccessState) {
-          // Reload happens inside the bloc; clear the form on success.
+        if (state is ShpExpenseLoadedState && state.justSaved) {
           _clearForm();
         }
         if (state is ShpExpenseLoadedState) {
-          // If the row we were editing no longer exists, reset.
           if (_editing != null &&
               !state.expenses.any((x) => x.sPayId == _editing!.sPayId)) {
             _clearForm(refocus: false);
@@ -276,7 +278,7 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
           icon: _isEditing
               ? Icons.edit_outlined
               : Icons.trending_down_rounded,
-          width: MediaQuery.of(context).size.width * .8,
+          width: MediaQuery.of(context).size.width * .7,
           padding: const EdgeInsets.all(8),
           isLoading: _submitting,
           errorMessage: _error,
@@ -317,7 +319,6 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
                       flex: 4,
                       child: ZTextFieldEntitled(
                         title: tr.narration,
-                        isRequired: true,
                         controller: _narration,
                         focusNode: _narrationFocus,
                         textInputAction: TextInputAction.done,
@@ -335,7 +336,8 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                         ),
-                      ) : Text(_isEditing ? tr.update : tr.addExpense),
+                      )
+                          : Text(_isEditing ? tr.update : tr.addExpense),
                       onPressed: loading ? null : _onAddPressed,
                     ),
                     if (_isEditing) ...[
@@ -344,8 +346,7 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
                         height: 46,
                         label: Text(tr.cancel),
                         backgroundHover: color.error,
-                        onPressed:
-                        loading ? null : () => _clearForm(),
+                        onPressed: loading ? null : () => _clearForm(),
                       ),
                     ],
                   ],
@@ -385,7 +386,7 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
   }
 
   // ─────────────────────────────────────────────────────────
-  // TOTAL SUMMARY (replaces the old Cancel / Done footer)
+  // TOTAL SUMMARY
   // ─────────────────────────────────────────────────────────
   Widget _buildTotalSummary(
       AppLocalizations tr,
@@ -393,12 +394,13 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
       List<ShippingExpensesModel> expenses,
       ) {
     final total = expenses.fold<double>(
-      0, (sum, e) => sum + (double.tryParse(e.trdAmount) ?? 0),
+      0,
+          (sum, e) => sum + (double.tryParse(e.trdAmount) ?? 0),
     );
     final currency = expenses.isEmpty ? '' : expenses.first.trdCcy;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
         color: color.primary.withValues(alpha: .06),
         borderRadius: BorderRadius.circular(3),
@@ -411,13 +413,12 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
         children: [
           Row(
             children: [
-              Icon(Icons.trending_down_rounded,
-                  size: 18, color: color.primary),
-              const SizedBox(width: 8),
+              Icon(Icons.functions, size: 20, color: color.primary),
+              const SizedBox(width: 4),
               Text(
-                tr.total,
+                tr.total.toUpperCase(),
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: color.onSurface,
                 ),
@@ -426,7 +427,7 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
               Text(
                 '(${expenses.length})',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   color: color.onSurfaceVariant,
                 ),
               ),
@@ -435,7 +436,7 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
           Text(
             '${total.toAmount()} $currency'.trim(),
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 18,
               fontWeight: FontWeight.w700,
               color: color.primary,
             ),
@@ -445,7 +446,13 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
     );
   }
 
-  Widget _buildListArea(BuildContext context, AppLocalizations tr, ColorScheme color, {
+  // ─────────────────────────────────────────────────────────
+  // LIST AREA (header + rows)
+  // ─────────────────────────────────────────────────────────
+  Widget _buildListArea(
+      BuildContext context,
+      AppLocalizations tr,
+      ColorScheme color, {
         required List<ShippingExpensesModel> expenses,
         required bool loading,
       }) {
@@ -460,7 +467,8 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.receipt_long_outlined, size: 44, color: color.outline),
+              Icon(Icons.receipt_long_outlined,
+                  size: 44, color: color.outline),
               const SizedBox(height: 10),
               Text(
                 tr.noData,
@@ -481,18 +489,78 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
       );
     }
 
-    return ListView.separated(
-      itemCount: expenses.length,
-      separatorBuilder: (_, _) => Divider(
-        height: 1,
-        color: color.outlineVariant.withValues(alpha: .35),
+    return Column(
+      children: [
+        _buildListHeader(tr, color),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            itemCount: expenses.length,
+            separatorBuilder: (_, _) => Divider(
+              height: 1,
+              color: color.outlineVariant.withValues(alpha: .35),
+            ),
+            itemBuilder: (context, i) => _ExpenseRow(
+              expense: expenses[i],
+              isSelected: _editing?.sPayId == expenses[i].sPayId,
+              onTap: () => _fillForm(expenses[i]),
+              onEdit: () => _fillForm(expenses[i]),
+              onDelete: () => _confirmDelete(expenses[i]),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildListHeader(AppLocalizations tr, ColorScheme color) {
+    final style = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+      color: color.onSurfaceVariant,
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.primary.withValues(alpha: .06),
+        border: Border(
+          bottom: BorderSide(
+            color: color.outlineVariant.withValues(alpha: .6),
+          ),
+        ),
       ),
-      itemBuilder: (context, i) => _ExpenseRow(
-        expense: expenses[i],
-        isSelected: _editing?.sPayId == expenses[i].sPayId,
-        onTap: () => _fillForm(expenses[i]),
-        onEdit: () => _fillForm(expenses[i]),
-        onDelete: () => _confirmDelete(expenses[i]),
+      child: Row(
+        children: [
+          SizedBox(
+            width: _ExpenseCols.date,
+            child: Text(tr.date.toUpperCase(), style: style),
+          ),
+          SizedBox(
+            width: _ExpenseCols.account,
+            child: Text(tr.account.toUpperCase(), style: style),
+          ),
+          Expanded(
+            child: Text(tr.narration.toUpperCase(), style: style),
+          ),
+          SizedBox(
+            width: _ExpenseCols.amount,
+            child: Text(
+              tr.amount.toUpperCase(),
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+          SizedBox(
+            width: _ExpenseCols.status,
+            child: Text(
+              tr.status.toUpperCase(),
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+          const SizedBox(width: _ExpenseCols.menu),
+        ],
       ),
     );
   }
@@ -598,7 +666,7 @@ class _ExpenseRow extends StatelessWidget {
             children: [
               // Date
               SizedBox(
-                width: 100,
+                width: _ExpenseCols.date,
                 child: Text(
                   expense.entryDate.toFormattedDate(),
                   overflow: TextOverflow.ellipsis,
@@ -611,7 +679,7 @@ class _ExpenseRow extends StatelessWidget {
               ),
               // Account
               SizedBox(
-                width: 190,
+                width: _ExpenseCols.account,
                 child: Text(
                   '${expense.sPayAccount} | ${expense.accName}',
                   overflow: TextOverflow.ellipsis,
@@ -626,7 +694,7 @@ class _ExpenseRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   expense.narration,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.start,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
@@ -638,7 +706,7 @@ class _ExpenseRow extends StatelessWidget {
 
               // Amount
               SizedBox(
-                width: 190,
+                width: _ExpenseCols.amount,
                 child: Text(
                   '${expense.trdAmount.toAmount()} ${expense.trdCcy}',
                   textAlign: TextAlign.right,
@@ -653,9 +721,9 @@ class _ExpenseRow extends StatelessWidget {
 
               // Status
               SizedBox(
-                width: 100,
+                width: _ExpenseCols.status,
                 child: Text(
-                  expense.trnStateText,
+                  expense.trnStateText.toUpperCase(),
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
                   style: TextStyle(
@@ -667,7 +735,7 @@ class _ExpenseRow extends StatelessWidget {
               ),
               // 3-dot menu
               SizedBox(
-                width: 36,
+                width: _ExpenseCols.menu,
                 child: PopupMenuButton<String>(
                   tooltip: '',
                   padding: EdgeInsets.zero,
