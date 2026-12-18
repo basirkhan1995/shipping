@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Date/shamsi_converter.dart';
+import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 
 import '../../../../../../Features/Other/form_dialog.dart';
@@ -451,7 +452,10 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
         required bool loading,
       }) {
     if (loading && expenses.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: UniversalShimmer.dataList(
+        numberOfColumns: 4,
+        itemCount: 8
+      ));
     }
 
     if (expenses.isEmpty) {
@@ -465,18 +469,19 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
                   size: 44, color: color.outline),
               const SizedBox(height: 10),
               Text(
-                tr.noData,
+                tr.noExpensesFound,
                 style: TextStyle(
                   fontSize: 13,
                   color: color.onSurfaceVariant,
                 ),
               ),
+
               const SizedBox(height: 4),
-              Text(
-                tr.addExpense,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: color.outline),
-              ),
+              TextButton(
+                  onPressed: (){
+                    context.read<ShpExpenseBloc>().add(ShpLoadExpensesEvent(shpId: widget.shpId));
+                  },
+                  child: Text(tr.refresh))
             ],
           ),
         ),

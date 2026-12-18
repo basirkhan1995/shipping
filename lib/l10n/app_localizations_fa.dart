@@ -2597,4 +2597,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get receipt => 'نمبرسند';
+
+  @override
+  String get noExpensesFound => 'هیچ مصارف تاکنون ثبت نشده است';
 }

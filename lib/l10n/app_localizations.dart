@@ -5139,6 +5139,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Receipt'**
   String get receipt;
+
+  /// No description provided for @noExpensesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses yet recorded.'**
+  String get noExpensesFound;
 }
 
 class _AppLocalizationsDelegate
