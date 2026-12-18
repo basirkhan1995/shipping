@@ -132,10 +132,8 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
       _editing = e;
       _accountNo.text = '${e.sPayAccount} | ${e.accName}';
       _amount.text = e.trdAmount;
-      _narration.text = e.sPayTrnReference;
+      _narration.text = e.narration;
       _error = null;
-      // The account was chosen from the row; clear the picker object so
-      // `_effectiveAccountId` reads from the controller text instead.
       _acc = null;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -186,7 +184,6 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
         ),
       );
     } else {
-      // Add: no sPayId.
       context.read<ShpExpenseBloc>().add(
         ShpAddExpenseEvent(
           request: ShpExpenseRequest(
@@ -396,8 +393,7 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
       List<ShippingExpensesModel> expenses,
       ) {
     final total = expenses.fold<double>(
-      0,
-          (sum, e) => sum + (double.tryParse(e.trdAmount) ?? 0),
+      0, (sum, e) => sum + (double.tryParse(e.trdAmount) ?? 0),
     );
     final currency = expenses.isEmpty ? '' : expenses.first.trdCcy;
 
@@ -464,8 +460,7 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.receipt_long_outlined,
-                  size: 44, color: color.outline),
+              Icon(Icons.receipt_long_outlined, size: 44, color: color.outline),
               const SizedBox(height: 10),
               Text(
                 tr.noData,
@@ -487,7 +482,6 @@ class _ShpExpenseFormState extends State<ShpExpenseForm> {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: 0),
       itemCount: expenses.length,
       separatorBuilder: (_, _) => Divider(
         height: 1,
@@ -599,7 +593,7 @@ class _ExpenseRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
           child: Row(
             children: [
               // Date
