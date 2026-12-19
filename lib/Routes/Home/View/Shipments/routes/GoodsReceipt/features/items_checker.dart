@@ -6,8 +6,10 @@ import 'package:shipping/Features/Widgets/extensions.dart';
 import 'package:shipping/Features/Widgets/search_field.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/l10n/app_localizations.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/GoodsReceipt/bloc/goods_receipt_bloc.dart';
-import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/model/storage_items_model.dart';
+import '../../StorageGoods/bloc/storage_items_bloc.dart';
+import '../../StorageGoods/bloc/storage_items_event.dart';
+import '../../StorageGoods/bloc/storage_items_state.dart';
+import '../../StorageGoods/model/storage_items_model.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public entry points
@@ -15,25 +17,36 @@ import 'package:shipping/Routes/Home/View/Shipments/routes/StorageGoods/model/st
 Future<void> showStorageItemsChecker(
     BuildContext context, {
       String? initialItemId,
+      StorageItemsBloc? bloc,
     }) {
   return showDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: .2),
-    builder: (_) => StorageItemsChecker(initialItemId: initialItemId),
+    builder: (_) => bloc != null
+        ? BlocProvider.value(
+      value: bloc,
+      child: StorageItemsChecker(initialItemId: initialItemId),
+    )
+        : StorageItemsChecker(initialItemId: initialItemId),
   );
 }
 
 Future<void> showStorageItemsCheckerFromKey(
     GlobalKey<NavigatorState> navigatorKey, {
       String? initialItemId,
+      StorageItemsBloc? bloc,
     }) {
   final ctx = navigatorKey.currentContext;
   if (ctx == null) return Future.value();
-  return showStorageItemsChecker(ctx, initialItemId: initialItemId);
+  return showStorageItemsChecker(
+    ctx,
+    initialItemId: initialItemId,
+    bloc: bloc,
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Panel widget
+// Panel widget — uses StorageItemsBloc (same as StorageItemsField)
 // ─────────────────────────────────────────────────────────────────────────────
 class StorageItemsChecker extends StatefulWidget {
   final String? initialItemId;
@@ -51,6 +64,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
   final FocusNode _keyboardFocusNode = FocusNode(skipTraversal: true);
 
   Timer? _debounce;
+  Timer? _loadingTimeout;
 
   int _highlightedIndex = -1;
   List<StorageItemsModel> _items = const [];
@@ -58,6 +72,8 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
 
   bool _isFetching = false;
   String _currentSearchQuery = '';
+
+  StorageItemsBloc get _bloc => context.read<StorageItemsBloc>();
 
   @override
   void initState() {
@@ -68,7 +84,8 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
       if (!mounted) return;
       _keyboardFocusNode.requestFocus();
 
-      if (widget.initialItemId != null && widget.initialItemId!.isNotEmpty) {
+      if (widget.initialItemId != null &&
+          widget.initialItemId!.isNotEmpty) {
         _loadById(widget.initialItemId!);
       } else {
         _loadAll();
@@ -84,26 +101,41 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     _searchFocus.dispose();
     _keyboardFocusNode.dispose();
     _debounce?.cancel();
+    _loadingTimeout?.cancel();
     super.dispose();
   }
 
-  // ── data loading ──────────────────────────────────────────────────
+  // ── data loading (StorageItemsBloc + FetchStorageItemsEvent) ────────
   void _loadAll() {
     if (!mounted) return;
-    setState(() => _isFetching = true);
-    context.read<GoodsReceiptBloc>().add(const LoadStorageItemsEvent());
+    _setFetching(true);
+    _bloc.add(const FetchStorageItemsEvent());
   }
 
   void _searchFor(String q) {
     if (!mounted) return;
-    setState(() => _isFetching = true);
-    context.read<GoodsReceiptBloc>().add(LoadStorageItemsEvent(input: q));
+    _setFetching(true);
+    _bloc.add(FetchStorageItemsEvent(input: q));
   }
 
   void _loadById(String input) {
     if (!mounted) return;
-    setState(() => _isFetching = true);
-    context.read<GoodsReceiptBloc>().add(LoadStorageItemsEvent(input: input));
+    _setFetching(true);
+    _bloc.add(FetchStorageItemsEvent(input: input));
+  }
+
+  void _setFetching(bool v) {
+    if (!mounted) return;
+    _loadingTimeout?.cancel();
+    if (v) {
+      _loadingTimeout = Timer(const Duration(seconds: 10), () {
+        if (mounted && _isFetching) {
+          setState(() => _isFetching = false);
+          _loadingTimeout = null;
+        }
+      });
+    }
+    setState(() => _isFetching = v);
   }
 
   void _onQueryChanged() {
@@ -194,12 +226,16 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
       child: SizedBox(
         width: panelW,
         height: panelH,
-        child: BlocListener<GoodsReceiptBloc, GoodsReceiptState>(
+        child: BlocListener<StorageItemsBloc, StorageItemsState>(
           listenWhen: (_, s) =>
-          s is StorageItemsLoadedState || s is ShpGoodsErrorState,
+          s is StorageItemsLoaded ||
+              s is StorageItemsError,
           listener: (context, s) {
             if (!mounted) return;
-            if (s is StorageItemsLoadedState) {
+
+            _loadingTimeout?.cancel();
+
+            if (s is StorageItemsLoaded) {
               setState(() {
                 _isFetching = false;
                 _items = s.items;
@@ -211,15 +247,18 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
                 } else if (_items.isEmpty) {
                   _highlightedIndex = -1;
                   _highlighted = null;
+                } else {
+                  final i = _items.indexOf(_highlighted!);
+                  if (i >= 0) _highlightedIndex = i;
                 }
               });
-            } else if (s is ShpGoodsErrorState) {
+            } else if (s is StorageItemsError) {
               setState(() => _isFetching = false);
             }
           },
-          child: BlocBuilder<GoodsReceiptBloc, GoodsReceiptState>(
+          child: BlocBuilder<StorageItemsBloc, StorageItemsState>(
             builder: (context, state) {
-              final blocLoading = state is StorageItemsLoadingState;
+              final blocLoading = state is StorageItemsLoading;
               final loading = blocLoading || _isFetching;
 
               return Container(
@@ -240,7 +279,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ── LEFT: search + list (matched to StorageItemsField) ──
+                    // ── LEFT: search + list ──────────────────────
                     Flexible(
                       flex: 4,
                       child: Container(
@@ -271,7 +310,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
                       ),
                     ),
 
-                    // ── RIGHT: details (matched to StorageItemsField) ──
+                    // ── RIGHT: details ───────────────────────────
                     if (_highlighted != null && !loading)
                       Container(
                         width: 350,
@@ -294,7 +333,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     );
   }
 
-  // ── chrome (matched to StorageItemsField) ─────────────────────────
+  // ── chrome ─────────────────────────────────────────────────────────
   Widget _header(AppLocalizations tr) {
     return Padding(
       padding: const EdgeInsets.all(3.0),
@@ -483,7 +522,6 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     );
   }
 
-  // ── list row (matched to StorageItemsField._row) ──────────────────
   Widget _row(StorageItemsModel s) {
     return Row(
       children: [
@@ -542,7 +580,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
         SizedBox(
           width: 80,
           child: Text(
-            s.totalWeight ?? '0',
+            s.totalWeight.toAmount(decimal: 2),
             textAlign: TextAlign.end,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
@@ -550,7 +588,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
         SizedBox(
           width: 80,
           child: Text(
-            s.totalCbm ?? '0',
+            s.totalCbm.toAmount(decimal: 3),
             textAlign: TextAlign.end,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
@@ -566,44 +604,43 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     return Colors.green;
   }
 
-  // ── details (matched to StorageItemsField._details) ───────────────
+  // ── details ────────────────────────────────────────────────────────
   Widget _details(AppLocalizations tr, StorageItemsModel s) {
     final totals = _computeTotals(_items);
     double totalWA = s.totalWeight.toDoubleAmount() / s.totalCbm.toDoubleAmount();
+    double parsePrice(String? v) => double.tryParse((v ?? '').trim()) ?? 0;
+    bool isCbm = (parsePrice(s.shiCBMPrice) > 0);
+    bool isKg = (parsePrice(s.shiWeightPrice) > 0);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
       children: [
-        Text(
-          s.itemName ?? '',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-        ),
-        const SizedBox(height: 8),
         _card(tr.receiptDetails, [
           _detailRow(Icons.tag, tr.receiptNo, '${s.receivingNo ?? '-'}'),
-          _detailRow(Icons.tag, tr.itemId, '${s.itemId ?? '-'}'),
-          _detailRow(
-              Icons.qr_code_2, tr.referralCode, s.customerCode ?? '-'),
+          _detailRow(Icons.qr_code_2, tr.referralCode, s.customerCode ?? '-'),
           _detailRow(Icons.person_outline, tr.customer, s.fullName ?? '-'),
-          _detailRow(Icons.warehouse_outlined, tr.storage, s.stgName ?? '-',
-              isLast: true),
+          _detailRow(Icons.warehouse_outlined, tr.storage, s.stgName ?? '-', isLast: true),
         ]),
-        const SizedBox(height: 8),
         _card(tr.specification, [
           _detailRow(Icons.inventory_2_outlined, tr.qty, '${s.itemQty ?? 0} ${s.itemUnit ?? ''}'),
           _detailRow(Icons.inventory_2_outlined, tr.qtyPcs, '${s.itemQtyPerPiece ?? 0}'),
-          _detailRow(Icons.scale_outlined, tr.unitWeight, s.itemWeight ?? '0', unit: 'KG'),
-          _detailRow(Icons.line_weight, tr.totalWeight, s.totalWeight ?? '0', unit: 'KG'),
+          _detailRow(Icons.scale_outlined, tr.unitWeight, s.itemWeight.toAmount(decimal: 2), unit: 'KG'),
+          _detailRow(Icons.line_weight, tr.totalWeight, s.totalWeight.toAmount(decimal: 2), unit: 'KG'),
           _detailRow(Icons.line_weight, tr.weightAverage, totalWA.toAmount(decimal: 2), unit: 'KG'),
           _detailRow(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0', unit: 'CBM'),
-          _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', unit: 'CBM', isLast: true),
+          _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', unit: 'CBM', isLast: isCbm || isKg ? false : true),
+          if (parsePrice(s.shiCBMPrice) > 0)
+            _detailRow(Icons.currency_rupee_rounded, tr.rate, s.shiCBMPrice.toAmount(), isLast: isKg ? false : true, unit: 'CBM'),
+          if (parsePrice(s.shiWeightPrice) > 0)
+            _detailRow(Icons.currency_rupee_rounded, tr.rate, s.shiWeightPrice.toAmount(), isLast: isCbm ? false : true, unit: 'KG'),
         ]),
-        const SizedBox(height: 8),
         _totalsCard(tr, totals),
       ],
     );
   }
 
-  // ── totals (matched to StorageItemsField._totalsCard) ─────────────
+  // ── totals ─────────────────────────────────────────────────────────
   Widget _totalsCard(AppLocalizations tr, Map<String, double> totals) {
     final count = totals['count']!.toInt();
     final qty = totals['qty']!;
@@ -617,10 +654,14 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Theme.of(context).colorScheme.primary,width: 1.5),
+        border: Border.all(
+            color: Theme.of(context).colorScheme.primary, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .9),
+            color: Theme.of(context)
+                .colorScheme
+                .surfaceContainerHighest
+                .withValues(alpha: .9),
             blurRadius: 1,
           ),
         ],
@@ -632,7 +673,8 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
             padding: const EdgeInsets.all(5.0),
             child: Row(
               children: [
-                Icon(Icons.functions, size: 23, color: Theme.of(context).colorScheme.primary),
+                Icon(Icons.functions,
+                    size: 23, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 6),
                 Text(
                   '${tr.totals} ($count ${tr.noItems})',
@@ -677,7 +719,7 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     };
   }
 
-  // ── card (matched to StorageItemsField._card) ─────────────────────
+  // ── card ───────────────────────────────────────────────────────────
   Widget _card(String title, List<Widget> children) {
     final theme = Theme.of(context);
     return Container(
@@ -721,12 +763,12 @@ class _StorageItemsCheckerState extends State<StorageItemsChecker> {
     );
   }
 
-  // ── detail row (matched to StorageItemsField._detailRow) ──────────
+  // ── detail row ─────────────────────────────────────────────────────
   Widget _detailRow(IconData icon, String label, String value,
       {bool isLast = false, String? unit}) {
     final c = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 0.5, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 1.5, horizontal: 4),
       decoration: BoxDecoration(
         border: isLast
             ? null

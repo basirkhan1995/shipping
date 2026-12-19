@@ -451,9 +451,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
                   children: [
                     Expanded(
                       child: ZTextFieldEntitled(
-                        title: _unitLabel.isEmpty
-                            ? tr.qty
-                            : '${tr.qty} ($_unitLabel)',
+                        title: _unitLabel.isEmpty ? tr.qty : '${tr.qty} ($_unitLabel)',
                         isRequired: true,
                         controller: _qty,
                         focusNode: _qtyFocus,
@@ -485,7 +483,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
                   children: [
                     Expanded(
                       child: ZTextFieldEntitled(
-                        title: tr.cbm,
+                        title: tr.totalCbm,
                         controller: _cbm,
                         readOnly: true,
                         isEnabled: false,
@@ -500,7 +498,7 @@ class _ShpItemFormState extends State<ShpItemForm> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: ZTextFieldEntitled(
-                        title: '${tr.weight.toUpperCase()} (kg)',
+                        title: '${tr.totalWeight.toUpperCase()} (kg)',
                         controller: _weight,
                         readOnly: true,
                         isEnabled: false,

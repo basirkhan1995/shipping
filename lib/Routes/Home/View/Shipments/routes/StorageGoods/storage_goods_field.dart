@@ -937,13 +937,13 @@ class _StorageItemsFieldState extends State<StorageItemsField>
         ),
         SizedBox(
           width: 80,
-          child: Text(s.totalWeight ?? '0',
+          child: Text(s.totalWeight.toAmount(decimal: 2),
               textAlign: TextAlign.end,
               style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
         SizedBox(
           width: 80,
-          child: Text(s.totalCbm ?? '0',
+          child: Text(s.totalCbm.toAmount(decimal: 3),
               textAlign: TextAlign.end,
               style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
@@ -1017,37 +1017,32 @@ class _StorageItemsFieldState extends State<StorageItemsField>
     final totals = _computeTotals(_suggestions);
     double parsePrice(String? v) => double.tryParse((v ?? '').trim()) ?? 0;
     double totalWA = s.totalWeight.toDoubleAmount() / s.totalCbm.toDoubleAmount();
+    bool isCbm = (parsePrice(s.shiCBMPrice) > 0);
+    bool isKg = (parsePrice(s.shiWeightPrice) > 0);
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
         children: [
-          Text(
-            s.itemName ?? '',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-          ),
-          const SizedBox(height: 8),
           _card(tr.receiptDetails, [
             _detailRow(Icons.tag, tr.receiptNo, '${s.receivingNo ?? '-'}'),
-            _detailRow(Icons.tag, tr.itemId, '${s.itemId ?? '-'}'),
             _detailRow(Icons.qr_code_2, tr.referralCode, s.customerCode ?? '-'),
             _detailRow(Icons.person_outline, tr.customer, s.fullName ?? '-'),
             _detailRow(Icons.warehouse_outlined, tr.storage, s.stgName ?? '-', isLast: true),
           ]),
-          const SizedBox(height: 8),
           _card(tr.specification, [
             _detailRow(Icons.inventory_2_outlined, tr.qty, '${s.itemQty ?? 0} ${s.itemUnit ?? ''}'),
             _detailRow(Icons.inventory_2_outlined, tr.qtyPcs, '${s.itemQtyPerPiece ?? 0}'),
-            _detailRow(Icons.scale_outlined, tr.unitWeight, s.itemWeight ?? '0', unit: 'KG'),
-            _detailRow(Icons.line_weight, tr.totalWeight, s.totalWeight ?? '0', unit: 'KG'),
-            _detailRow(Icons.line_weight, tr.weightAverage, totalWA.toAmount(decimal: 2), unit: 'KG'),
+            _detailRow(Icons.scale_outlined, tr.unitWeight, s.itemWeight.toAmount(decimal: 2), unit: 'KG'),
+            _detailRow(Icons.line_weight, tr.totalWeight, s.totalWeight.toAmount(decimal: 2), unit: 'KG'),
+            _detailRow(Icons.line_weight, tr.weightAverage.toAmount(decimal: 2), totalWA.toAmount(decimal: 2), unit: 'KG'),
             _detailRow(Icons.view_in_ar_outlined, tr.unitCbm, s.unitCbm ?? '0', unit: 'CBM'),
-            _detailRow(Icons.compress, tr.totalCbm, s.totalCbm ?? '0', isLast: true, unit: 'CBM'),
+            _detailRow(Icons.compress, tr.totalCbm, s.totalCbm.toAmount(decimal: 3), isLast: isCbm || isKg ? false : true, unit: 'CBM'),
             if (parsePrice(s.shiCBMPrice) > 0)
-              _detailRow(Icons.monetization_on_rounded, tr.rate, s.shiCBMPrice!, isLast: true, unit: 'CBM'),
+              _detailRow(Icons.currency_rupee_rounded, tr.rate, s.shiCBMPrice.toAmount(), isLast: isKg ? false : true, unit: 'CBM'),
             if (parsePrice(s.shiWeightPrice) > 0)
-            _detailRow(Icons.monetization_on_rounded, tr.rate, s.shiWeightPrice!, isLast: true, unit: 'KG'),
+            _detailRow(Icons.currency_rupee_rounded, tr.rate, s.shiWeightPrice.toAmount(), isLast: isCbm? false : true, unit: 'KG'),
           ]),
-          const SizedBox(height: 8),
           _totalsCard(totals),
         ],
       ),
@@ -1081,7 +1076,7 @@ class _StorageItemsFieldState extends State<StorageItemsField>
       {bool isLast = false, String? unit}) {
     final c = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 0.5, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 1.5, horizontal: 4),
       decoration: BoxDecoration(
         border: isLast
             ? null

@@ -77,6 +77,7 @@ import 'Routes/Home/View/Report/GLStatement/bloc/gl_statement_bloc.dart';
 import 'Routes/Home/View/Report/Inventory/OrdersReport/bloc/order_report_bloc.dart';
 import 'Routes/Home/View/Report/AllTransactions/TxnTypes/bloc/txn_types_bloc.dart';
 import 'Routes/Home/View/Report/AllTransactions/bloc/txn_report_bloc.dart';
+import 'Routes/Home/View/Report/TrialBalance/trial_balance.dart';
 import 'Routes/Home/View/Settings/View/General/UserProfile/bloc/user_profile_bloc.dart';
 import 'Routes/Home/View/Settings/bloc/settings_tab_bloc.dart';
 import 'Routes/Home/View/Shipments/routes/Shipping/bloc/shipment_bloc.dart';
@@ -209,12 +210,13 @@ class MyApp extends StatelessWidget {
                    const SingleActivator(LogicalKeyboardKey.keyF, shift: true, control: true): () => ZNavigator.goto(TxnByReferenceView()),
                    const SingleActivator(LogicalKeyboardKey.keyS, shift: true, control: true): () => ZNavigator.goto(AccountStatementView()),
                    const SingleActivator(LogicalKeyboardKey.f9, shift: true, control: true): () => ZNavigator.goto(BalanceSheetView()),
+                   const SingleActivator(LogicalKeyboardKey.f10, shift: true, control: true): () => ZNavigator.goto(TrialBalanceView()),
                  },
                  child: MaterialApp(
                    themeMode: themeMode,
                    navigatorKey: ZNavigator.navigatorKey,
                    locale: locale,
-                   title: 'ZShipping',
+                   title: 'Zaitoon System',
                    darkTheme: theme.dark(),
                    theme: theme.light(),
                    debugShowCheckedModeBanner: false,

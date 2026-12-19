@@ -39,8 +39,7 @@ class GoodsReceiptBloc extends Bloc<GoodsReceiptEvent, GoodsReceiptState> {
   }
 
   // ── Fetch single ────────────────────────────────────────────────────────
-  Future<void> _onFetchById(
-      FetchGoodsByIdEvent e, Emitter<GoodsReceiptState> emit) async {
+  Future<void> _onFetchById(FetchGoodsByIdEvent e, Emitter<GoodsReceiptState> emit) async {
     emit(ShpGoodsLoadingState());
     try {
       final g = await repo.getGoodsById(e.id);
