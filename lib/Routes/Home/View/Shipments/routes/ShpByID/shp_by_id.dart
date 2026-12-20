@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:shipping/Features/Widgets/cover.dart';
+import 'package:shipping/Features/Widgets/extensions.dart';
 import 'package:shipping/Features/Widgets/shimmer.dart';
 import 'package:shipping/Features/Widgets/toast.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
@@ -278,7 +278,7 @@ class _ShpByIdBody extends StatelessWidget {
             },
             child: Column(
               children: [
-                _ShipmentHeaderStrip(shipment: details.shipment),
+                _ShipmentHeaderStrip(shipment: details.shipment, items: details.items),
                 const SizedBox(height: 8),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -299,7 +299,6 @@ class _ShpByIdBody extends StatelessWidget {
               ],
             ),
           ),
-          bottomNavigationBar: _TotalRentBar(items: details.items),
         );
       },
     );
@@ -339,165 +338,392 @@ class _Cols {
   static const double minTableWidth = totalFixed + 400;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// HEADER STRIP (includes container number, radius 5)
-// ─────────────────────────────────────────────────────────────────────────────
 class _ShipmentHeaderStrip extends StatelessWidget {
   final ShipmentHeaderModel shipment;
-  const _ShipmentHeaderStrip({required this.shipment});
+  final List<ShipmentItemModel> items;
+
+  const _ShipmentHeaderStrip({
+    required this.shipment,
+    required this.items,
+  });
 
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme;
     final tr = AppLocalizations.of(context)!;
+
+    final title = Theme.of(context).textTheme.titleMedium;
+    final hint = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: color.outline.withValues(alpha: .7),
+      letterSpacing: 0.6,
+      fontWeight: FontWeight.w500,
+    );
+
+    // ── Totals ───────────────────────────────────────────────────
+    final totalQty = items.fold<double>(0, (s, i) => s + i.qty);
+    final totalCbm = items.fold<double>(0, (s, i) => s + i.unitCBM);
+    final totalWeight = items.fold<double>(0, (s, i) => s + i.weight);
+    final totalRent = items.fold<double>(0, (s, i) => s + i.itemRent);
+    final totalDelivered = items.fold<double>(
+      0,
+          (s, i) => s + (i.status?.toLowerCase() == 'delivered' ? i.qty : 0),
+    );
+    final pendingQty = items.fold<double>(
+      0,
+          (s, i) => s + (i.status?.toLowerCase() == 'pending' ? i.qty : 0),
+    );
+    final containerWeightAvg =
+    totalCbm > 0 ? totalWeight / totalCbm : 0.0;
+
+    // ── TODO: replace with real values later ─────────────────────
+    const double totalExpenses = 0.0;
+    final double balance = totalRent - totalExpenses;
+    /// Margin-less divider for use inside spread rows where Spacer() already
+    /// provides the horizontal gap.
+    Widget vDividerTight(ColorScheme color) => Container(
+      height: 34,
+      width: 1,
+      color: color.outlineVariant.withValues(alpha: 0.35),
+    );
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
       decoration: BoxDecoration(
         color: color.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.outlineVariant.withValues(alpha: 0.4)),
+        border: Border.all(color: color.outlineVariant.withValues(alpha: 0.5)),
+        boxShadow: [
+          BoxShadow(
+            color: color.shadow.withValues(alpha: 0.06),
+            blurRadius: 5,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _statusPill(shipment.shpStatus, context),
-            _vDivider(color),
-            _stat(
-              Icons.inventory_2_outlined,
-              tr.containerNo,
-              shipment.shpContainerNo,
-              context,
-            ),
-            _vDivider(color),
-            _stat(
-              Icons.anchor_outlined,
-              tr.port,
-              shipment.shpPortName,
-              context,
-            ),
-            _vDivider(color),
-            _stat(
-              Icons.tag_outlined,
-              tr.seq,
-              shipment.shpSequenceNo,
-              context,
-            ),
-            _vDivider(color),
-            _stat(
-              Icons.date_range_rounded,
-              tr.loadingDate,
-              shipment.shpLoadingDate.toFormattedDate(),
-              context,
-            ),
-            _vDivider(color),
-            _stat(
-              Icons.event_available_outlined,
-              tr.unloadingDate,
-              shipment.shpUnloadingDate.toFormattedDate(),
-              context,
-            ),
-            if ((shipment.shpDescription).isNotEmpty) ...[
-              _vDivider(color),
-              _stat(
-                Icons.notes_outlined,
-                tr.description,
-                shipment.shpDescription,
-                context,
+            // ── Leading image ────────────────────────────────────
+            Container(
+              width: 220,
+              color: color.surfaceContainerLow,
+              child: Image.asset(
+                "assets/images/cont2.png",
+                fit: BoxFit.cover,
               ),
-            ],
+            ),
+
+            // ── Main content column ──────────────────────────────
+            Expanded(
+              flex: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // ── ROW 1: identity + dates ─────────────────
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // ── Left: status + container + seq/port ────────────────
+                        Expanded(
+                          flex: 2,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _statusPill(shipment.shpStatus, hint, color),
+                              const SizedBox(height: 4),
+                              Text(
+                                shipment.shpContainerNo,
+                                style: title?.copyWith(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: color.onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                "${shipment.shpSequenceNo} • ${shipment.shpPortName}",
+                                style: hint,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // ── Right: dates + description, spread evenly ──────────
+                        Expanded(
+                          flex: 3,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final row = Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  _stat(
+                                    tr.loadingDate,
+                                    shipment.shpLoadingDate.toFormattedDate(),
+                                    context,
+                                  ),
+                                  const Spacer(),
+                                  vDividerTight(color),
+                                  const Spacer(),
+                                  _stat(
+                                    tr.unloadingDate,
+                                    shipment.shpUnloadingDate.toFormattedDate(),
+                                    context,
+                                  ),
+                                  if (shipment.shpDescription.isNotEmpty) ...[
+                                    const Spacer(),
+                                    vDividerTight(color),
+                                    const Spacer(),
+                                    _stat(
+                                      tr.description,
+                                      shipment.shpDescription,
+                                      context,
+                                    ),
+                                  ],
+                                ],
+                              );
+
+                              return SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                                  child: IntrinsicWidth(child: row),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+                    _hDivider(color),
+                    const SizedBox(height: 10),
+
+                    // ── ROW 2: stats + money merged ─────────────
+                    // LayoutBuilder so stats stretch only when there's room
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final statsRow = Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            _miniStat(tr.noItems, items.length.toString(), context),
+                            _vDivider(color),
+                            _miniStat(tr.qty, _fmt(totalQty), context),
+                            _vDivider(color),
+                            _miniStat(tr.notDeliveredYet, _fmt(pendingQty), context),
+                            _vDivider(color),
+                            _miniStat(tr.delivered, _fmt(totalDelivered), context),
+                            _vDivider(color),
+                            _miniStat(tr.cbm, _fmt(totalCbm, decimals: 3), context),
+                            _vDivider(color),
+                            _miniStat(
+                              tr.weight,
+                              '${_fmt(totalWeight, decimals: 2)} kg',
+                              context,
+                            ),
+                            _vDivider(color),
+                            _miniStat(
+                              tr.weightAvg,
+                              '${_fmt(containerWeightAvg, decimals: 2)} kg',
+                              context,
+                            ),
+
+                            // ── push money stats to the end ──
+                            const Spacer(),
+
+                            _moneyStat(
+                              tr.totalRent.toUpperCase(),
+                              totalRent.toAmount(),
+                              context,
+                              color: color.primary,
+                            ),
+                            _vDivider(color),
+                            _moneyStat(
+                              tr.totalExpense.toUpperCase(),
+                              totalExpenses.toAmount(),
+                              context,
+                              color: color.error,
+                            ),
+                            _vDivider(color),
+                            _moneyStat(
+                              tr.balance.toUpperCase(),
+                              balance.toAmount(),
+                              context,
+                              color: balance >= 0 ? color.primary : color.error,
+                            ),
+                          ],
+                        );
+
+                        // If the merged row would overflow horizontally,
+                        // wrap it in a horizontal scroller instead of
+                        // crashing with RenderFlex overflow.
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minWidth: constraints.maxWidth,
+                            ),
+                            child: IntrinsicWidth(child: statsRow),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _vDivider(ColorScheme color) => Container(
-    height: 26,
-    width: 1,
-    margin: const EdgeInsets.symmetric(horizontal: 12),
-    color: color.outlineVariant.withValues(alpha: 0.4),
+  // ── Small status pill ──────────────────────────────────────────
+  Widget _statusPill(String status, TextStyle? hint, ColorScheme color) {
+    final isDelivered = status.toLowerCase() == 'delivered';
+    final fg = isDelivered ? color.primary : Colors.amber.shade700;
+    final bg = fg.withValues(alpha: 0.10);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: fg.withValues(alpha: 0.35), width: 0.8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            status.toUpperCase(),
+            style: hint?.copyWith(
+              color: fg,
+              fontSize: 10,
+              letterSpacing: 0.8,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hDivider(ColorScheme color) => Divider(
+    height: 1,
+    thickness: 1,
+    color: color.outlineVariant.withValues(alpha: .35),
   );
 
-  Widget _stat(
-    IconData icon,
-    String label,
-    String value,
-    BuildContext context,
-  ) {
+  Widget _vDivider(ColorScheme color) => Container(
+    height: 34,
+    width: 1,
+    margin: const EdgeInsets.symmetric(horizontal: 14),
+    color: color.outlineVariant.withValues(alpha: 0.35),
+  );
+
+  Widget _stat(String label, String value, BuildContext context) {
     final color = Theme.of(context).colorScheme;
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
+      spacing: 3,
       children: [
-        Box(
-          radius: 50,
-          padding: EdgeInsets.all(10),
-          child: Icon(icon, size: 15, color: color.onSurfaceVariant),
+        Text(
+          label.toUpperCase(),
+          style: TextStyle(
+            fontSize: 10,
+            color: color.outline.withValues(alpha: .7),
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.8,
+          ),
         ),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          spacing: 3,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                color: color.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: color.onSurface,
-              ),
-            ),
-          ],
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: color.onSurface,
+          ),
         ),
       ],
     );
   }
 
-  Widget _statusPill(String status, BuildContext context) {
+  Widget _miniStat(String label, String value, BuildContext context) {
     final color = Theme.of(context).colorScheme;
-    final tr = AppLocalizations.of(context)!;
-    late final Color bg;
-    late final Color fg;
-    late final String label;
-
-    switch (status) {
-      case 'delivered':
-        bg = color.primaryContainer;
-        fg = color.onPrimaryContainer;
-        label = tr.delivered.toUpperCase();
-        break;
-      default:
-        bg = color.surfaceContainerHighest;
-        fg = color.onSurfaceVariant;
-        label = tr.pending.toUpperCase();
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(5),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          letterSpacing: .6,
-          color: fg,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10,
+            color: color.outline,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+          ),
         ),
-      ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: color.onSurface,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _moneyStat(
+      String label,
+      String value,
+      BuildContext context, {
+        required Color color,
+      }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,   // ← right-aligned
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: scheme.outline,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.8,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: color,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -994,163 +1220,6 @@ class _ItemMenu extends StatelessWidget {
                 style: TextStyle(color: color.error),
               ),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-// BOTTOM TOTAL RENT BAR
-// ─────────────────────────────────────────────────────────────────────────────
-class _TotalRentBar extends StatelessWidget {
-  final List<ShipmentItemModel> items;
-
-  const _TotalRentBar({required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme;
-    final tr = AppLocalizations.of(context)!;
-
-    final totalQty = items.fold<double>(
-      0, (sum, item) => sum + item.qty,
-    );
-
-    final totalCbm = items.fold<double>(
-      0, (sum, item) => sum + item.unitCBM,
-    );
-
-    final totalWeight = items.fold<double>(
-      0, (sum, item) => sum + item.weight,
-    );
-
-    final totalRent = items.fold<double>(
-      0, (sum, item) => sum + item.itemRent,
-    );
-
-    // Calculate quantities using the item's current status.
-    final totalDelivered = items.fold<double>(
-      0, (sum, item) =>
-      sum + (item.status?.toLowerCase() == 'delivered' ? item.qty : 0),
-    );
-
-    final pendingQty = items.fold<double>(
-      0,
-          (sum, item) =>
-      sum + (item.status?.toLowerCase() == 'pending' ? item.qty : 0),
-    );
-
-    final containerWeightAvg =
-    totalCbm > 0 ? totalWeight / totalCbm : 0.0;
-
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        14,
-        20,
-        14 + MediaQuery.of(context).padding.bottom,
-      ),
-      decoration: BoxDecoration(
-        color: color.surface,
-        border: Border.all(color: color.outlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: color.shadow.withValues(alpha: 0.08),
-            blurRadius: 8,
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _miniStat(tr.noItems, items.length.toString(), context),
-              _miniStat(tr.qty, _fmt(totalQty), context),
-              _miniStat(
-                tr.notDeliveredYet,
-                _fmt(pendingQty),
-                context,
-              ),
-              _miniStat(
-                tr.delivered,
-                _fmt(totalDelivered),
-                context,
-              ),
-              _miniStat(
-                tr.cbm,
-                _fmt(totalCbm, decimals: 3),
-                context,
-              ),
-              _miniStat(
-                tr.weight,
-                '${_fmt(totalWeight,decimals: 2)} kg',
-                context,
-              ),
-              _miniStat(
-                tr.weightAvg,
-                '${_fmt(containerWeightAvg, decimals: 2)} kg',
-                context,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Divider(height: 1, color: color.outlineVariant),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                tr.totalShipmentRent,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: color.onSurface,
-                ),
-              ),
-              Text(
-                '\$${_fmt(totalRent, decimals: 2)}',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: color.primary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _miniStat(
-      String label,
-      String value,
-      BuildContext context,
-      ) {
-    final color = Theme.of(context).colorScheme;
-
-    return Column(
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            color: color.outline,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: color.onSurface,
           ),
         ),
       ],
