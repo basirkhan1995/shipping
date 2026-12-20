@@ -693,6 +693,7 @@ class _ShipmentHeaderStrip extends StatelessWidget {
     );
   }
 
+
   Widget _moneyStat(
       String label,
       String value,
