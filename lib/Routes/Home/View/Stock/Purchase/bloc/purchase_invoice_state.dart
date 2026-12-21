@@ -119,7 +119,7 @@ class PurchaseInvoiceLoaded extends PurchaseInvoiceState {
 
   double get currentBalance {
     if (supplierAccount != null) {
-      return double.tryParse(supplierAccount!.accBalance.toAmount()) ?? 0.0;
+      return supplierAccount!.accBalance.toDoubleAmount();
     }
     return 0.0;
   }

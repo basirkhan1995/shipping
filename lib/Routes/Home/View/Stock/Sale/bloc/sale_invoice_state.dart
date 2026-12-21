@@ -149,7 +149,7 @@ class SaleInvoiceLoaded extends SaleInvoiceState {
 
   double get currentBalance {
     if (customerAccount != null) {
-      return double.tryParse(customerAccount!.accBalance.toAmount()) ?? 0.0;
+      return customerAccount!.accBalance.toDoubleAmount();
     }
     return 0.0;
   }

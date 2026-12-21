@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../l10n/app_localizations.dart';
+
 
 class UniversalShimmer {
   // ==================== ACCOUNT LIST SHIMMER (YOUR DESIGN WITH YOUR COLORS) ====================
@@ -1220,7 +1220,7 @@ class _ShimmerHorizontalList extends StatelessWidget {
 
 // ==================== SALE INVOICE SHIMMER ====================
 
-/// Invoice loading shimmer - Matches the invoice screen design
+/// Invoice loading shimmer - Polished, simple, and consistent with invoice screen
 
 class _InvoiceShimmerContent extends StatelessWidget {
   const _InvoiceShimmerContent();
@@ -1228,28 +1228,20 @@ class _InvoiceShimmerContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final tr = AppLocalizations.of(context)!;
 
-    final baseColor = colorScheme.primaryContainer.withValues(alpha: 0.4);
-    final highlightColor = colorScheme.primaryContainer.withValues(alpha: 2);
+    final baseColor = colorScheme.primaryContainer.withValues(alpha: 0.35);
+    final highlightColor = colorScheme.primaryContainer.withValues(alpha: 0.9);
 
     return Shimmer.fromColors(
       baseColor: baseColor,
       highlightColor: highlightColor,
-      period: const Duration(milliseconds: 1200),
+      period: const Duration(milliseconds: 1400),
       child: Column(
         children: [
-          // Header section shimmer
           _buildHeaderSection(colorScheme),
-
           const SizedBox(height: 16),
-
-          // Items header shimmer
-          _buildItemsHeaderShimmer(colorScheme, tr),
-
+          _buildItemsHeaderShimmer(colorScheme),
           const SizedBox(height: 8),
-
-          // Items list shimmer
           Expanded(
             child: ListView.builder(
               physics: const NeverScrollableScrollPhysics(),
@@ -1257,9 +1249,7 @@ class _InvoiceShimmerContent extends StatelessWidget {
               itemBuilder: (context, index) => _buildItemRowShimmer(colorScheme, index),
             ),
           ),
-
-          // Summary section shimmer
-          _buildSummarySectionShimmer(colorScheme, tr),
+          _buildSummarySectionShimmer(colorScheme),
         ],
       ),
     );
@@ -1270,75 +1260,57 @@ class _InvoiceShimmerContent extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: colorScheme.outline.withValues(alpha: 0.1)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.outline.withValues(alpha: 0.08)),
       ),
       child: Row(
         children: [
-          // Customer field
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(height: 14, width: 70, color: Colors.white),
-                const SizedBox(height: 8),
-                Container(height: 40, width: double.infinity, color: Colors.white),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Account field
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(height: 14, width: 70, color: Colors.white),
-                const SizedBox(height: 8),
-                Container(height: 40, width: double.infinity, color: Colors.white),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Remark field
-          Expanded(
-            flex: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(height: 14, width: 50, color: Colors.white),
-                const SizedBox(height: 8),
-                Container(height: 40, width: double.infinity, color: Colors.white),
-              ],
-            ),
-          ),
+          _buildFieldPlaceholder(),
+          const SizedBox(width: 12),
+          _buildFieldPlaceholder(),
+          const SizedBox(width: 12),
+          Expanded(flex: 2, child: _buildFieldPlaceholder()),
         ],
       ),
     );
   }
 
-  Widget _buildItemsHeaderShimmer(ColorScheme colorScheme, AppLocalizations tr) {
+  Widget _buildFieldPlaceholder() {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _bone(height: 12, width: 64, radius: 6),
+          const SizedBox(height: 10),
+          _bone(height: 40, width: double.infinity, radius: 8),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildItemsHeaderShimmer(ColorScheme colorScheme) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       decoration: BoxDecoration(
         color: colorScheme.primary,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
           const SizedBox(width: 30),
-          Expanded(child: Container(height: 16, color: Colors.white, width: 60)),
-          const SizedBox(width: 10),
-          Container(height: 16, color: Colors.white, width: 60),
-          const SizedBox(width: 10),
-          Container(height: 16, color: Colors.white, width: 60),
-          const SizedBox(width: 10),
-          Container(height: 16, color: Colors.white, width: 60),
-          const SizedBox(width: 10),
-          Container(height: 16, color: Colors.white, width: 80),
-          const SizedBox(width: 10),
-          Container(height: 16, color: Colors.white, width: 80),
-          const SizedBox(width: 10),
-          Container(height: 16, color: Colors.white, width: 60),
+          Expanded(child: _bone(height: 14, width: 60, radius: 6, color: Colors.white)),
+          const SizedBox(width: 12),
+          _bone(height: 14, width: 56, radius: 6, color: Colors.white),
+          const SizedBox(width: 12),
+          _bone(height: 14, width: 56, radius: 6, color: Colors.white),
+          const SizedBox(width: 12),
+          _bone(height: 14, width: 56, radius: 6, color: Colors.white),
+          const SizedBox(width: 12),
+          _bone(height: 14, width: 72, radius: 6, color: Colors.white),
+          const SizedBox(width: 12),
+          _bone(height: 14, width: 72, radius: 6, color: Colors.white),
+          const SizedBox(width: 12),
+          _bone(height: 14, width: 56, radius: 6, color: Colors.white),
         ],
       ),
     );
@@ -1348,178 +1320,171 @@ class _InvoiceShimmerContent extends StatelessWidget {
     final bool isEven = index.isEven;
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       decoration: BoxDecoration(
-        color: isEven ? Colors.transparent : colorScheme.primary.withValues(alpha: 0.04),
+        color: isEven ? Colors.transparent : colorScheme.primary.withValues(alpha: 0.03),
         border: Border(
-          bottom: BorderSide(color: colorScheme.outline.withValues(alpha: 0.1)),
+          bottom: BorderSide(color: colorScheme.outline.withValues(alpha: 0.08)),
         ),
       ),
       child: Row(
         children: [
-          // Index number
-          SizedBox(width: 30, child: Container(height: 14, width: 20, color: Colors.white)),
-          const SizedBox(width: 10),
+          SizedBox(width: 30, child: _bone(height: 12, width: 18, radius: 6)),
+          const SizedBox(width: 12),
 
-          // Product name
-          Expanded(child: Container(height: 16, color: Colors.white)),
-          const SizedBox(width: 10),
+          Expanded(child: _bone(height: 14, width: double.infinity, radius: 6)),
+          const SizedBox(width: 12),
 
-          // Qty
-          Container(height: 32, color: Colors.white, width: 60),
-          const SizedBox(width: 10),
+          _bone(height: 32, width: 60, radius: 8),
+          const SizedBox(width: 12),
+          _bone(height: 32, width: 60, radius: 8),
+          const SizedBox(width: 12),
+          _bone(height: 32, width: 60, radius: 8),
+          const SizedBox(width: 12),
+          _bone(height: 32, width: 80, radius: 8),
+          const SizedBox(width: 12),
+          _bone(height: 32, width: 100, radius: 8),
+          const SizedBox(width: 12),
 
-          // Batch
-          Container(height: 32, color: Colors.white, width: 60),
-          const SizedBox(width: 10),
-
-          // Unit
-          Container(height: 32, color: Colors.white, width: 60),
-          const SizedBox(width: 10),
-
-          // Unit price
-          Container(height: 32, color: Colors.white, width: 80),
-          const SizedBox(width: 10),
-
-          // Discount
-          Container(height: 32, color: Colors.white, width: 100),
-          const SizedBox(width: 10),
-
-          // Total
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(height: 18, width: 80, color: Colors.white),
-              const SizedBox(height: 4),
-              Container(height: 12, width: 60, color: Colors.white.withValues(alpha: 0.6)),
+              _bone(height: 16, width: 80, radius: 6),
+              const SizedBox(height: 6),
+              _bone(height: 11, width: 60, radius: 5),
             ],
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
 
-          // Delete button
-          Container(height: 24, width: 24, color: Colors.white),
+          _bone(height: 24, width: 24, radius: 12),
         ],
       ),
     );
   }
 
-  Widget _buildSummarySectionShimmer(ColorScheme colorScheme, AppLocalizations tr) {
+  Widget _buildSummarySectionShimmer(ColorScheme colorScheme) {
     return Container(
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: colorScheme.outline.withValues(alpha: 0.1)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.outline.withValues(alpha: 0.08)),
       ),
-      child: Column(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Left side - Invoice Summary
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          // Left - Invoice Summary
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _bone(height: 20, width: 20, radius: 10),
+                    const SizedBox(width: 10),
+                    _bone(height: 16, width: 120, radius: 6),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Divider(color: colorScheme.outline.withValues(alpha: 0.15)),
+                const SizedBox(height: 10),
+                _buildSummaryRowShimmer(),
+                const SizedBox(height: 6),
+                _buildSummaryRowShimmer(),
+                const SizedBox(height: 6),
+                _buildSummaryRowShimmer(),
+                const SizedBox(height: 10),
+                Divider(color: colorScheme.outline.withValues(alpha: 0.15)),
+                const SizedBox(height: 10),
+                _buildSummaryRowShimmer(isBold: true),
+              ],
+            ),
+          ),
+
+          const SizedBox(width: 12),
+          VerticalDivider(width: 1, color: colorScheme.outline.withValues(alpha: 0.15)),
+          const SizedBox(width: 12),
+
+          // Right - Payment Details
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        Container(height: 20, width: 20, color: Colors.white),
-                        const SizedBox(width: 8),
-                        Container(height: 18, width: 120, color: Colors.white),
+                        _bone(height: 20, width: 20, radius: 10),
+                        const SizedBox(width: 10),
+                        _bone(height: 16, width: 120, radius: 6),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Divider(color: colorScheme.outline.withValues(alpha: 0.2)),
-                    const SizedBox(height: 8),
-                    _buildSummaryRowShimmer(),
-                    const SizedBox(height: 4),
-                    _buildSummaryRowShimmer(),
-                    const SizedBox(height: 4),
-                    _buildSummaryRowShimmer(),
-                    const SizedBox(height: 8),
-                    Divider(color: colorScheme.outline.withValues(alpha: 0.2)),
-                    const SizedBox(height: 8),
-                    _buildSummaryRowShimmer(isBold: true),
+                    _bone(height: 24, width: 80, radius: 8),
                   ],
                 ),
-              ),
-
-              const SizedBox(width: 12),
-              VerticalDivider(width: 1, color: colorScheme.outline.withValues(alpha: 0.2)),
-              const SizedBox(width: 12),
-
-              // Right side - Payment Details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 14),
+                Divider(color: colorScheme.outline.withValues(alpha: 0.15)),
+                const SizedBox(height: 10),
+                _buildSummaryCard(
+                  colorScheme,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Container(height: 20, width: 20, color: Colors.white),
-                            const SizedBox(width: 8),
-                            Container(height: 18, width: 120, color: Colors.white),
-                          ],
-                        ),
-                        Container(height: 24, width: 80, color: Colors.white),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Divider(color: colorScheme.outline.withValues(alpha: 0.2)),
+                    _buildSummaryRowShimmer(),
                     const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(
-                        children: [
-                          _buildSummaryRowShimmer(),
-                          const SizedBox(height: 8),
-                          _buildSummaryRowShimmer(),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: _buildSummaryRowShimmer(),
-                    ),
+                    _buildSummaryRowShimmer(),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                _buildSummaryCard(
+                  colorScheme,
+                  children: [_buildSummaryRowShimmer()],
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
+  Widget _buildSummaryCard(ColorScheme colorScheme, {required List<Widget> children}) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colorScheme.primaryContainer.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(children: children),
+    );
+  }
+
   Widget _buildSummaryRowShimmer({bool isBold = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
-            height: isBold ? 18 : 14,
-            width: 80,
-            color: Colors.white,
-          ),
-          Container(
-            height: isBold ? 18 : 14,
-            width: 100,
-            color: Colors.white,
-          ),
+          _bone(height: isBold ? 16 : 12, width: 80, radius: 6),
+          _bone(height: isBold ? 16 : 12, width: 100, radius: 6),
         ],
+      ),
+    );
+  }
+
+  /// A single shimmer "bone" with rounded corners.
+  Widget _bone({
+    required double height,
+    required double width,
+    double radius = 8,
+    Color color = Colors.white,
+  }) {
+    return Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(radius),
       ),
     );
   }

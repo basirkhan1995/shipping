@@ -5145,6 +5145,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expenses yet recorded.'**
   String get noExpensesFound;
+
+  /// No description provided for @invoiceAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice Amount'**
+  String get invoiceAmount;
 }
 
 class _AppLocalizationsDelegate

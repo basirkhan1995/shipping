@@ -389,7 +389,7 @@
   "share": "اشتراک گذاشتن",
   "fromDate": "از تاریخ",
   "toDate": "به تاریخ",
-  "currentBalance": "بیلانس کلی",
+  "currentBalance": "مانده قبلی",
   "availableBalance": "بیلانس موجود",
   "accountStatement": "صورتحساب",
   "copied": "کاپی شد",
@@ -853,5 +853,6 @@
   "goods": "کالا ها",
   "goodsHint": "لیست اجناس موجود برای بارگیری",
   "receipt": "نمبرسند",
-  "noExpensesFound": "هیچ مصارف تاکنون ثبت نشده است"
+  "noExpensesFound": "هیچ مصارف تاکنون ثبت نشده است",
+  "invoiceAmount": "مبلغ فاکتور"
 }
