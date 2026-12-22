@@ -853,5 +853,6 @@
   "goods": "Goods",
   "goodsHint": "Items list for shipping with quantity and condition",
   "receipt": "Receipt",
-  "noExpensesFound": "No expenses yet recorded."
+  "noExpensesFound": "No expenses yet recorded.",
+  "invoiceAmount": "Invoice Amount"
 }

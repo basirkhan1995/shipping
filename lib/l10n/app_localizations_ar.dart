@@ -1153,7 +1153,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toDate => 'به تاریخ';
 
   @override
-  String get currentBalance => 'بیلانس کلی';
+  String get currentBalance => 'مانده قبلی';
 
   @override
   String get availableBalance => 'بیلانس موجود';
@@ -2599,4 +2599,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noExpensesFound => 'هیچ مصارف تاکنون ثبت نشده است';
+
+  @override
+  String get invoiceAmount => 'مبلغ فاکتور';
 }

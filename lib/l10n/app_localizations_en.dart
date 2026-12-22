@@ -2609,4 +2609,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noExpensesFound => 'No expenses yet recorded.';
+
+  @override
+  String get invoiceAmount => 'Invoice Amount';
 }
