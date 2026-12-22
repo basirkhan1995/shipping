@@ -1319,6 +1319,7 @@ class _DesktopPurchaseOrderViewState extends State<_DesktopPurchaseOrderView> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
+
                                   Text(
                                     '${current.supplierAccount!.accNumber} | ${current.supplierAccount!.accName}',
                                     style: const TextStyle(
