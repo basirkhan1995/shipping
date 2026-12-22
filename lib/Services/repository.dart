@@ -1876,7 +1876,7 @@ class Repositories {
     final data = response.data;
 
     if (data is Map<String, dynamic>) {
-      if (data['msg'] != null) {                 // e.g. {msg:'not found'}
+      if (data['msg'] != null) {
         throw Exception(data['msg']);
       }
       return data;

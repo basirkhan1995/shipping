@@ -146,7 +146,7 @@ class PurchaseInvoiceBloc extends Bloc<PurchaseInvoiceEvent, PurchaseInvoiceStat
       if (supplierAccountData != null) {
         supplierAccount = StkAccountModel(
           accNumber: supplierAccountData['account'],
-          accName: '',
+          accName: supplierAccountData['accountName'],
           accCurrency: supplierAccountData['currency'],
           accBalance: 0.0,
         );

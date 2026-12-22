@@ -75,8 +75,6 @@ class _DesktopPurchaseOrderViewState extends State<_DesktopPurchaseOrderView> {
   final FocusNode _accountFocusNode = FocusNode();
   final ScrollController _itemsScrollController = ScrollController();
 
-  // These are references to FocusNodes owned by visible row states.
-  // The parent never disposes them. Each _PurchaseItemRow owns/disposes its node.
   final Map<String, FocusNode> _productFocusRegistry = {};
 
   bool _focusNewRowAfterAdd = false;
@@ -116,8 +114,6 @@ class _DesktopPurchaseOrderViewState extends State<_DesktopPurchaseOrderView> {
             message: 'Invoice deleted',
             type: ToastType.success,
           );
-          // The Orders routes handles list refresh / screen close via the
-          // OrdersBloc listener, same as the sale flow.
         },
         onError: (msg) {
           if (!mounted) return;
@@ -219,9 +215,7 @@ class _DesktopPurchaseOrderViewState extends State<_DesktopPurchaseOrderView> {
                 rate: rate,
                 fromCurrency: state.fromCurrency ?? baseCurrency ?? '',
                 toCurrency:
-                state.toCurrency ??
-                    state.supplierAccount!.accCurrency ??
-                    '',
+                state.toCurrency ?? state.supplierAccount!.accCurrency ?? '',
               ),
             );
           }
@@ -680,8 +674,7 @@ class _DesktopPurchaseOrderViewState extends State<_DesktopPurchaseOrderView> {
                                 searchFunction: (bloc, query) => bloc.add(GetStakeholdersEvent(search: query)),
                                 itemBuilder: (context, ind) => Padding(
                                   padding: const EdgeInsets.all(8.0),
-                                  child: Text(
-                                    "${ind.perName ?? ''} ${ind.perLastName ?? ''}",
+                                  child: Text("${ind.perName ?? ''} ${ind.perLastName ?? ''}",
                                   ),
                                 ),
                                 itemToString: (individual) =>
@@ -695,8 +688,7 @@ class _DesktopPurchaseOrderViewState extends State<_DesktopPurchaseOrderView> {
                                   return [];
                                 },
                                 onSelected: (value) {
-                                  _personController.text =
-                                  "${value.perName} ${value.perLastName}";
+                                  _personController.text = "${value.perName} ${value.perLastName}";
                                   context.read<PurchaseInvoiceBloc>().add(
                                     SelectSupplierEvent(value),
                                   );
@@ -763,8 +755,7 @@ class _DesktopPurchaseOrderViewState extends State<_DesktopPurchaseOrderView> {
                                           "${tr.balance}: ${account.accBalance.toAmount()} ${account.accCurrency}",
                                         ),
                                       ),
-                                      itemToString: (account) =>
-                                      '${account.accName} (${account.accNumber})',
+                                      itemToString: (account) => '${account.accName} (${account.accNumber})',
                                       stateToLoading: (state) =>
                                       state is StkAccountsLoadingState,
                                       stateToItems: (state) {

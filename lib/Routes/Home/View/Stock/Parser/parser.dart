@@ -227,19 +227,15 @@ class OrderParser {
   static Map<String, dynamic>? getSupplierAccount(List<Map<String, dynamic>> payments) {
     final excludedAccounts = [cashAccount, cogsAccount, extraChargesAccount, revenueAccount, discountAccount];
 
-    final supplierAccount = payments.firstWhere(
-          (p) {
+    final supplierAccount = payments.firstWhere((p) {
         final account = p['account'];
-        return account >= stakeholderMin &&
-            !excludedAccounts.contains(account) &&
+        return account >= stakeholderMin && !excludedAccounts.contains(account) &&
             p['drCr'] == 'Cr'; // Credit means we owe supplier (Payable)
       },
       orElse: () => {},
     );
     return supplierAccount.isEmpty ? null : supplierAccount;
   }
-
-
 
   // Get total expenses amount
   static double getTotalExpenses(List<Map<String, dynamic>> payments) {
