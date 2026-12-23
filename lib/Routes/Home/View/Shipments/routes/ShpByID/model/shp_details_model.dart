@@ -1,7 +1,7 @@
 
 class ShipmentDetailsModel {
-  final ShipmentHeaderModel shipment;
-  final List<ShipmentItemModel> items;
+  final ShippingHeaderModel shipment;
+  final List<ShippingItemModel> items;
 
   const ShipmentDetailsModel({
     required this.shipment,
@@ -13,10 +13,10 @@ class ShipmentDetailsModel {
     Map<String, dynamic>.from(json)..remove('items');
 
     return ShipmentDetailsModel(
-      shipment: ShipmentHeaderModel.fromJson(shipmentJson),
+      shipment: ShippingHeaderModel.fromJson(shipmentJson),
       items: (json['items'] as List? ?? const [])
           .map(
-            (e) => ShipmentItemModel.fromJson(
+            (e) => ShippingItemModel.fromJson(
           Map<String, dynamic>.from(e as Map),
         ),
       )
@@ -34,7 +34,7 @@ class ShipmentDetailsModel {
 // SEPARATE HEADER MODEL FOR CURRENT API RESPONSE
 // ======================================================
 
-class ShipmentHeaderModel {
+class ShippingHeaderModel {
   final int shpId;
   final String shpPortName;
   final String shpContainerNo;
@@ -46,8 +46,10 @@ class ShipmentHeaderModel {
   final DateTime? shpUpdatedAt;
   final int shpCreatedBy;
   final String shpStatus;
+  final String totalRent;
+  final String totalExpense;
 
-  const ShipmentHeaderModel({
+  const ShippingHeaderModel({
     required this.shpId,
     required this.shpPortName,
     required this.shpContainerNo,
@@ -59,10 +61,12 @@ class ShipmentHeaderModel {
     required this.shpUpdatedAt,
     required this.shpCreatedBy,
     required this.shpStatus,
+    required this.totalRent,
+    required this.totalExpense
   });
 
-  factory ShipmentHeaderModel.fromJson(Map<String, dynamic> json) {
-    return ShipmentHeaderModel(
+  factory ShippingHeaderModel.fromJson(Map<String, dynamic> json) {
+    return ShippingHeaderModel(
       shpId: _toInt(json['shpID']),
       shpPortName: json['shpPortName']?.toString() ?? '',
       shpContainerNo: json['shpContainerNo']?.toString() ?? '',
@@ -74,6 +78,8 @@ class ShipmentHeaderModel {
       shpUpdatedAt: _parseDate(json['shpUpdatedAt']),
       shpCreatedBy: _toInt(json['shpCreatedBy']),
       shpStatus: json['shpStatus']?.toString() ?? 'pending',
+      totalExpense: json['totalExpense'],
+      totalRent: json['totalRent'],
     );
   }
 
@@ -120,7 +126,7 @@ class ShipmentHeaderModel {
 // SHIPMENT ITEM MODEL
 // ======================================================
 
-class ShipmentItemModel {
+class ShippingItemModel {
   final int shpItmId;
   final int shpId;
   final int? shiItem;
@@ -150,7 +156,7 @@ class ShipmentItemModel {
   final String? sPayAccount;
   final String? status;
 
-  const ShipmentItemModel({
+  const ShippingItemModel({
     required this.shpItmId,
     required this.shpId,
     this.shiItem,
@@ -176,8 +182,8 @@ class ShipmentItemModel {
     this.status,
   });
 
-  factory ShipmentItemModel.fromJson(Map<String, dynamic> json) {
-    return ShipmentItemModel(
+  factory ShippingItemModel.fromJson(Map<String, dynamic> json) {
+    return ShippingItemModel(
       shpItmId: _toInt(json['shiID']),
       shpId: _toInt(json['shiShippingID']),
       shiItem: _toNullableInt(json['shiItem']),

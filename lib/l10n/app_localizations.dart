@@ -5151,6 +5151,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invoice Amount'**
   String get invoiceAmount;
+
+  /// No description provided for @connectToServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Server'**
+  String get connectToServer;
+
+  /// No description provided for @connectingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get connectingTitle;
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Failed'**
+  String get connectionFailed;
+
+  /// No description provided for @connectionFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect. Is the server running?'**
+  String get connectionFailedMessage;
+
+  /// No description provided for @connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connected;
+
+  /// No description provided for @connectedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to'**
+  String get connectedTo;
+
+  /// No description provided for @connectedToLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to localhost'**
+  String get connectedToLocal;
+
+  /// No description provided for @disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get disconnected;
+
+  /// No description provided for @notConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get notConnected;
+
+  /// No description provided for @connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connect;
+
+  /// No description provided for @disconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get disconnect;
+
+  /// No description provided for @searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching...'**
+  String get searching;
+
+  /// No description provided for @autoFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Find'**
+  String get autoFind;
+
+  /// No description provided for @quickConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Connect'**
+  String get quickConnect;
+
+  /// No description provided for @localhost.
+  ///
+  /// In en, this message translates to:
+  /// **'Localhost'**
+  String get localhost;
+
+  /// No description provided for @noServerFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No Server Found'**
+  String get noServerFound;
+
+  /// No description provided for @noServerFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find any server. Please check if the server is running and try again.'**
+  String get noServerFoundMessage;
+
+  /// No description provided for @remoteServerIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote Server IP'**
+  String get remoteServerIp;
+
+  /// No description provided for @deviceIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Device IP'**
+  String get deviceIp;
+
+  /// No description provided for @serverIp.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is the server. Other devices on the same network can connect to it using this IP.'**
+  String get serverIp;
+
+  /// No description provided for @connectToDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This Device'**
+  String get connectToDevice;
+
+  /// No description provided for @savedIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved IP'**
+  String get savedIp;
+
+  /// No description provided for @ipRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'IP Required'**
+  String get ipRequired;
+
+  /// No description provided for @ipRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the server address.'**
+  String get ipRequiredMessage;
+
+  /// No description provided for @scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Failed'**
+  String get scanFailed;
+
+  /// No description provided for @scanFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred while scanning the network.'**
+  String get scanFailedMessage;
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
+
+  /// No description provided for @failedToResetConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reset connection.'**
+  String get failedToResetConnection;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get online;
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offline;
 }
 
 class _AppLocalizationsDelegate

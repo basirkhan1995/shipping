@@ -16,8 +16,7 @@ class ApiServices {
   }
 
   static const String baseUrl = "https://www.ferdawsbelalnabizada.com/rapi";
-  static const String imageUrl =
-      "https://www.ferdawsbelalnabizada.com/images/personal/";
+  static const String imageUrl = "https://www.ferdawsbelalnabizada.com/images/personal/";
 
   late final Dio _dio;
 

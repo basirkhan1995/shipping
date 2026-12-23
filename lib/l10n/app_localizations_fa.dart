@@ -2603,4 +2603,97 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get invoiceAmount => 'مبلغ فاکتور';
+
+  @override
+  String get connectToServer => 'اتصال به سرور';
+
+  @override
+  String get connectingTitle => 'در حال اتصال...';
+
+  @override
+  String get connectionFailed => 'اتصال ناموفق';
+
+  @override
+  String get connectionFailedMessage =>
+      'امکان اتصال وجود ندارد. آیا سرور در حال اجرا است؟';
+
+  @override
+  String get connected => 'متصل شد';
+
+  @override
+  String get connectedTo => 'متصل به';
+
+  @override
+  String get connectedToLocal => 'متصل به لوکال‌هاست';
+
+  @override
+  String get disconnected => 'قطع شد';
+
+  @override
+  String get notConnected => 'متصل نیست';
+
+  @override
+  String get connect => 'اتصال';
+
+  @override
+  String get disconnect => 'قطع اتصال';
+
+  @override
+  String get searching => 'در حال جستجو...';
+
+  @override
+  String get autoFind => 'جستجوی خودکار';
+
+  @override
+  String get quickConnect => 'اتصال سریع';
+
+  @override
+  String get localhost => 'لوکال‌هاست';
+
+  @override
+  String get noServerFound => 'سروری یافت نشد';
+
+  @override
+  String get noServerFoundMessage =>
+      'هیچ سروری پیدا نشد. لطفاً بررسی کنید که سرور در حال اجرا است و دوباره تلاش کنید.';
+
+  @override
+  String get remoteServerIp => 'آی‌پی سرور راه دور';
+
+  @override
+  String get deviceIp => 'آی‌پی دستگاه';
+
+  @override
+  String get serverIp =>
+      'این دستگاه سرور است. دستگاه‌های دیگر در همان شبکه می‌توانند با استفاده از این آی‌پی به آن متصل شوند.';
+
+  @override
+  String get connectToDevice => 'این دستگاه';
+
+  @override
+  String get savedIp => 'آی‌پی ذخیره‌شده';
+
+  @override
+  String get ipRequired => 'آی‌پی الزامی است';
+
+  @override
+  String get ipRequiredMessage => 'لطفاً آدرس سرور را وارد کنید.';
+
+  @override
+  String get scanFailed => 'جستجو ناموفق';
+
+  @override
+  String get scanFailedMessage => 'هنگام جستجوی شبکه خطایی رخ داد.';
+
+  @override
+  String get error => 'خطا';
+
+  @override
+  String get failedToResetConnection => 'بازنشانی اتصال ناموفق بود.';
+
+  @override
+  String get online => 'آنلاین';
+
+  @override
+  String get offline => 'آفلاین';
 }

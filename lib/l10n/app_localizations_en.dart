@@ -2612,4 +2612,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoiceAmount => 'Invoice Amount';
+
+  @override
+  String get connectToServer => 'Connect to Server';
+
+  @override
+  String get connectingTitle => 'Connecting...';
+
+  @override
+  String get connectionFailed => 'Connection Failed';
+
+  @override
+  String get connectionFailedMessage =>
+      'Could not connect. Is the server running?';
+
+  @override
+  String get connected => 'Connected';
+
+  @override
+  String get connectedTo => 'Connected to';
+
+  @override
+  String get connectedToLocal => 'Connected to localhost';
+
+  @override
+  String get disconnected => 'Disconnected';
+
+  @override
+  String get notConnected => 'Not connected';
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String get disconnect => 'Disconnect';
+
+  @override
+  String get searching => 'Searching...';
+
+  @override
+  String get autoFind => 'Auto Find';
+
+  @override
+  String get quickConnect => 'Quick Connect';
+
+  @override
+  String get localhost => 'Localhost';
+
+  @override
+  String get noServerFound => 'No Server Found';
+
+  @override
+  String get noServerFoundMessage =>
+      'Could not find any server. Please check if the server is running and try again.';
+
+  @override
+  String get remoteServerIp => 'Remote Server IP';
+
+  @override
+  String get deviceIp => 'Device IP';
+
+  @override
+  String get serverIp =>
+      'This device is the server. Other devices on the same network can connect to it using this IP.';
+
+  @override
+  String get connectToDevice => 'This Device';
+
+  @override
+  String get savedIp => 'Saved IP';
+
+  @override
+  String get ipRequired => 'IP Required';
+
+  @override
+  String get ipRequiredMessage => 'Please enter the server address.';
+
+  @override
+  String get scanFailed => 'Scan Failed';
+
+  @override
+  String get scanFailedMessage =>
+      'An error occurred while scanning the network.';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String get failedToResetConnection => 'Failed to reset connection.';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get offline => 'Offline';
 }

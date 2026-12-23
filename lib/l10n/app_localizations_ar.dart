@@ -2602,4 +2602,97 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invoiceAmount => 'مبلغ فاکتور';
+
+  @override
+  String get connectToServer => 'له سرور سره اړیکه';
+
+  @override
+  String get connectingTitle => 'اړیکه روانه ده...';
+
+  @override
+  String get connectionFailed => 'اړیکه ناکامه شوه';
+
+  @override
+  String get connectionFailedMessage => 'اړیکه نه شوه ټینګه. ایا سرور فعال دی؟';
+
+  @override
+  String get connected => 'وصل شو';
+
+  @override
+  String get connectedTo => 'وصل شوی له';
+
+  @override
+  String get connectedToLocal => 'له لوکل‌هاسټ سره وصل شو';
+
+  @override
+  String get disconnected => 'قطع شو';
+
+  @override
+  String get notConnected => 'نه دی وصل';
+
+  @override
+  String get connect => 'وصل کول';
+
+  @override
+  String get disconnect => 'قطع کول';
+
+  @override
+  String get searching => 'پلټنه روانه ده...';
+
+  @override
+  String get autoFind => 'اتومات پلټنه';
+
+  @override
+  String get quickConnect => 'ژر اړیکه';
+
+  @override
+  String get localhost => 'لوکل‌هاسټ';
+
+  @override
+  String get noServerFound => 'هیڅ سرور ونه موندل شو';
+
+  @override
+  String get noServerFoundMessage =>
+      'هیڅ سرور ونه موندل شو. مهرباني وکړئ وګورئ چې سرور فعال دی او بیا هڅه وکړئ.';
+
+  @override
+  String get remoteServerIp => 'د لیرې سرور آی‌پی';
+
+  @override
+  String get deviceIp => 'د وسیلې آی‌پی';
+
+  @override
+  String get serverIp =>
+      'دا وسیله سرور دی. په همدې شبکه کې نورې وسیلې کولای شي دې آی‌پی په کارولو سره ورسره اړیکه ونیسي.';
+
+  @override
+  String get connectToDevice => 'دا وسیله';
+
+  @override
+  String get savedIp => 'خوندي شوی آی‌پی';
+
+  @override
+  String get ipRequired => 'آی‌پی اړین دی';
+
+  @override
+  String get ipRequiredMessage => 'مهرباني وکړئ د سرور پته ولیکئ.';
+
+  @override
+  String get scanFailed => 'پلټنه ناکامه شوه';
+
+  @override
+  String get scanFailedMessage =>
+      'د شبکې د پلټنې پرمهال یوه ستونزه رامنځته شوه.';
+
+  @override
+  String get error => 'خطا';
+
+  @override
+  String get failedToResetConnection => 'د اړیکې بیا تنظیمول ناکام شول.';
+
+  @override
+  String get online => 'آنلاین';
+
+  @override
+  String get offline => 'آفلاین';
 }

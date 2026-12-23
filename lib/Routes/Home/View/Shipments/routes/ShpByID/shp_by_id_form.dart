@@ -50,7 +50,7 @@ class ShpItemFormResult {
 
 Future<ShpItemFormResult?> showShpItemForm(
     BuildContext context, {
-      ShipmentItemModel? existing,
+      ShippingItemModel? existing,
       required int shpId,
       required String usrName,
     }) {
@@ -71,7 +71,7 @@ Future<ShpItemFormResult?> showShpItemForm(
 }
 
 class ShpItemForm extends StatefulWidget {
-  final ShipmentItemModel? existing;
+  final ShippingItemModel? existing;
   final int shpId;
   final String usrName;
 

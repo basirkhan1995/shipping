@@ -401,7 +401,7 @@ class ShpByIdPrintSettings extends PrintServices {
   pw.Widget _itemRow({
     required String language,
     required int i,
-    required ShipmentItemModel item,
+    required ShippingItemModel item,
     required Map<String, double> widths,
   }) {
     final isRtl = language != "en";

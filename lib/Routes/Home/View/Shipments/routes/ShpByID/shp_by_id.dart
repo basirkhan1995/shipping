@@ -339,8 +339,8 @@ class _Cols {
 }
 
 class _ShipmentHeaderStrip extends StatelessWidget {
-  final ShipmentHeaderModel shipment;
-  final List<ShipmentItemModel> items;
+  final ShippingHeaderModel shipment;
+  final List<ShippingItemModel> items;
 
   const _ShipmentHeaderStrip({
     required this.shipment,
@@ -363,20 +363,19 @@ class _ShipmentHeaderStrip extends StatelessWidget {
     final totalQty = items.fold<double>(0, (s, i) => s + i.qty);
     final totalCbm = items.fold<double>(0, (s, i) => s + i.unitCBM);
     final totalWeight = items.fold<double>(0, (s, i) => s + i.weight);
-    final totalRent = items.fold<double>(0, (s, i) => s + i.itemRent);
+    //final totalRent = items.fold<double>(0, (s, i) => s + i.itemRent);
     final totalDelivered = items.fold<double>(
       0,
           (s, i) => s + (i.status?.toLowerCase() == 'delivered' ? i.qty : 0),
     );
     final pendingQty = items.fold<double>(
-      0,
-          (s, i) => s + (i.status?.toLowerCase() == 'pending' ? i.qty : 0),
+      0, (s, i) => s + (i.status?.toLowerCase() == 'pending' ? i.qty : 0),
     );
     final containerWeightAvg =
     totalCbm > 0 ? totalWeight / totalCbm : 0.0;
 
-    // ── TODO: replace with real values later ─────────────────────
-    const double totalExpenses = 0.0;
+    final double totalRent = shipment.totalRent.toDoubleAmount();
+    final double totalExpenses = shipment.totalExpense.toDoubleAmount();
     final double balance = totalRent - totalExpenses;
     /// Margin-less divider for use inside spread rows where Spacer() already
     /// provides the horizontal gap.
@@ -871,7 +870,7 @@ class _ItemsTableHeader extends StatelessWidget {
 // ITEMS LIST
 // ─────────────────────────────────────────────────────────────────────────────
 class _ItemsList extends StatelessWidget {
-  final List<ShipmentItemModel> items;
+  final List<ShippingItemModel> items;
   final int shpId;
   final bool isMutating;
   final ShpByIdAction? pendingAction;
@@ -950,7 +949,7 @@ class _ItemsList extends StatelessWidget {
 }
 
 class _ItemRow extends StatelessWidget {
-  final ShipmentItemModel item;
+  final ShippingItemModel item;
   final int index;
   final int shpId;
   final bool isOdd;
@@ -1069,7 +1068,7 @@ class _ItemRow extends StatelessWidget {
               ),
             ),
             numCell(_fmt(item.qty), _Cols.qtyW),
-            numCell(_fmt(item.unitCBM, decimals: 3), _Cols.cbmW),
+            numCell(_fmt(item.totalCBM, decimals: 3), _Cols.cbmW),
             numCell('${_fmt(item.weight, decimals: 2)} kg', _Cols.weightW),
             numCell('${_fmt(item.weightAvg, decimals: 2)} kg', _Cols.weightAvgW,weight: FontWeight.w600),
             numCell(_fmt(item.ratePerCbm, decimals: 2), _Cols.rateCbmW),
@@ -1142,7 +1141,7 @@ class _StatusChip extends StatelessWidget {
 enum _ItemMenuAction { edit, delete, markDelivered, markPending }
 
 class _ItemMenu extends StatelessWidget {
-  final ShipmentItemModel item;
+  final ShippingItemModel item;
   final int shpId;
   final bool disabled;
 
@@ -1268,7 +1267,7 @@ class _ErrorView extends StatelessWidget {
 Future<void> _openItemDialog(
     BuildContext context,
     int shpId,
-    ShipmentItemModel? existing,
+    ShippingItemModel? existing,
     ) async {
   final tr = AppLocalizations.of(context)!;
   final usrName = _currentUsername(context);
@@ -1291,7 +1290,7 @@ Future<void> _openItemDialog(
 
 Future<void> _updateItemStatus(
     BuildContext context,
-    ShipmentItemModel item,
+    ShippingItemModel item,
     int shpId,
     String targetStatus,
     ) async {
@@ -1337,7 +1336,7 @@ Future<void> _updateItemStatus(
   ));
 }
 
-Future<void> _confirmDelete(BuildContext context, ShipmentItemModel item) async {
+Future<void> _confirmDelete(BuildContext context, ShippingItemModel item) async {
   final usrName = _currentUsername(context);
   if (usrName == null) {
     _toast(context, 'Not signed in. Please sign in again.', isError: true);
