@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shipping/Features/Widgets/utils.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_bloc.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_event.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/View/StkAccount/bloc/stk_accounts_state.dart';
@@ -1359,8 +1360,7 @@ class _DesktopPurchaseOrderViewState extends State<_DesktopPurchaseOrderView> {
 
                               const SizedBox(height: 4),
                               _buildSummaryRow(
-                                label:
-                                "${tr.newBalance} | ${_getBalanceStatus(current.newBalance)}",
+                                label: "${tr.newBalance} | ${_getBalanceStatus(current.newBalance)}",
                                 value: current.newBalance,
                                 isBold: true,
                                 color: _getBalanceColor(current.newBalance),
@@ -1383,14 +1383,14 @@ class _DesktopPurchaseOrderViewState extends State<_DesktopPurchaseOrderView> {
   }
 
   Color _getBalanceColor(double balance) {
-    if (balance < 0) return Colors.green;
-    if (balance > 0) return Colors.orange;
+    if (balance > 0) return Colors.green;
+    if (balance < 0) return Colors.orange;
     return Colors.grey;
   }
 
   String _getBalanceStatus(double balance) {
-    if (balance < 0) return AppLocalizations.of(context)!.debitor;
-    if (balance > 0) return AppLocalizations.of(context)!.creditor;
+    if (balance > 0) return AppLocalizations.of(context)!.debitor;
+    if (balance < 0) return AppLocalizations.of(context)!.creditor;
     return AppLocalizations.of(context)!.noBalance;
   }
 
@@ -1828,8 +1828,6 @@ class _PurchaseItemRowState extends State<_PurchaseItemRow> {
   late TextEditingController _batchController;
   late TextEditingController _purchasePriceController;
 
-  // Focus nodes belong to the row, not the parent invoice screen.
-  // ListView.builder can therefore create/dispose them with the visible row.
   late final FocusNode _productFocusNode;
   late final FocusNode _qtyFocusNode;
   late final FocusNode _batchFocusNode;
@@ -2100,7 +2098,7 @@ class _PurchaseItemRowState extends State<_PurchaseItemRow> {
 
     widget.onSellPriceChanged(widget.item.rowId, amount);
     widget.item.sellPriceAmountOriginal = amount;
-    widget.item.sellPrice = amount; // ✅ Store the amount directly
+    widget.item.sellPrice = amount;
 
     _isUpdating = false;
   }
@@ -2143,7 +2141,6 @@ class _PurchaseItemRowState extends State<_PurchaseItemRow> {
         }
       }
 
-      // ✅ Update sell price display if changed (now reading from percentage)
       if (widget.item.sellPrice != oldWidget.item.sellPrice) {
         final newAmount = widget.item.sellPrice ?? 0;
         if (newAmount > 0) {
@@ -2446,7 +2443,7 @@ class _PurchaseItemRowState extends State<_PurchaseItemRow> {
                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,6}')),
                     ],
                     decoration: InputDecoration(
-                      hintText: "${locale.unitPrice} (${_getBaseCurrency()})",
+                      hintText: "${locale.unitPrice} | ${Utils.ccy(type: _getBaseCurrency(), locale: locale)}",
                       border: InputBorder.none,
                       isDense: true,
                     ),
@@ -2829,7 +2826,7 @@ class _PurchasePaymentDialogState extends State<PurchasePaymentDialog> {
 
   double get _newBalanceInSupplierCurrency {
     if (_currentState.supplierAccount == null) return 0.0;
-    return _currentState.currentBalance + _creditAmountInSupplierCurrency;
+    return _currentState.currentBalance - _creditAmountInSupplierCurrency;
   }
 
   Color _getBalanceColor(double balance) {
@@ -3069,16 +3066,12 @@ class _PurchasePaymentDialogState extends State<PurchasePaymentDialog> {
                       const Divider(),
                       const SizedBox(height: 5),
 
-                      // Cash Payment in Account Section
-                      AmountDisplay(
-                        title: tr.cashPayment,
-                        baseAmount: cashAmountInBase,
-                        baseCurrency: _baseCurrency,
-                        convertedAmount: (needsCashConversion && cashAmountInBase > 0)
-                            ? _currentCashAmountInSelectedCurrency
-                            : null,
-                        convertedCurrency: _selectedCashCurrency,
-                        baseColor: Colors.green,
+                      _infoRow(
+                        label: tr.currentBalance,
+                        value: _currentState.currentBalance.toDoubleAmount(),
+                        currency: supplierCurrency,
+                        fontSize: 15,
+                        color: _getBalanceColor(_currentState.currentBalance),
                       ),
 
                       // Account Balance Details
@@ -3095,13 +3088,17 @@ class _PurchasePaymentDialogState extends State<PurchasePaymentDialog> {
                         baseColor: Colors.orange,
                       ),
 
-
-                      _infoRow(
-                        label: tr.currentBalance,
-                        value: _currentState.currentBalance.abs(),
-                        currency: supplierCurrency,
-                        fontSize: 15,
-                        color: _getBalanceColor(_currentState.currentBalance),
+                      // Cash Payment in Account Section
+                      AmountDisplay(
+                        isPositive: false,
+                        title: tr.cashPayment,
+                        baseAmount: cashAmountInBase,
+                        baseCurrency: _baseCurrency,
+                        convertedAmount: (needsCashConversion && cashAmountInBase > 0)
+                            ? _currentCashAmountInSelectedCurrency
+                            : null,
+                        convertedCurrency: _selectedCashCurrency,
+                        baseColor: Colors.green,
                       ),
 
                       const SizedBox(height: 5),
@@ -3110,7 +3107,7 @@ class _PurchasePaymentDialogState extends State<PurchasePaymentDialog> {
 
                       _infoRow(
                         label: tr.newBalance,
-                        value: _newBalanceInSupplierCurrency.abs(),
+                        value: _newBalanceInSupplierCurrency.toDoubleAmount(),
                         currency: supplierCurrency,
                         isBold: true,
                         fontSize: 17,

@@ -124,7 +124,7 @@ class PurchaseInvoiceLoaded extends PurchaseInvoiceState {
     return 0.0;
   }
 
-  double get newBalance => currentBalance + creditAmountLocal;
+  double get newBalance => currentBalance - creditAmountLocal;
 
   double get safeExchangeRate {
     if (exchangeRate == null || exchangeRate! <= 0) return 1.0;
