@@ -1,4 +1,4 @@
-// stakeholder_by_id_bloc.dart
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Services/repository.dart';
 import 'stakeholder_by_id_event.dart';
@@ -14,10 +14,7 @@ class StakeholderByIdBloc
     on<ClearStakeholderByIdEvent>((_, emit) => emit(const StakeholderByIdInitialState()));
   }
 
-  Future<void> _onLoad(
-      LoadStakeholderByIdEvent event,
-      Emitter<StakeholderByIdState> emit,
-      ) async {
+  Future<void> _onLoad(LoadStakeholderByIdEvent event, Emitter<StakeholderByIdState> emit) async {
     emit(const StakeholderByIdLoadingState());
     try {
       final stk = await _repo.getStakeholderById(event.stkId);

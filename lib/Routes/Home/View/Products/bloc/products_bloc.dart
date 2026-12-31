@@ -83,6 +83,7 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
           proId: event.proId,
           noStock: event.noStock,
           proName: event.input,
+          proCode: event.proCode
         );
 
         emit(ProductsStockLoadedState(products));

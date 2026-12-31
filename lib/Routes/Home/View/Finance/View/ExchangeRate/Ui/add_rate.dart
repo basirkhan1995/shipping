@@ -94,7 +94,7 @@ class _DesktopState extends State<_Desktop> {
             children: [
               Expanded(
                 child: CurrencyDropdown(
-                  title: "From",
+                  title: locale.fromCurrency,
                   initiallySelectedSingle: CurrenciesModel(ccyCode: crFrom),
                   isMulti: false,
                   onSingleChanged: (e) {
@@ -105,7 +105,7 @@ class _DesktopState extends State<_Desktop> {
               ),
               Expanded(
                 child: CurrencyDropdown(
-                  title: "toCurrency",
+                  title: locale.toCurrency,
                   initiallySelectedSingle: CurrenciesModel(ccyCode: crTo),
                   isMulti: false,
                   onSingleChanged: (e) {
@@ -137,7 +137,7 @@ class _DesktopState extends State<_Desktop> {
               return null;
             },
             controller: rate,
-            title: "Exchange Rate",
+            title: locale.fxRate,
           ),
         ],
       ),

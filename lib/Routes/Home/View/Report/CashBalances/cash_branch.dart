@@ -429,7 +429,7 @@ class _DesktopState extends State<_Desktop> {
       children: [
         // Left Column - Balances (40%)
         Expanded(
-          flex: 4,
+          flex: 3,
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -457,8 +457,9 @@ class _DesktopState extends State<_Desktop> {
           child: Container(
             margin: EdgeInsets.all(12),
             decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
              border: Border.all(
-                 color: Theme.of(context).colorScheme.outline.withValues(alpha: .5))
+                 color: Theme.of(context).colorScheme.outline.withValues(alpha: .2))
             ),
             child: branch.transactions != null && branch.transactions!.isNotEmpty
                 ? _buildTransactionHistorySection(branch, tr)
@@ -560,7 +561,8 @@ class _DesktopState extends State<_Desktop> {
   }
 
   Widget _buildInlineInfo(String label, String value) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
@@ -571,9 +573,10 @@ class _DesktopState extends State<_Desktop> {
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(height: 2),
         Text(
           value,
+          softWrap: true,
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
@@ -892,19 +895,6 @@ class _DesktopState extends State<_Desktop> {
                   ),
                 ),
               ),
-              // Account No
-              Expanded(
-                flex: 3,
-                child: Text(
-                  tr.accountNumber,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              // Account Name
               Expanded(
                 flex: 4,
                 child: Text(
@@ -933,7 +923,7 @@ class _DesktopState extends State<_Desktop> {
                 flex: 3,
                 child: Text(
                   tr.amount,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -946,7 +936,7 @@ class _DesktopState extends State<_Desktop> {
                 flex: 3,
                 child: Text(
                   tr.balance,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -989,49 +979,63 @@ class _DesktopState extends State<_Desktop> {
     final amountColor = isDebit ? Colors.green.shade700 : Colors.red.shade700;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
           // Date
           Expanded(
             flex: 2,
-            child: Text(
-              txn.date != null ? txn.date!.toFormattedDate() : '-',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade700,
-                fontWeight: FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  txn.date != null ? txn.date!.toFormattedDate() : '-',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade700,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  txn.date != null ? txn.date!.shamsiDateString : '-',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade700,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
 
-          // Account No (credit only)
-          Expanded(
-            flex: 3,
-            child: Text(
-              txn.creditAccountNumber?.toString() ?? '-',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-
-          // Account Name (credit only)
           Expanded(
             flex: 4,
-            child: Text(
-              txn.creditAccountName ?? '-',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  txn.creditAccountName ?? '-',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  txn.creditAccountNumber.toString(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.outline
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
 
@@ -1053,8 +1057,8 @@ class _DesktopState extends State<_Desktop> {
           Expanded(
             flex: 3,
             child: Text(
-              '${signedAmount >= 0 ? '+' : '−'}${signedAmount.abs().toAmount()} $currency',
-              textAlign: TextAlign.right,
+              '${signedAmount >= 0 ? '+' : '−'}${signedAmount.abs().toAmount()} ${Utils.ccy(type: currency, locale: AppLocalizations.of(context)!)}',
+              textAlign: TextAlign.end,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -1067,8 +1071,8 @@ class _DesktopState extends State<_Desktop> {
           Expanded(
             flex: 3,
             child: Text(
-              '${runningBalance.toAmount()} $currency',
-              textAlign: TextAlign.right,
+              '${runningBalance.toAmount()} ${Utils.ccy(type: currency, locale: AppLocalizations.of(context)!)}',
+              textAlign: TextAlign.end,
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.grey.shade700,

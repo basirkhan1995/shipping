@@ -1409,48 +1409,32 @@ class _DesktopNewSaleViewState extends State<_DesktopNewSaleView> {
                     ProductsBloc,
                     ProductsState>(
                   key: ValueKey(item.rowId),
-
                   controllerRef:
-                  ProductSearchFieldController.forKey<ProductsStockModel>(
-                    item.rowId,
-                  ),
-
+                  ProductSearchFieldController.forKey<ProductsStockModel>(item.rowId),
                   controller: productController,
                   headerSearchController: headerProductController,
                   hintText: tr.products,
                   focusNode: nodes[0],
                   bloc: context.read<ProductsBloc>(),
-
+                  barcodeDetectionWindow: const Duration(milliseconds: 200),
                   searchFunction: (bloc, query) {
                     bloc.add(LoadProductsStockEvent(input: query));
                   },
-
                   fetchAllFunction: (bloc) {
                     bloc.add(LoadProductsStockEvent());
                   },
-
                   fetchByIdFunction: (bloc, id) {
                     bloc.add(LoadProductsStockEvent(proId: id));
                   },
-
-                  initialProductId: int.tryParse(item.productId.toString()),
-
-                  autoSelectInitialProduct: true,
-
+                  initialProductId: null,
+                  autoSelectInitialProduct: false,
                   stateToItems: (state) =>
-                  state is ProductsStockLoadedState
-                      ? state.products
-                      : const [],
-
-                  stateToLoading: (state) =>
-                  state is ProductsLoadingState,
+                  state is ProductsStockLoadedState ? state.products : const [],
+                  stateToLoading: (state) => state is ProductsLoadingState,
 
                   itemToString: (product) => product.proName ?? '',
-
                   productToFieldData: (product) => product.toFieldData(),
-
                   onProductSelected: onProductSelected,
-
                   onSubmit: () {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (nodes.length > 1 && nodes[1].canRequestFocus) {
@@ -1458,9 +1442,15 @@ class _DesktopNewSaleViewState extends State<_DesktopNewSaleView> {
                       }
                     });
                   },
-
                   openOverlayOnFocus: item.productId.isEmpty,
                   showAllOnFocus: item.productId.isEmpty,
+
+                  // ── Barcode scanner ──
+                  enableBarcodeScan: true,
+                  autoSelectSingleResult: true,
+                  barcodeSearchFunction: (bloc, barcode) {
+                    bloc.add(LoadProductsStockEvent(proCode: barcode));
+                  },
                 ),
               ),
               // Quantity field
@@ -1776,8 +1766,8 @@ class _DesktopNewSaleViewState extends State<_DesktopNewSaleView> {
     );
   }
   String _getBalanceStatus(double balance) {
-    if (balance < 0) return AppLocalizations.of(context)!.debitor;
-    if (balance > 0) return AppLocalizations.of(context)!.creditor;
+    if (balance > 0) return AppLocalizations.of(context)!.debitor;
+    if (balance < 0) return AppLocalizations.of(context)!.creditor;
     return AppLocalizations.of(context)!.noDataFound;
   }
   Widget _buildSummarySection(BuildContext context) {
@@ -1808,7 +1798,7 @@ class _DesktopNewSaleViewState extends State<_DesktopNewSaleView> {
 
           // New balance calculation
           final double newBalanceInAccountCurrency = hasCreditAccount
-              ? current.currentBalance - remainingAmountInAccountCurrency
+              ? current.currentBalance + remainingAmountInAccountCurrency
               : 0.0;
 
           return Box(
@@ -2037,7 +2027,7 @@ class _DesktopNewSaleViewState extends State<_DesktopNewSaleView> {
                                     value: newBalanceInAccountCurrency,
                                     isBold: true,
                                     fontSize: 17,
-                                    color: newBalanceInAccountCurrency < 0 ? Colors.red : Colors.green,
+                                    color: newBalanceInAccountCurrency > 0 ? Colors.red : Colors.green,
                                     currency: accountCurr,
                                   ),
                                 ],
@@ -2789,7 +2779,7 @@ class _SalePaymentDialogState extends State<SalePaymentDialog> {
   double get _newBalanceInAccountCurrency {
     if (_currentState.customerAccount == null) return 0.0;
     final currentBalance = _currentState.currentBalance;
-    return currentBalance - _remainingAmountInAccountCurrency;
+    return currentBalance + _remainingAmountInAccountCurrency;
   }
 
   PaymentMode get _calculatedPaymentMode {
@@ -3219,6 +3209,7 @@ class _SalePaymentDialogState extends State<SalePaymentDialog> {
                       const SizedBox(height: 3),
                       Divider(),
                       const SizedBox(height: 3),
+
                       AmountDisplay(
                           title: tr.cashDeposit,
                           baseAmount: cashAmountInBase,
@@ -3229,7 +3220,7 @@ class _SalePaymentDialogState extends State<SalePaymentDialog> {
                           convertedCurrency: _selectedCashCurrency
                       ),
                       AmountDisplay(
-                       title: "amountAddedToAR",
+                       title: tr.amountAddedToAr,
                         baseAmount: remainingAmountInBase,
                         decimal: 2,
                         baseCurrency: _baseCurrency,
@@ -3261,7 +3252,7 @@ class _SalePaymentDialogState extends State<SalePaymentDialog> {
 
                               // Update the remaining display
                               setState(() {
-                                _generalDiscountController.text = remainingInBase.toStringAsFixed(2);
+                                _generalDiscountController.text = remainingInBase.toAmount();
                               });
                             },
                             child: Container(
@@ -3300,12 +3291,12 @@ class _SalePaymentDialogState extends State<SalePaymentDialog> {
                         fontSize: 15,
                       ),
                       _infoRow(
-                        label: tr.newBalance,
+                        label: "${tr.newBalance} | ${newBalanceInAccountCurrency > 0? tr.debitor : newBalanceInAccountCurrency <0 ? tr.creditor : tr.noBalance}",
                         value: newBalanceInAccountCurrency,
                         currency: accountCurrency,
                         isBold: true,
                         fontSize: 17,
-                        color: newBalanceInAccountCurrency < 0 ? Colors.red : Colors.green,
+                        color: newBalanceInAccountCurrency > 0 ? Colors.red : Colors.green,
                       ),
                     ],
                   ),

@@ -31,7 +31,6 @@ import 'features/sales_filter.dart';
 import 'features/storage_drop.dart';
 import 'model/product_report_model.dart';
 
-
 class ProductReportView extends StatelessWidget {
   const ProductReportView({super.key});
 
@@ -42,12 +41,16 @@ class ProductReportView extends StatelessWidget {
   }
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// MOBILE
+// ═══════════════════════════════════════════════════════════════════
 class _Mobile extends StatefulWidget {
   const _Mobile();
 
   @override
   State<_Mobile> createState() => _MobileState();
 }
+
 class _MobileState extends State<_Mobile> {
   int? storageId;
   String? baseCcy;
@@ -76,6 +79,17 @@ class _MobileState extends State<_Mobile> {
     baseCcy = _getBaseCurrency();
     myLocale = context.read<LocalizationBloc>().state.languageCode;
     context.read<ProductReportBloc>().add(ResetProductReportEvent());
+    // ── FIX 1: load all data on open ────────────────────────────────
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ProductReportBloc>().add(
+        const LoadProductsReportEvent(
+          isNoStock: null,
+          storageId: null,
+          productId: null,
+        ),
+      );
+    });
   }
 
   @override
@@ -125,17 +139,13 @@ class _MobileState extends State<_Mobile> {
               controller: scrollController,
               children: [
                 const SizedBox(height: 8),
-
-                /// 🔹 Product Selection
                 GenericTextField<ProductsModel, ProductsBloc, ProductsState>(
                   title: tr.products,
                   controller: filterProductController,
                   hintText: tr.products,
                   bloc: context.read<ProductsBloc>(),
-                  fetchAllFunction: (bloc) =>
-                      bloc.add(LoadProductsEvent()),
-                  searchFunction: (bloc, query) =>
-                      bloc.add(LoadProductsEvent()),
+                  fetchAllFunction: (bloc) => bloc.add(LoadProductsEvent()),
+                  searchFunction: (bloc, query) => bloc.add(LoadProductsEvent()),
                   showAllOption: true,
                   allOption: ProductsModel(
                     proId: null,
@@ -161,10 +171,8 @@ class _MobileState extends State<_Mobile> {
                     );
                   },
                   itemToString: (product) =>
-                  product.proName ??
-                      (product.proId == null ? tr.all : ''),
-                  stateToLoading: (state) =>
-                  state is ProductsLoadingState,
+                  product.proName ?? (product.proId == null ? tr.all : ''),
+                  stateToLoading: (state) => state is ProductsLoadingState,
                   stateToItems: (state) {
                     if (state is ProductsLoadedState) {
                       return state.products;
@@ -177,10 +185,7 @@ class _MobileState extends State<_Mobile> {
                     });
                   },
                 ),
-
                 const SizedBox(height: 16),
-
-                /// 🔹 Storage Dropdown
                 StorageDropDown(
                   height: 45,
                   title: tr.storage,
@@ -191,10 +196,7 @@ class _MobileState extends State<_Mobile> {
                     });
                   },
                 ),
-
                 const SizedBox(height: 16),
-
-                /// 🔹 Status Dropdown
                 StatusDropdown(
                   height: 45,
                   items: const [
@@ -209,10 +211,7 @@ class _MobileState extends State<_Mobile> {
                     });
                   },
                 ),
-
                 const SizedBox(height: 24),
-
-                /// 🔹 Buttons
                 Row(
                   children: [
                     if (hasAnyFilter)
@@ -225,7 +224,6 @@ class _MobileState extends State<_Mobile> {
                               storageId = null;
                               filterProductController.clear();
                             });
-
                             setState(() {
                               productController.clear();
                             });
@@ -233,28 +231,19 @@ class _MobileState extends State<_Mobile> {
                           label: Text(tr.clear),
                         ),
                       ),
-
-                    if (hasAnyFilter)
-                      const SizedBox(width: 8),
-
+                    if (hasAnyFilter) const SizedBox(width: 8),
                     Expanded(
                       child: ZOutlineButton(
                         isActive: true,
                         onPressed: () {
                           Navigator.pop(context);
-
                           setState(() {
-                            if (filterProductController
-                                .text
-                                .isNotEmpty) {
+                            if (filterProductController.text.isNotEmpty) {
                               productController.text =
                                   filterProductController.text;
                             }
                           });
-
-                          context
-                              .read<ProductReportBloc>()
-                              .add(
+                          context.read<ProductReportBloc>().add(
                             LoadProductsReportEvent(
                               isNoStock: isNoStock,
                               storageId: storageId,
@@ -267,7 +256,6 @@ class _MobileState extends State<_Mobile> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 20),
               ],
             );
@@ -300,7 +288,6 @@ class _MobileState extends State<_Mobile> {
       ),
       body: Column(
         children: [
-          // Selected Filters Chips
           if (hasAnyFilter)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -318,7 +305,9 @@ class _MobileState extends State<_Mobile> {
                             productController.clear();
                           });
                           if (!hasAnyFilter) {
-                            context.read<ProductReportBloc>().add(ResetProductReportEvent());
+                            context
+                                .read<ProductReportBloc>()
+                                .add(ResetProductReportEvent());
                           }
                         },
                       ),
@@ -331,7 +320,9 @@ class _MobileState extends State<_Mobile> {
                             storageId = null;
                           });
                           if (!hasAnyFilter) {
-                            context.read<ProductReportBloc>().add(ResetProductReportEvent());
+                            context
+                                .read<ProductReportBloc>()
+                                .add(ResetProductReportEvent());
                           }
                         },
                       ),
@@ -344,7 +335,9 @@ class _MobileState extends State<_Mobile> {
                             isNoStock = null;
                           });
                           if (!hasAnyFilter) {
-                            context.read<ProductReportBloc>().add(ResetProductReportEvent());
+                            context
+                                .read<ProductReportBloc>()
+                                .add(ResetProductReportEvent());
                           }
                         },
                       ),
@@ -418,9 +411,9 @@ class _MobileState extends State<_Mobile> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Header with ID and Name
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(
@@ -428,7 +421,8 @@ class _MobileState extends State<_Mobile> {
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: color.primary.withValues(alpha: .1),
+                                      color:
+                                      color.primary.withValues(alpha: .1),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
@@ -461,8 +455,6 @@ class _MobileState extends State<_Mobile> {
                                 ],
                               ),
                               const SizedBox(height: 8),
-
-                              // Product Name
                               Text(
                                 stk.proName ?? "",
                                 style: const TextStyle(
@@ -471,8 +463,6 @@ class _MobileState extends State<_Mobile> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-
-                              // Storage
                               Row(
                                 children: [
                                   Icon(
@@ -491,15 +481,14 @@ class _MobileState extends State<_Mobile> {
                                 ],
                               ),
                               const Divider(height: 16),
-
-                              // Details Row
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
                                 children: [
-                                  // Unit Price
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           tr.unitPrice,
@@ -518,11 +507,10 @@ class _MobileState extends State<_Mobile> {
                                       ],
                                     ),
                                   ),
-
-                                  // Quantity
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.center,
                                       children: [
                                         Text(
                                           tr.unit,
@@ -532,21 +520,24 @@ class _MobileState extends State<_Mobile> {
                                           ),
                                         ),
                                         Text(
-                                          stk.available?.isEmpty == true ? "0" : stk.available!,
+                                          stk.available?.isEmpty == true
+                                              ? "0"
+                                              : stk.available!,
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 14,
-                                            color: isOutOfStock ? color.error : Colors.green,
+                                            color: isOutOfStock
+                                                ? color.error
+                                                : Colors.green,
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-
-                                  // Total
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.end,
                                       children: [
                                         Text(
                                           tr.total,
@@ -622,19 +613,25 @@ class _MobileState extends State<_Mobile> {
   }
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// TABLET
+// ═══════════════════════════════════════════════════════════════════
 class _Tablet extends StatefulWidget {
   const _Tablet();
 
   @override
   State<_Tablet> createState() => _TabletState();
 }
+
 class _TabletState extends State<_Tablet> {
   int? storageId;
   String? baseCcy;
   String? myLocale;
   int? productId;
   int? isNoStock;
-  bool _showFilters = true;
+
+  // ── FIX 3: filters hidden initially ─────────────────────────────
+  bool _showFilters = false;
 
   final productController = TextEditingController();
 
@@ -656,6 +653,17 @@ class _TabletState extends State<_Tablet> {
     baseCcy = _getBaseCurrency();
     myLocale = context.read<LocalizationBloc>().state.languageCode;
     context.read<ProductReportBloc>().add(ResetProductReportEvent());
+    // ── FIX 1: load all data on open ────────────────────────────────
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ProductReportBloc>().add(
+        const LoadProductsReportEvent(
+          isNoStock: null,
+          storageId: null,
+          productId: null,
+        ),
+      );
+    });
   }
 
   @override
@@ -698,7 +706,9 @@ class _TabletState extends State<_Tablet> {
         title: Text("${tr.products} ${tr.report}"),
         titleSpacing: 0,
         actions: [
+          // ── FIX 4: toggle filters ────────────────────────────────
           IconButton(
+            tooltip: _showFilters ? tr.filters : tr.filters,
             icon: Icon(_showFilters ? Icons.filter_alt_off : Icons.filter_alt),
             onPressed: () {
               setState(() {
@@ -725,7 +735,7 @@ class _TabletState extends State<_Tablet> {
       ),
       body: Column(
         children: [
-          // Collapsible Filters
+          // ── FIX 3: filter bar only when shown ──────────────────────
           if (_showFilters)
             Container(
               padding: const EdgeInsets.all(16),
@@ -742,16 +752,17 @@ class _TabletState extends State<_Tablet> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  // Product
                   SizedBox(
                     width: 300,
-                    child: GenericTextField<ProductsModel, ProductsBloc, ProductsState>(
+                    child: GenericTextField<ProductsModel, ProductsBloc,
+                        ProductsState>(
                       title: tr.products,
                       controller: productController,
                       hintText: tr.products,
                       bloc: context.read<ProductsBloc>(),
                       fetchAllFunction: (bloc) => bloc.add(LoadProductsEvent()),
-                      searchFunction: (bloc, query) => bloc.add(LoadProductsEvent()),
+                      searchFunction: (bloc, query) =>
+                          bloc.add(LoadProductsEvent()),
                       showAllOption: true,
                       allOption: ProductsModel(
                         proId: null,
@@ -776,10 +787,14 @@ class _TabletState extends State<_Tablet> {
                           child: Text(product.proName ?? ''),
                         );
                       },
-                      itemToString: (product) => product.proName ?? (product.proId == null ? tr.all : ''),
+                      itemToString: (product) =>
+                      product.proName ??
+                          (product.proId == null ? tr.all : ''),
                       stateToLoading: (state) => state is ProductsLoadingState,
                       stateToItems: (state) {
-                        if (state is ProductsLoadedState) return state.products;
+                        if (state is ProductsLoadedState) {
+                          return state.products;
+                        }
                         return [];
                       },
                       onSelected: (product) {
@@ -789,7 +804,6 @@ class _TabletState extends State<_Tablet> {
                       },
                     ),
                   ),
-                  // Storage
                   SizedBox(
                     width: 200,
                     child: StorageDropDown(
@@ -803,7 +817,6 @@ class _TabletState extends State<_Tablet> {
                       },
                     ),
                   ),
-                  // Status
                   SizedBox(
                     width: 200,
                     child: StatusDropdown(
@@ -869,10 +882,10 @@ class _TabletState extends State<_Tablet> {
                       enableAction: false,
                     );
                   }
-
                   return GridView.builder(
                     padding: const EdgeInsets.all(12),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       childAspectRatio: 1.6,
                       crossAxisSpacing: 12,
@@ -882,16 +895,15 @@ class _TabletState extends State<_Tablet> {
                     itemBuilder: (context, index) {
                       final stk = state.stock[index];
                       final isOutOfStock = _isOutOfStock(stk.available);
-
                       return Card(
                         child: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // ID and Status
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     "#${stk.no}",
@@ -907,7 +919,8 @@ class _TabletState extends State<_Tablet> {
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: color.error.withValues(alpha: .1),
+                                        color:
+                                        color.error.withValues(alpha: .1),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
@@ -921,8 +934,6 @@ class _TabletState extends State<_Tablet> {
                                 ],
                               ),
                               const SizedBox(height: 8),
-
-                              // Product Name
                               Text(
                                 stk.proName ?? "",
                                 style: const TextStyle(
@@ -933,8 +944,6 @@ class _TabletState extends State<_Tablet> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 4),
-
-                              // Storage
                               Row(
                                 children: [
                                   Icon(
@@ -956,14 +965,13 @@ class _TabletState extends State<_Tablet> {
                                 ],
                               ),
                               const Divider(height: 16),
-
-                              // Details
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
                                 children: [
-                                  // Price
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         "Price",
@@ -981,9 +989,9 @@ class _TabletState extends State<_Tablet> {
                                       ),
                                     ],
                                   ),
-                                  // Qty
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.center,
                                     children: [
                                       Text(
                                         tr.qty,
@@ -993,16 +1001,19 @@ class _TabletState extends State<_Tablet> {
                                         ),
                                       ),
                                       Text(
-                                        stk.available?.isEmpty == true ? "0" : stk.available!,
+                                        stk.available?.isEmpty == true
+                                            ? "0"
+                                            : stk.available!,
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13,
-                                          color: isOutOfStock ? color.error : Colors.green,
+                                          color: isOutOfStock
+                                              ? color.error
+                                              : Colors.green,
                                         ),
                                       ),
                                     ],
                                   ),
-                                  // Total
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
@@ -1042,12 +1053,16 @@ class _TabletState extends State<_Tablet> {
   }
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// DESKTOP
+// ═══════════════════════════════════════════════════════════════════
 class _Desktop extends StatefulWidget {
   const _Desktop();
 
   @override
   State<_Desktop> createState() => _DesktopState();
 }
+
 class _DesktopState extends State<_Desktop> {
   int? storageId;
   String? baseCcy;
@@ -1057,6 +1072,12 @@ class _DesktopState extends State<_Desktop> {
   int? _selectedCategory;
   int _selectedView = 0;
   final FocusNode _searchFocusNode = FocusNode();
+
+  // ── FIX 3: filters hidden initially ─────────────────────────────
+  bool _showFilters = false;
+
+  String? _selectedSalesFilter;
+
   String? _getBaseCurrency() {
     try {
       final authState = context.read<AuthBloc>().state;
@@ -1068,7 +1089,7 @@ class _DesktopState extends State<_Desktop> {
       return "";
     }
   }
-  String? _selectedSalesFilter;
+
   @override
   void initState() {
     super.initState();
@@ -1076,20 +1097,31 @@ class _DesktopState extends State<_Desktop> {
     _selectedSalesFilter = null;
     myLocale = context.read<LocalizationBloc>().state.languageCode;
     context.read<ProductReportBloc>().add(ResetProductReportEvent());
+
+    // ── FIX 1: load all data on open ────────────────────────────────
+    // ── FIX 2: no autofocus on the search field (so the overlay
+    //           doesn't open on entry). Just load the report.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Future.delayed(const Duration(milliseconds: 100), () {
-        if (mounted) {
-          _searchFocusNode.requestFocus();
-        }
-      });
+      if (!mounted) return;
+      context.read<ProductReportBloc>().add(
+        const LoadProductsReportEvent(
+          isNoStock: null,
+          storageId: null,
+          productId: null,
+          categoryId: null,
+          salesFilter: null,
+          lowStock: 0,
+        ),
+      );
     });
   }
+
   @override
   void dispose() {
-
     _searchFocusNode.dispose();
     super.dispose();
   }
+
   bool get hasAnyFilter {
     return isNoStock != null ||
         storageId != null ||
@@ -1110,7 +1142,6 @@ class _DesktopState extends State<_Desktop> {
     context.read<ProductReportBloc>().add(ResetProductReportEvent());
   }
 
-  // Helper method for toggle segments
   Widget _buildToggleSegment(
       BuildContext context, {
         required String label,
@@ -1128,11 +1159,13 @@ class _DesktopState extends State<_Desktop> {
         borderRadius: BorderRadius.circular(3),
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(3),
             color: isSelected
-                ? (isWarning ? Colors.orange.withValues(alpha: .2) : color.primary.withValues(alpha: .1))
+                ? (isWarning
+                ? Colors.orange.withValues(alpha: .2)
+                : color.primary.withValues(alpha: .1))
                 : Colors.transparent,
           ),
           child: Row(
@@ -1145,7 +1178,7 @@ class _DesktopState extends State<_Desktop> {
                     ? (isWarning ? Colors.orange : color.primary)
                     : color.onSurface.withValues(alpha: .5),
               ),
-              SizedBox(width: 4),
+              const SizedBox(width: 4),
               Text(
                 label,
                 style: TextStyle(
@@ -1168,22 +1201,34 @@ class _DesktopState extends State<_Desktop> {
     final tr = AppLocalizations.of(context)!;
     final visibility = context.read<SettingsVisibleBloc>().state;
     TextStyle? titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
-        color: Theme.of(context).colorScheme.surface
+      color: Theme.of(context).colorScheme.surface,
     );
 
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
         title: Text(tr.stockReport),
-        actionsPadding: EdgeInsets.symmetric(horizontal: 10),
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 15),
         actions: [
-          if(hasAnyFilter)...[
+          // ── FIX 4: toggle filters button ─────────────────────────
+          IconButton(
+            tooltip: tr.filters,
+            icon: Icon(_showFilters ? Icons.filter_alt_off : Icons.filter_alt),
+            onPressed: () {
+              setState(() {
+                _showFilters = !_showFilters;
+              });
+            },
+          ),
+          const SizedBox(width: 8),
+          if (hasAnyFilter) ...[
             ZOutlineButton(
-                icon: Icons.filter_alt_off_outlined,
-                backgroundHover: Theme.of(context).colorScheme.error,
-                onPressed: _clearFilters,
-                label: Text(tr.clearFilters)),
-            SizedBox(width: 8),
+              icon: Icons.filter_alt_off_outlined,
+              backgroundHover: Theme.of(context).colorScheme.error,
+              onPressed: _clearFilters,
+              label: Text(tr.clearFilters),
+            ),
+            const SizedBox(width: 8),
           ],
           ZOutlineButton(
             icon: Icons.file_copy_rounded,
@@ -1194,7 +1239,8 @@ class _DesktopState extends State<_Desktop> {
                 ProductReportExcelService.exportToExcel(
                   productList: state.stock,
                   baseCurrency: baseCcy ?? '',
-                  fileName: 'Stock_Report_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.xlsx',
+                  fileName:
+                  'Stock_Report_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.xlsx',
                   context: context,
                 );
               } else {
@@ -1206,90 +1252,99 @@ class _DesktopState extends State<_Desktop> {
                 );
               }
             },
-            label: Text("EXCEL"),
+            label: const Text("EXCEL"),
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           ZOutlineButton(
-              icon: Icons.picture_as_pdf,
-              backgroundHover: Theme.of(context).colorScheme.error,
-              onPressed: _printProductReport,
-              label: Text("PDF")),
-          SizedBox(width: 8),
-          ZOutlineButton(
+            icon: Icons.picture_as_pdf,
+            backgroundHover: Theme.of(context).colorScheme.error,
+            onPressed: _printProductReport,
+            label: const Text("PDF"),
+          ),
+          if (_showFilters)...[
+            const SizedBox(width: 8),
+            ZOutlineButton(
               icon: Icons.filter_alt,
               isActive: true,
-              onPressed: (){
+              onPressed: () {
                 context.read<ProductReportBloc>().add(LoadProductsReportEvent(
-                    isNoStock: isNoStock,
-                    storageId: storageId,
-                    productId: productId,
-                    categoryId: _selectedCategory
+                  isNoStock: isNoStock,
+                  storageId: storageId,
+                  productId: productId,
+                  categoryId: _selectedCategory,
                 ));
               },
-              label: Text(tr.applyFilter)),
+              label: Text(tr.applyFilter),
+            ),
+          ]
+
         ],
       ),
-
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: 8,
-              children: [
-
-                Expanded(
-                  flex: 2,
-                  child: ProductsSearchField(
-                    showBorder: true,
-                    controller: productController,
-                    bloc: context.read<ProductsBloc>(),
-                    hintText: tr.searchProducts,
-                    showClearButton: true,
-                    focusNode: _searchFocusNode,
-                    onSubmitted: (){
-                      context.read<ProductReportBloc>().add(LoadProductsReportEvent(
-                          isNoStock: isNoStock,
-                          storageId: storageId,
-                          productId: productId,
-                          categoryId: _selectedCategory
-                      ));
-                    },
-                    openOverlayOnFocus: true,
-                    showAllOnFocus: true,
-                    onProductSelected: (product) {
-                      setState(() {
-                        productId = product?.proId;
-                      });
-                    },
-                  ),
-                ),
-
-                Container(
-                  height: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(3),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.secondary.withValues(alpha: .3),
+          // ── FIX 3: filter row only when shown ──────────────────────
+          if (_showFilters)
+            Padding(
+              padding: const EdgeInsets.all(15.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 8,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: ProductsSearchField(
+                      showBorder: true,
+                      controller: productController,
+                      bloc: context.read<ProductsBloc>(),
+                      hintText: tr.searchProducts,
+                      showClearButton: true,
+                      focusNode: _searchFocusNode,
+                      onSubmitted: () {
+                        context.read<ProductReportBloc>().add(
+                          LoadProductsReportEvent(
+                            isNoStock: isNoStock,
+                            storageId: storageId,
+                            productId: productId,
+                            categoryId: _selectedCategory,
+                          ),
+                        );
+                      },
+                      // ── FIX 2: no overlay auto-open ──────────────
+                      openOverlayOnFocus: false,
+                      showAllOnFocus: false,
+                      onProductSelected: (product) {
+                        setState(() {
+                          productId = product?.proId;
+                        });
+                      },
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // All button
-                      _buildToggleSegment(
-                        context,
-                        label: tr.all,
-                        icon: Icons.inventory_2_outlined,
-                        isSelected: _selectedView == 0,
-                        onTap: () {
-                          setState(() {
-                            _selectedView = 0;
-                            productId = null;
-                            productController.clear();
-                          });
-                          context.read<ProductReportBloc>().add(
+                  Container(
+                    height: 40,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(3),
+                      border: Border.all(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .secondary
+                            .withValues(alpha: .3),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildToggleSegment(
+                          context,
+                          label: tr.all,
+                          icon: Icons.inventory_2_outlined,
+                          isSelected: _selectedView == 0,
+                          onTap: () {
+                            setState(() {
+                              _selectedView = 0;
+                              productId = null;
+                              productController.clear();
+                            });
+                            context.read<ProductReportBloc>().add(
                               LoadProductsReportEvent(
                                 isNoStock: isNoStock,
                                 storageId: storageId,
@@ -1297,32 +1352,31 @@ class _DesktopState extends State<_Desktop> {
                                 categoryId: _selectedCategory,
                                 salesFilter: _selectedSalesFilter,
                                 lowStock: 0,
-                              )
-                          );
-                        },
-                      ),
-
-                      // Divider
-                      Container(
-                        width: 1,
-                        height: 30,
-                        color: Theme.of(context).colorScheme.secondary.withValues(alpha: .2),
-                      ),
-
-                      // Low Stock button
-                      _buildToggleSegment(
-                        context,
-                        label: tr.lowStock,
-                        icon: Icons.warning_amber_rounded,
-                        isSelected: _selectedView == 1,
-                        isWarning: true,
-                        onTap: () {
-                          setState(() {
-                            _selectedView = 1;
-                            productId = null;
-                            productController.clear();
-                          });
-                          context.read<ProductReportBloc>().add(
+                              ),
+                            );
+                          },
+                        ),
+                        Container(
+                          width: 1,
+                          height: 30,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .secondary
+                              .withValues(alpha: .2),
+                        ),
+                        _buildToggleSegment(
+                          context,
+                          label: tr.lowStock,
+                          icon: Icons.warning_amber_rounded,
+                          isSelected: _selectedView == 1,
+                          isWarning: true,
+                          onTap: () {
+                            setState(() {
+                              _selectedView = 1;
+                              productId = null;
+                              productController.clear();
+                            });
+                            context.read<ProductReportBloc>().add(
                               LoadProductsReportEvent(
                                 isNoStock: isNoStock,
                                 storageId: storageId,
@@ -1330,122 +1384,107 @@ class _DesktopState extends State<_Desktop> {
                                 categoryId: _selectedCategory,
                                 salesFilter: _selectedSalesFilter,
                                 lowStock: 1,
-                              )
-                          );
-                        },
-                      ),
-                    ],
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-
-                Expanded(
-                  child: ProductCategoryDropdown(
-                    showAllOption: true,
-                    onCategorySelected: (cat) {
-                      _selectedCategory = cat?.pcId;
-                    },
+                  Expanded(
+                    child: ProductCategoryDropdown(
+                      showAllOption: true,
+                      onCategorySelected: (cat) {
+                        _selectedCategory = cat?.pcId;
+                      },
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: StorageDropDown(
-                    height: 40,
-                    title: tr.storage,
-                    selectedId: storageId,
-                    onChanged: (e){
-                      setState(() {
-                        storageId = e?.stgId;
-                      });
-                    },
+                  Expanded(
+                    child: StorageDropDown(
+                      height: 40,
+                      title: tr.storage,
+                      selectedId: storageId,
+                      onChanged: (e) {
+                        setState(() {
+                          storageId = e?.stgId;
+                        });
+                      },
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: StatusDropdown(
-                    height: 40,
-                    items: [
-                      StatusItem(null, tr.all),
-                      StatusItem(1, tr.available),
-                      StatusItem(2, tr.outOfStock),
-                    ],
-                    value: isNoStock,
-                    onChanged: (e) {
-                      setState(() {
-                        isNoStock = e;
-                      });
-                    },
+                  Expanded(
+                    child: StatusDropdown(
+                      height: 40,
+                      items: [
+                        StatusItem(null, tr.all),
+                        StatusItem(1, tr.available),
+                        StatusItem(2, tr.outOfStock),
+                      ],
+                      value: isNoStock,
+                      onChanged: (e) {
+                        setState(() {
+                          isNoStock = e;
+                        });
+                      },
+                    ),
                   ),
-                ),
-                // Add this to your desktop build method
-                Expanded(
-                  child: SalesFilterDropdown(
-                    height: 40,
-                    value: _selectedSalesFilter,
-                    onChanged: (e) {
-                      setState(() {
-                        _selectedSalesFilter = e;
-                      });
-                      // Auto-apply filter or wait for user to click apply
-                      context.read<ProductReportBloc>().add(
+                  Expanded(
+                    child: SalesFilterDropdown(
+                      height: 40,
+                      value: _selectedSalesFilter,
+                      onChanged: (e) {
+                        setState(() {
+                          _selectedSalesFilter = e;
+                        });
+                        context.read<ProductReportBloc>().add(
                           LoadProductsReportEvent(
                             isNoStock: isNoStock,
                             storageId: storageId,
                             productId: productId,
                             categoryId: _selectedCategory,
                             salesFilter: e,
-                          )
-                      );
-                    },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 5),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
+            margin: const EdgeInsets.symmetric(horizontal: 15.0),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: .8),
+            ),
+            child: Row(
+              children: [
+                SizedBox(width: 50, child: Text("#", style: titleStyle)),
+                Expanded(child: Text(tr.productName, style: titleStyle)),
+                SizedBox(width: 120, child: Text(tr.storage, style: titleStyle)),
+                SizedBox(width: 120, child: Text(tr.avgPrice, style: titleStyle)),
+                SizedBox(
+                    width: 120, child: Text(tr.recentPrice, style: titleStyle)),
+                SizedBox(
+                    width: 120, child: Text(tr.sellPrice, style: titleStyle)),
+                SizedBox(width: 120, child: Text(tr.qty, style: titleStyle)),
+                if (visibility.isWholeSale)
+                  SizedBox(
+                      width: 120,
+                      child: Text(tr.batchTitle, style: titleStyle)),
+                SizedBox(width: 80, child: Text(tr.unit, style: titleStyle)),
+                SizedBox(
+                  width: 150,
+                  child: Text(
+                    textAlign: TextAlign.end,
+                    tr.total,
+                    style: titleStyle,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 5),
-          // Table Header
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
-            margin: const EdgeInsets.symmetric(horizontal: 15.0),
-            decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: .8)
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                    width: 50,
-                    child: Text("#", style: titleStyle)),
-                Expanded(
-                    child: Text(tr.productName, style: titleStyle)),
-                SizedBox(
-                    width: 120,
-                    child: Text(tr.storage, style: titleStyle)),
-                SizedBox(
-                    width: 120,
-                    child: Text(tr.avgPrice, style: titleStyle)),
-                SizedBox(
-                    width: 120,
-                    child: Text(tr.recentPrice, style: titleStyle)),
-                SizedBox(
-                    width: 120,
-                    child: Text(tr.sellPrice, style: titleStyle)),
-                SizedBox(
-                    width: 120,
-                    child: Text(tr.qty, style: titleStyle)),
-                if(visibility.isWholeSale)
-                SizedBox(
-                    width: 120,
-                    child: Text(tr.batchTitle, style: titleStyle)),
-                SizedBox(
-                    width: 80,
-                    child: Text(tr.unit, style: titleStyle)),
-                SizedBox(
-                    width: 150,
-                    child: Text(
-                        textAlign: TextAlign.end,
-                        tr.total, style: titleStyle)),
-              ],
-            ),
-          ),
-          SizedBox(height: 5),
-          // Table Body
+          const SizedBox(height: 5),
           Expanded(
             child: BlocBuilder<ProductReportBloc, ProductReportState>(
               builder: (context, state) {
@@ -1464,26 +1503,27 @@ class _DesktopState extends State<_Desktop> {
                   );
                 }
                 if (state is ProductReportLoadingState) {
-                  return Center(child: CircularProgressIndicator());
+                  return const Center(child: CircularProgressIndicator());
                 }
                 if (state is ProductReportLoadedState) {
-                  // Calculate totals
                   final totalItems = state.stock.length;
-                  final totalQuantity = state.stock.fold<int>(0, (sum, item) {
-                    final qty = int.tryParse(item.available ?? "0") ?? 0;
+                  final totalQuantity =
+                  state.stock.fold<double>(0, (sum, item) {
+                    final qty = double.tryParse(item.available ?? "0") ?? 0;
                     return sum + qty;
                   });
-                  final totalProductValue = state.stock.fold<double>(0, (sum, item) {
+                  final totalProductValue =
+                  state.stock.fold<double>(0, (sum, item) {
                     final value = double.tryParse(item.totalValue ?? "0") ?? 0;
                     return sum + value;
                   });
-
-                  final totalSaleValue = state.stock.fold<double>(0, (sum, item) {
-                    final qtyBoxes = int.tryParse(item.available ?? "0") ?? 0;
-                    final itemsPerBox = item.batch ?? 0;
-                    final salePrice = double.tryParse(item.sellPrice ?? "0") ?? 0;
-                    final totalItems = qtyBoxes * itemsPerBox;
-                    return sum + (totalItems * salePrice);
+                  final totalSaleValue =
+                  state.stock.fold<double>(0, (sum, item) {
+                    final qtyBoxes =
+                        double.tryParse(item.available ?? "0") ?? 0;
+                    final salePrice =
+                        double.tryParse(item.sellPrice ?? "0") ?? 0;
+                    return sum + (qtyBoxes * salePrice);
                   });
 
                   if (state.stock.isEmpty) {
@@ -1505,45 +1545,94 @@ class _DesktopState extends State<_Desktop> {
                             final qty = double.tryParse(stk.available ?? "");
 
                             TextStyle? style = TextStyle(
-                                color: qty == 0 || qty! < 0 ? Colors.red : color.onSurface,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15
+                              color: qty == 0 || qty! < 0
+                                  ? Colors.red
+                                  : color.onSurface,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
                             );
                             return InkWell(
                               onTap: () {
                                 showDialog(
                                   context: context,
-                                  builder: (context) => AddEditProductView(proId: stk.proId),
+                                  builder: (context) =>
+                                      AddEditProductView(proId: stk.proId),
                                 );
                               },
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                                margin: EdgeInsets.symmetric(horizontal: 15),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 8),
+                                margin:
+                                const EdgeInsets.symmetric(horizontal: 15),
                                 decoration: BoxDecoration(
-                                    color: index.isEven
-                                        ? Theme.of(context).colorScheme.primary.withValues(alpha: .05)
-                                        : Colors.transparent
+                                  color: index.isEven
+                                      ? Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withValues(alpha: .05)
+                                      : Colors.transparent,
                                 ),
                                 child: Row(
                                   children: [
-                                    SizedBox(width: 50, child: Text((index + 1).toString())),
-                                    Expanded(child: Text(stk.proName ?? "", style: style)),
-                                    SizedBox(width: 120, child: Text(stk.stgName ?? "", style: Theme.of(context).textTheme.titleSmall)),
-                                    SizedBox(width: 120, child: Text("${stk.averagePrice.toAmount()} $baseCcy")),
-                                    SizedBox(width: 120, child: Text("${stk.recentPurPrice.toAmount()} $baseCcy")),
-                                    SizedBox(width: 120, child: Text("${stk.sellPrice.toAmount()} $baseCcy")),
-                                    SizedBox(width: 120, child: Text(
-                                        stk.available.toAmount(decimal: 0) == "0"
+                                    SizedBox(
+                                        width: 50,
+                                        child: Text((index + 1).toString())),
+                                    Expanded(
+                                        child: Text(stk.proName ?? "",
+                                            style: style)),
+                                    SizedBox(
+                                        width: 120,
+                                        child: Text(stk.stgName ?? "",
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleSmall)),
+                                    SizedBox(
+                                        width: 120,
+                                        child: Text(
+                                            "${stk.averagePrice.toAmount()} $baseCcy")),
+                                    SizedBox(
+                                        width: 120,
+                                        child: Text(
+                                            "${stk.recentPurPrice.toAmount()} $baseCcy")),
+                                    SizedBox(
+                                        width: 120,
+                                        child: Text(
+                                            "${stk.sellPrice.toAmount()} $baseCcy")),
+                                    SizedBox(
+                                      width: 120,
+                                      child: Text(
+                                        stk.available.toAmount(decimal: 0) ==
+                                            "0"
                                             ? tr.noStock
-                                            : stk.available.toAmount(decimal: 0),
-                                        style: style
-                                    )),
-                                    if(visibility.isWholeSale)
-                                    SizedBox(width: 120, child: Text(stk.batch.toAmount(decimal: 0), style: Theme.of(context).textTheme.titleMedium)),
-                                    SizedBox(width: 80, child: Text(stk.proUnit ?? "", style: Theme.of(context).textTheme.titleMedium)),
-                                    SizedBox(width: 150, child: Text(
+                                            : stk.available
+                                            .toAmount(decimal: 0),
+                                        style: style,
+                                      ),
+                                    ),
+                                    if (visibility.isWholeSale)
+                                      SizedBox(
+                                          width: 120,
+                                          child: Text(
+                                              stk.batch.toAmount(decimal: 0),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleMedium)),
+                                    SizedBox(
+                                        width: 80,
+                                        child: Text(stk.proUnit ?? "",
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium)),
+                                    SizedBox(
+                                      width: 150,
+                                      child: Text(
                                         textAlign: TextAlign.end,
-                                        "${stk.totalValue.toAmount(decimal: 2)} $baseCcy", style: Theme.of(context).textTheme.titleMedium)),
+                                        "${stk.totalValue.toAmount(decimal: 2)} $baseCcy",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -1551,11 +1640,10 @@ class _DesktopState extends State<_Desktop> {
                           },
                         ),
                       ),
-
-                      // Footer Totals
                       Container(
                         margin: const EdgeInsets.all(10),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 12),
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.primaryContainer,
                           borderRadius: BorderRadius.circular(8),
@@ -1570,7 +1658,6 @@ class _DesktopState extends State<_Desktop> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Total Items
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1579,7 +1666,9 @@ class _DesktopState extends State<_Desktop> {
                                     tr.totalItems,
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
                                     ),
                                   ),
                                   Text(
@@ -1587,22 +1676,22 @@ class _DesktopState extends State<_Desktop> {
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-
-                            // Vertical Divider
                             Container(
                               width: 1,
                               height: 40,
-                              color: Theme.of(context).dividerColor.withValues(alpha: .3),
+                              color: Theme.of(context)
+                                  .dividerColor
+                                  .withValues(alpha: .3),
                               margin: const EdgeInsets.symmetric(horizontal: 8),
                             ),
-
-                            // Total Quantity
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -1611,7 +1700,9 @@ class _DesktopState extends State<_Desktop> {
                                     tr.totalQty,
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
                                     ),
                                   ),
                                   Text(
@@ -1619,22 +1710,22 @@ class _DesktopState extends State<_Desktop> {
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-
-                            // Vertical Divider
                             Container(
                               width: 1,
                               height: 40,
-                              color: Theme.of(context).dividerColor.withValues(alpha: .3),
+                              color: Theme.of(context)
+                                  .dividerColor
+                                  .withValues(alpha: .3),
                               margin: const EdgeInsets.symmetric(horizontal: 8),
                             ),
-
-                            // Total Market Value
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -1643,7 +1734,9 @@ class _DesktopState extends State<_Desktop> {
                                     tr.marketValue,
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
                                     ),
                                   ),
                                   Text(
@@ -1657,16 +1750,14 @@ class _DesktopState extends State<_Desktop> {
                                 ],
                               ),
                             ),
-
-                            // Vertical Divider
                             Container(
                               width: 1,
                               height: 40,
-                              color: Theme.of(context).dividerColor.withValues(alpha: .3),
+                              color: Theme.of(context)
+                                  .dividerColor
+                                  .withValues(alpha: .3),
                               margin: const EdgeInsets.symmetric(horizontal: 8),
                             ),
-
-                            // Total Product Value
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -1675,7 +1766,9 @@ class _DesktopState extends State<_Desktop> {
                                     tr.total,
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
                                     ),
                                   ),
                                   Text(
@@ -1683,7 +1776,9 @@ class _DesktopState extends State<_Desktop> {
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
                                     ),
                                   ),
                                 ],
@@ -1708,7 +1803,6 @@ class _DesktopState extends State<_Desktop> {
     final state = context.read<ProductReportBloc>().state;
 
     if (state is ProductReportLoadedState) {
-      // Get company info
       final companyState = context.read<CompanyProfileBloc>().state;
       ReportModel company = ReportModel();
 
@@ -1725,7 +1819,6 @@ class _DesktopState extends State<_Desktop> {
         );
       }
 
-      // CHECK MOUNTED HERE - immediately after async operations
       if (!mounted) return;
 
       showDialog(
@@ -1789,10 +1882,10 @@ class _DesktopState extends State<_Desktop> {
     } else {
       if (!mounted) return;
       ToastManager.show(
-          context: context,
-          title: "Attention",
-          message: "Please load the data first.",
-          type: ToastType.warning
+        context: context,
+        title: "Attention",
+        message: "Please load the data first.",
+        type: ToastType.warning,
       );
     }
   }

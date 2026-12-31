@@ -449,16 +449,16 @@ class _DesktopTopBar extends StatelessWidget {
             iconSize: 22,
             onPressed: onRefresh,
           ),
-          const SizedBox(width: 8),
-          _CircleIconButton(
-            icon: Icons.notifications_outlined,
-            tooltip: 'Notifications',
-            size: 40,
-            iconSize: 22,
-            onPressed: () {
-              // open notifications
-            },
-          ),
+          // const SizedBox(width: 8),
+          // _CircleIconButton(
+          //   icon: Icons.notifications_outlined,
+          //   tooltip: 'Notifications',
+          //   size: 40,
+          //   iconSize: 22,
+          //   onPressed: () {
+          //     // open notifications
+          //   },
+          // ),
           const SizedBox(width: 8),
           _CircleIconButton(
             icon: Icons.settings,

@@ -884,5 +884,8 @@
   "error": "خطا",
   "failedToResetConnection": "بازنشانی اتصال ناموفق بود.",
   "online": "آنلاین",
-  "offline": "آفلاین"
+  "offline": "آفلاین",
+  "zaitoonHint": "مدیریت هوشمند، حسابداری دقیق، کنترل کامل.",
+  "fromCurrency": "از - ارز",
+  "toCurrency": "به - ارز"
 }

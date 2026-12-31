@@ -601,10 +601,10 @@ packages:
     dependency: transitive
     description:
       name: material_ui
-      sha256: e4031746f96c8316864d9b92bce375f1320a36ed56e166307e1e1bda9d90b4ab
+      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
       url: "https://pub.dev"
     source: hosted
-    version: "1.8.0"
+    version: "1.14.0"
   meta:
     dependency: transitive
     description:
@@ -745,10 +745,10 @@ packages:
     dependency: "direct main"
     description:
       name: pdf
-      sha256: "6e40827f370d196e97c6611724d923a3d86c431ce8e2ce1e59edd03a67a1a6e6"
+      sha256: dbd5790e1fd15aec61fa92583db8957511f16f761c3f57c1908a7b9b43ef0f2d
       url: "https://pub.dev"
     source: hosted
-    version: "3.13.1"
+    version: "3.14.0"
   pdf_widget_wrapper:
     dependency: transitive
     description:
@@ -841,10 +841,10 @@ packages:
     dependency: "direct main"
     description:
       name: printing
-      sha256: "0f72f29f2e08b8453b7a45b6c7781eb792b1da3468bf0910be0eb3b1d6781f49"
+      sha256: a9be3bc01583678c41d7fdae3e2158fa8c30cad18eff497cf2615e71b55c262b
       url: "https://pub.dev"
     source: hosted
-    version: "5.15.1"
+    version: "6.0.0"
   provider:
     dependency: transitive
     description:
@@ -1062,34 +1062,34 @@ packages:
     dependency: "direct main"
     description:
       name: syncfusion_flutter_charts
-      sha256: "7c845dc994bc290d3a291be3be14b85b978e814bad04284a64d80906504f95c3"
+      sha256: "7d3291fac44072747442af510fef890ec5687f33ee45023a10ac14413a05090e"
       url: "https://pub.dev"
     source: hosted
-    version: "35.1.46"
+    version: "36.1.30"
   syncfusion_flutter_core:
     dependency: transitive
     description:
       name: syncfusion_flutter_core
-      sha256: f62f7a981072ce5dfbff4d8cf2fc667322a65ba0cfd13bf357270827b7206191
+      sha256: a0553888f618fed66b7c703422f4a800e2134140ca18832d4494a6f84fdb4f71
       url: "https://pub.dev"
     source: hosted
-    version: "35.1.46"
+    version: "36.1.30"
   syncfusion_flutter_xlsio:
     dependency: "direct main"
     description:
       name: syncfusion_flutter_xlsio
-      sha256: "24c7dd074db00943da15627f3516385cd49e2ec6ea63dbe767bd0d616e458439"
+      sha256: e158c05b95705fade248847abee12a8b3ecfa2cf4886e2a50d53da253f22a57e
       url: "https://pub.dev"
     source: hosted
-    version: "35.1.42"
+    version: "36.1.30"
   syncfusion_officecore:
     dependency: transitive
     description:
       name: syncfusion_officecore
-      sha256: "43b5c8c47b17dea963f869f8ddd11612f61a71162f71f3bcfd9cd570098b834c"
+      sha256: a35a1b52b57e5c462e9080d6e6fe58a61b1887fd7b3ff02b33fd32b6500334b6
       url: "https://pub.dev"
     source: hosted
-    version: "35.1.42"
+    version: "36.1.30"
   synchronized:
     dependency: transitive
     description:

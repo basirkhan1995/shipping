@@ -5331,6 +5331,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline'**
   String get offline;
+
+  /// No description provided for @zaitoonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Management, Accurate Accounting, Total Control.'**
+  String get zaitoonHint;
+
+  /// No description provided for @fromCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'From - CCY'**
+  String get fromCurrency;
+
+  /// No description provided for @toCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'To - CCY'**
+  String get toCurrency;
 }
 
 class _AppLocalizationsDelegate

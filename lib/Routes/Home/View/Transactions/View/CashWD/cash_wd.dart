@@ -116,19 +116,19 @@ class CashTxnFormState extends State<CashTxnForm> {
   /// Edit-mode fallback: the account number from the loaded draft.
   int? _draftAccountNo;
 
-  /// Pending sync request
+  /// Pending account reload after changing the currency selector.
   int? _pendingAccountNo;
+  String? _pendingAccountCurrency;
 
   static const int _stakeholderCategory = 8;
 
   /// Exposed so the dialog can read the current "Print" toggle.
   bool get printEnabled => _print;
 
-  /// Form is editable ONLY IF it is Pending (or new) AND the current user is the Maker.
-  bool get _isEditable {
-    final isPending = widget.stateText == null || widget.stateText == 'Pending';
-    return isPending && widget.isMaker;
-  }
+  /// Keep Cash WD editability consistent with Fund Transfer:
+  /// new and Pending transactions are editable; authorized/other states are read-only.
+  bool get _isEditable =>
+      widget.stateText == null || widget.stateText == 'Pending';
 
   int? get _effectiveAccountNo => _acc?.accNumber ?? _draftAccountNo;
 
@@ -243,18 +243,32 @@ class CashTxnFormState extends State<CashTxnForm> {
     final pending = _pendingAccountNo;
     if (pending == null) return;
 
+    final pendingCurrency = _pendingAccountCurrency;
     StkAccountModel? found;
-    for (final a in rows) {
-      if (a.accNumber == pending) {
-        found = a;
-        break;
+    for (final account in rows) {
+      if (account.accNumber != pending) continue;
+
+      // When a currency was selected, use the matching currency row so
+      // the displayed account balance is refreshed for that currency.
+      if (pendingCurrency != null &&
+          (account.accCurrency ?? '').trim().toUpperCase() !=
+              pendingCurrency.trim().toUpperCase()) {
+        continue;
       }
+
+      found = account;
+      break;
     }
 
     _pendingAccountNo = null;
-    if (found == null) return;
+    _pendingAccountCurrency = null;
+    if (found == null || !mounted) return;
 
-    setState(() => _acc = found);
+    setState(() {
+      _acc = found;
+      _draftAccountNo = found!.accNumber;
+      _ccy = found.accCurrency ?? _ccy;
+    });
   }
 
   bool submit() {
@@ -342,81 +356,113 @@ class CashTxnFormState extends State<CashTxnForm> {
     );
   }
 
-  Widget _buildAccountPicker() => GenericTextField<StkAccountModel, StkAccountsBloc, StkAccountsState>(
-        controller: _accountCtrl,
-        title: AppLocalizations.of(context)!.accounts,
-        hintText: AppLocalizations.of(context)!.accNameOrNumber,
-        isRequired: true,
-        bloc: context.read<StkAccountsBloc>(),
-        focusNode: _accountFocus,
-        textInputAction: TextInputAction.none,
-        showAllOnFocus: false,
-        fetchAllFunction: null,
-        readOnly: !_isEditable,
-        isEnabled: _isEditable,
-        searchFunction: (bloc, q) {
-          if (q.trim().isEmpty) return;
-          bloc.add(LoadStkAccountsEvent(query: q, perId: widget.spec.perId));
-        },
-        itemBuilder: (context, account) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '${account.accNumber} | ${account.accName}',
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              Text(
-                '${account.accBalance.toAmount()} '
-                    '${account.accCurrency ?? _resolvedBaseCurrency}',
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-            ],
-          ),
-        ),
-        itemToString: (a) => '${a.accNumber} | ${a.accName}',
-        stateToItems: (s) {
-          if (s is! StkAccountsLoadedState) {
-            return const <StkAccountModel>[];
-          }
-          return _filterAccounts(s.accounts);
-        },
-        stateToLoading: (s) => s is StkAccountsLoadingState,
-    onSelected: (a) {
-      setState(() {
-        _acc = a;
-        _draftAccountNo = a.accNumber;
-        _pendingAccountNo = null;
+  Widget _buildAccountPicker(){
+    return GenericTextField<StkAccountModel, StkAccountsBloc, StkAccountsState>(
+      controller: _accountCtrl,
+      title: AppLocalizations.of(context)!.accounts,
+      hintText: AppLocalizations.of(context)!.accNameOrNumber,
+      isRequired: true,
+      // Show the currency selector after an account is selected.
+      // Stakeholder (category 8) currency is fixed to the account currency;
+      // other account categories may choose a currency.
+      showCurrencySelector: _isEditable && _acc != null,
+      isCurrencySelectorEnabled:
+      _isEditable && _acc?.accCategory != _stakeholderCategory,
+      selectedCurrencyCodeOverride: _ccy ?? _resolvedBaseCurrency,
+      onCurrencySelectorChanged: (currency) {
+        final selectedCode =
+        (currency?.ccyCode ?? _resolvedBaseCurrency).trim();
+        final accountNo = _acc?.accNumber;
 
-        final base = _resolvedBaseCurrency;
-        final isStakeholder = a.accCategory == _stakeholderCategory;
-
-        if (!isStakeholder) {
-          // GL accounts → base currency, always
-          _ccy = base.isNotEmpty
-              ? base
-              : (a.accCurrency ?? '');
-        } else if (!widget.spec.editableCurrency) {
-          // Stakeholder + locked → account ccy → base
-          final accCcy = (a.accCurrency ?? '').trim();
-          _ccy = accCcy.isNotEmpty
-              ? accCcy
-              : (base.isNotEmpty ? base : null);
-        } else {
-          // Editable → keep current, fall back to base
-          if ((_ccy ?? '').trim().isEmpty && base.isNotEmpty) {
-            _ccy = base;
-          }
+        if (accountNo == null ||
+            _acc?.accCategory == _stakeholderCategory ||
+            selectedCode.isEmpty) {
+          return;
         }
-      });
 
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _amountFocus.requestFocus();
-      });
-    },
-        validator: (_) => _effectiveAccountNo == null ? 'Required' : null,
-      );
+        setState(() {
+          _ccy = selectedCode;
+          _pendingAccountNo = accountNo;
+          _pendingAccountCurrency = selectedCode;
+        });
+
+        // Reload the selected account so its balance is taken from the
+        // account/currency row, matching FundTransfer's behavior.
+        context.read<StkAccountsBloc>().add(
+          LoadStkAccountsEvent(
+            query: '$accountNo',
+            perId: widget.spec.perId,
+          ),
+        );
+      },
+      bloc: context.read<StkAccountsBloc>(),
+      focusNode: _accountFocus,
+      textInputAction: TextInputAction.none,
+      showAllOnFocus: false,
+      fetchAllFunction: null,
+      readOnly: !_isEditable,
+      isEnabled: _isEditable,
+      searchFunction: (bloc, q) {
+        if (q.trim().isEmpty) return;
+        bloc.add(LoadStkAccountsEvent(query: q, perId: widget.spec.perId));
+      },
+      itemBuilder: (context, account) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '${account.accNumber} | ${account.accName}',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            Text(
+              '${account.accBalance.toAmount()} '
+                  '${account.accCurrency ?? _resolvedBaseCurrency}',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ],
+        ),
+      ),
+      itemToString: (a) => '${a.accNumber} | ${a.accName}',
+      stateToItems: (s) {
+        if (s is! StkAccountsLoadedState) {
+          return const <StkAccountModel>[];
+        }
+        return _filterAccounts(s.accounts);
+      },
+      stateToLoading: (s) => s is StkAccountsLoadingState,
+      onSelected: (a) {
+        setState(() {
+          _acc = a;
+          _draftAccountNo = a.accNumber;
+          _pendingAccountNo = null;
+          _pendingAccountCurrency = null;
+
+          final base = _resolvedBaseCurrency;
+          final accountCurrency = (a.accCurrency ?? '').trim();
+          final isStakeholder = a.accCategory == _stakeholderCategory;
+
+          if (isStakeholder) {
+            // Stakeholder accounts always use their own currency.
+            _ccy = accountCurrency.isNotEmpty
+                ? accountCurrency
+                : (base.isNotEmpty ? base : null);
+          } else {
+            // Other categories start with the account currency (or base);
+            // the selector remains editable and can reload another currency.
+            _ccy = accountCurrency.isNotEmpty
+                ? accountCurrency
+                : (base.isNotEmpty ? base : null);
+          }
+        });
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _amountFocus.requestFocus();
+        });
+      },
+      validator: (_) => _effectiveAccountNo == null ? 'Required' : null,
+    );
+  }
 
   List<StkAccountModel> _filterAccounts(List<StkAccountModel> all) {
     final includeRaw = widget.spec.accountInclude.trim();

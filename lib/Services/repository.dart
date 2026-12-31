@@ -157,7 +157,11 @@ class Repositories {
     }
     return [];
   }
-  Future<T> _getOne<T>({required String endpoint, required T Function(Map<String, dynamic> json) fromMap, Map<String, dynamic>? queryParams,}) async {
+  Future<T> _getOne<T>({
+    required String endpoint,
+    required T Function(Map<String, dynamic> json) fromMap,
+    Map<String, dynamic>? queryParams,
+  }) async {
     final response = await _api.get(
       endpoint: endpoint,
       queryParams: queryParams == null ? null : _cleanParams(queryParams),
@@ -171,6 +175,13 @@ class Repositories {
 
     if (data is Map<String, dynamic>) {
       return fromMap(data);
+    }
+
+    if (data is List && data.isNotEmpty) {
+      final first = data.first;
+      if (first is Map<String, dynamic>) {
+        return fromMap(first);
+      }
     }
 
     throw Exception('Unexpected response format');
@@ -1971,31 +1982,35 @@ class Repositories {
 
     return ProductsModel.fromMap(response.data);
   }
-  Future<List<ProductsStockModel>> getProductStock({int? proId, int? noStock, String? proName, CancelToken? cancelToken}) async {
-    final queryParams = {
-      'proID': proId,
+  Future<List<ProductsStockModel>> getProductStock({
+    int? proId,
+    int? noStock,
+    String? proName,
+    String? proCode,
+    CancelToken? cancelToken,
+  }) async {
+    final queryParams = <String, dynamic>{
+      'proID': ?proId,
       'av': noStock ?? 0,
-      "proName": proName,
+      if (proName != null && proName.isNotEmpty) 'proName': proName,
+      if (proCode != null && proCode.isNotEmpty) 'proCode': proCode,
     };
-    // Fetch data from API
+
     final response = await _api.get(
       endpoint: "/inventory/availableProducts.php",
       queryParams: queryParams,
       cancelToken: cancelToken,
     );
 
-    // Handle error messages from server
     if (response.data is Map<String, dynamic> && response.data['msg'] != null) {
       throw Exception(response.data['msg']);
     }
 
-    // If data is null or empty, return empty list
     if (response.data == null ||
         (response.data is List && response.data.isEmpty)) {
       return [];
     }
 
-    // Parse list of stakeholders safely
     if (response.data is List) {
       return (response.data as List)
           .whereType<Map<String, dynamic>>()

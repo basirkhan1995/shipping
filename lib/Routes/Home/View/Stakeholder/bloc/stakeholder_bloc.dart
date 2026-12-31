@@ -198,21 +198,33 @@ class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
   }
 
   // ── UPDATE ──────────────────────────────────────────
-  Future<void> _onUpdateStakeholder(UpdateStakeholderEvent event, Emitter<StakeholderState> emit) async {
+// ── UPDATE ──────────────────────────────────────────
+  Future<void> _onUpdateStakeholder(
+      UpdateStakeholderEvent event, Emitter<StakeholderState> emit) async {
     emit(UpdateStakeholderLoadingState(_currentList));
     try {
       final response = await _stakeholderRepo.updateStakeholder(event.model);
       final msg = response["msg"];
       final error = response["error"];
-      if(msg == "success"){
+
+      if (msg == "success") {
         final stakeholders = await _reload();
-        emit(AddStakeholderSuccessState(
+        _lastById = event.model;
+        emit(UpdateStakeholderSuccessState(
           stakeholders,
           'Stakeholder updated successfully',
         ));
-      }if(msg == "failed" && error == "code_exists"){
-        emit(AddStakeholderFailureState("This code has already exists"));
+        return;
       }
+
+      if (msg == "failed" && error == "code_exists") {
+        emit(const UpdateStakeholderFailureState('This code already exists'));
+        return;
+      }
+
+      emit(UpdateStakeholderFailureState(
+        error?.toString() ?? msg?.toString() ?? 'Update failed',
+      ));
     } on ApiException catch (e) {
       emit(UpdateStakeholderFailureState(e.message));
     } catch (e) {
@@ -220,26 +232,32 @@ class StakeholderBloc extends Bloc<StakeholderEvent, StakeholderState> {
     }
   }
 
-  // ── DELETE ──────────────────────────────────────────
-
+// ── DELETE ──────────────────────────────────────────
   Future<void> _onDeleteStakeholder(
-      DeleteStakeholderEvent event,
-      Emitter<StakeholderState> emit,
-      ) async {
+      DeleteStakeholderEvent event, Emitter<StakeholderState> emit) async {
     emit(DeleteStakeholderLoadingState(_currentList));
     try {
       final response = await _stakeholderRepo.deleteStakeholder(event.perId);
       final msg = response["msg"];
       final error = response["error"];
-      if(msg == "success"){
+
+      if (msg == "success") {
         final stakeholders = await _reload();
-        emit(AddStakeholderSuccessState(
+        emit(DeleteStakeholderSuccessState(
           stakeholders,
-          'Stakeholder added successfully',
+          'Stakeholder deleted successfully',
         ));
-      }if(msg == "failed" && error == "code_exists"){
-        emit(AddStakeholderFailureState("This code has already exists"));
+        return;
       }
+
+      if (msg == "failed" && error == "code_exists") {
+        emit(const DeleteStakeholderFailureState('This code already exists'));
+        return;
+      }
+
+      emit(DeleteStakeholderFailureState(
+        error?.toString() ?? msg?.toString() ?? 'Delete failed',
+      ));
     } on ApiException catch (e) {
       emit(DeleteStakeholderFailureState(e.message));
     } catch (e) {

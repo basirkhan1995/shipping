@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Features/Date/shamsi_converter.dart';
@@ -20,9 +21,8 @@ typedef BlocFetchAllFunction<B> = void Function(B bloc);
 typedef BlocFetchByIdFunction<B> = void Function(B bloc, int productId);
 typedef ProductListItemBuilder<T> = Widget Function(BuildContext context, T product);
 typedef ProductDetailsBuilder<T> = Widget Function(BuildContext context, T product);
-
-/// Single mapper: model → panel data.
 typedef ProductFieldDataMapper<T> = ProductFieldData Function(T product);
+typedef BlocBarcodeSearchFunction<B> = void Function(B bloc, String barcode);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public controller — lets you open/close the product panel from anywhere.
@@ -43,29 +43,16 @@ class ProductSearchFieldController<T> {
     }
   }
 
-  void open([T? product]) {
-    _handle?.open(product);
-  }
-
-  void close() {
-    _handle?.close();
-  }
-
-  void toggle([T? product]) {
-    _handle?.toggle(product);
-  }
-
+  void open([T? product]) => _handle?.open(product);
+  void close() => _handle?.close();
+  void toggle([T? product]) => _handle?.toggle(product);
   bool get isOpen => _handle?.isOpen ?? false;
 
-  // Default controller for one instance of a product field.
-  static ProductSearchFieldController<T> of<T>() {
-    return _Registry._instanceFor<T>(T);
-  }
+  static ProductSearchFieldController<T> of<T>() =>
+      _Registry._instanceFor<T>(T);
 
-  // Separate controller for each invoice row.
-  static ProductSearchFieldController<T> forKey<T>(Object key) {
-    return _Registry._instanceFor<T>(key);
-  }
+  static ProductSearchFieldController<T> forKey<T>(Object key) =>
+      _Registry._instanceFor<T>(key);
 }
 
 class _Registry {
@@ -81,11 +68,8 @@ class _Registry {
 
 abstract class _ProductSearchFieldHandle<T> {
   void open([T? product]);
-
   void close();
-
   void toggle([T? product]);
-
   bool get isOpen;
 }
 
@@ -102,21 +86,11 @@ class ProductSearchField<T, B extends BlocBase<S>, S> extends StatefulWidget {
   final bool Function(S state)? stateToLoading;
   final ItemToString<T> itemToString;
   final OnProductSelected<T>? onProductSelected;
-
   final ProductFieldDataMapper<T> productToFieldData;
-
   final ProductListItemBuilder<T>? customListItemBuilder;
   final ProductDetailsBuilder<T>? customDetailsBuilder;
-
-  /// Bind to [ProductSearchFieldController] so the panel can be opened
-  /// programmatically from anywhere.
   final ProductSearchFieldController<T>? controllerRef;
-
-  /// When true, this widget renders **nothing** inline. The overlay is only
-  /// opened externally through [controllerRef]. Use it once at app level for
-  /// a global "price / batch lookup" panel.
   final bool viewOnly;
-
   final String noResultsText;
   final double? width;
   final EdgeInsetsGeometry? padding;
@@ -124,11 +98,13 @@ class ProductSearchField<T, B extends BlocBase<S>, S> extends StatefulWidget {
   final bool showAllOnFocus;
   final bool openOverlayOnFocus;
   final VoidCallback? onSubmit;
-
   final TextEditingController? headerSearchController;
-
   final int? initialProductId;
   final bool autoSelectInitialProduct;
+  final bool enableBarcodeScan;
+  final BlocBarcodeSearchFunction<B>? barcodeSearchFunction;
+  final bool autoSelectSingleResult;
+  final Duration barcodeDetectionWindow;
 
   const ProductSearchField({
     super.key,
@@ -159,6 +135,10 @@ class ProductSearchField<T, B extends BlocBase<S>, S> extends StatefulWidget {
     this.onSubmit,
     this.controllerRef,
     this.viewOnly = false,
+    this.enableBarcodeScan = false,
+    this.barcodeSearchFunction,
+    this.autoSelectSingleResult = false,
+    this.barcodeDetectionWindow = const Duration(milliseconds: 50),
   });
 
   @override
@@ -190,15 +170,25 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
   bool _isSyncingFromOverlay = false;
   bool _isSyncingFromHeader = false;
 
-  bool _shouldKeepOverlayOpen = false;
-
   String _currentSearchQuery = '';
-
   Timer? _loadingTimeout;
 
   bool _isInitializing = false;
   bool _initialLoadDone = false;
   bool _isSearching = false;
+  bool _overlaySearchHasFocus = false;
+  bool _overlayDismissedByUser = false;
+
+  // ── Barcode scanner state ──────────────────────────────────────────
+  final List<int> _barcodeBuffer = [];
+  Timer? _barcodeTimer;
+  bool _isBarcodeInput = false;
+  String? _pendingBarcode;
+  Timer? _barcodePendingTimer;
+
+  // ── Scroll sync: GlobalKey per list index so we can use the actual
+  //    rendered geometry instead of an average-height estimate. ────────
+  final Map<int, GlobalKey> _itemKeys = {};
 
   FocusNode get _effectiveFocusNode => widget.focusNode ?? _internalFocusNode;
 
@@ -217,7 +207,6 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
       }
       _highlightedIndex = _currentSuggestions.indexOf(product);
     } else if (_currentSuggestions.isEmpty && widget.fetchAllFunction != null) {
-      // bare open(): pull a list so the panel is populated
       widget.fetchAllFunction!(widget.bloc!);
     }
 
@@ -237,6 +226,10 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
     super.initState();
     widget.controllerRef?._bind(this);
     _internalFocusNode = FocusNode();
+
+    _overlaySearchController.text = widget.controller.text;
+    _currentSearchQuery = widget.controller.text;
+
     _effectiveFocusNode.addListener(_onFocusChange);
     widget.controller.addListener(_onMainControllerChanged);
     _overlaySearchController.addListener(_onOverlaySearchChanged);
@@ -253,14 +246,6 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
     if (auth is AuthenticatedState) {
       baseCurrency = auth.loginData.company?.comLocalCcy;
     }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (!widget.viewOnly) {
-        _keyboardListenerFocusNode.requestFocus();
-        _initializeFromProductId();
-      }
-    });
   }
 
   @override
@@ -279,30 +264,12 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
 
     _debounce?.cancel();
     _loadingTimeout?.cancel();
+    _barcodeTimer?.cancel();
+    _barcodePendingTimer?.cancel();
     _removeOverlay();
     _scrollController.dispose();
     _overlaySearchController.dispose();
     super.dispose();
-  }
-
-  // ── init / sync / debounce ────────────────────────────────────────
-  void _initializeFromProductId() {
-    if (_isInitializing || _initialLoadDone) return;
-
-    final hasInitialId = widget.initialProductId != null &&
-        widget.initialProductId! > 0 &&
-        widget.fetchByIdFunction != null;
-
-    if (!hasInitialId) return;
-
-    if (widget.controller.text.isNotEmpty) {
-      _initialLoadDone = true;
-      return;
-    }
-
-    _isInitializing = true;
-    _setLoading(true);
-    widget.fetchByIdFunction!(widget.bloc!, widget.initialProductId!);
   }
 
   void _onMainControllerChanged() {
@@ -412,8 +379,19 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
 
     _currentSearchQuery = query;
 
-    if (_effectiveFocusNode.hasFocus || widget.viewOnly) {
-      _showOverlay();
+    if (_effectiveFocusNode.hasFocus) {
+      if (widget.showAllOnFocus &&
+          _firstFocus &&
+          widget.fetchAllFunction != null) {
+        _isSearching = false;
+        widget.fetchAllFunction!(widget.bloc!);
+        _firstFocus = false;
+      }
+
+      if ((_isSearching || _pendingBarcode != null) &&
+          widget.controller.text.isNotEmpty) {
+        _showOverlay();
+      }
     }
 
     _debounce = Timer(const Duration(milliseconds: 700), () {
@@ -436,47 +414,169 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
     });
   }
 
-  void _closeOverlay({bool shouldResetFocus = true}) {
-    _shouldKeepOverlayOpen = false;
-    _removeOverlay();
+  // ── barcode scanner handling ─────────────────────────────────────
+  void _onBarcodeKeyEvent(KeyEvent event) {
+    if (!widget.enableBarcodeScan || event is! KeyDownEvent) return;
+
+    final key = event.logicalKey;
+
+    // Never feed arrow keys into the barcode buffer — they are navigation.
+    if (key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowRight) {
+      return;
+    }
+
+    if (key == LogicalKeyboardKey.enter) {
+      debugPrint('🔖 KEY Enter isBarcodeInput=$_isBarcodeInput '
+          'bufLen=${_barcodeBuffer.length}');
+      if (_isBarcodeInput && _barcodeBuffer.isNotEmpty) {
+        final barcode = String.fromCharCodes(_barcodeBuffer);
+        _barcodeBuffer.clear();
+        _barcodeTimer?.cancel();
+        _isBarcodeInput = false;
+        _processBarcode(barcode);
+      }
+      return;
+    }
+
+    final character = event.character;
+    if (character == null || character.isEmpty) return;
+
+    debugPrint('🔖 KEY char="$character"');
+    _barcodeBuffer.add(character.codeUnitAt(0));
+    _isBarcodeInput = true;
+
+    _barcodeTimer?.cancel();
+    _barcodeTimer = Timer(widget.barcodeDetectionWindow, () {
+      _barcodeBuffer.clear();
+      _isBarcodeInput = false;
+    });
+  }
+
+  bool _looksLikeBarcode(String s) {
+    if (s.length < 4) return false;
+    return RegExp(r'^[0-9A-Za-z\-]+$').hasMatch(s);
+  }
+
+  void _processBarcode(String barcode) {
+    barcode = barcode.trim();
+    if (barcode.isEmpty) return;
+
+    debugPrint('🔖 _processBarcode("$barcode") '
+        'barcodeSearchFunction=${widget.barcodeSearchFunction != null}');
+
+    _debounce?.cancel();
+    _loadingTimeout?.cancel();
+    _barcodePendingTimer?.cancel();
+
+    _pendingBarcode = barcode;
+    _currentSearchQuery = barcode;
+    _isSearching = true;
+
+    _isSyncingFromMain = true;
+    _isSyncingFromOverlay = true;
+    _isSyncingFromHeader = true;
+
+    widget.controller.text = barcode;
+    _overlaySearchController.text = barcode;
+
+    if (widget.headerSearchController != null &&
+        widget.headerSearchController != widget.controller) {
+      widget.headerSearchController!.text = barcode;
+    }
+
+    _isSyncingFromMain = false;
+    _isSyncingFromOverlay = false;
+    _isSyncingFromHeader = false;
+
     if (mounted) {
       setState(() {
-        _highlightedIndex = -1;
+        _selectedItem = null;
         _currentHighlightedItem = null;
+        _highlightedIndex = -1;
       });
     }
-    if (shouldResetFocus && !widget.viewOnly) {
-      _effectiveFocusNode.unfocus();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _keyboardListenerFocusNode.requestFocus();
-      });
+
+    final search = widget.barcodeSearchFunction ?? widget.searchFunction;
+    if (search != null) {
+      _setLoading(true);
+      try {
+        search(widget.bloc!, barcode);
+      } catch (e) {
+        debugPrint('🔖 Barcode search error: $e');
+        _setLoading(false);
+        _isSearching = false;
+        _pendingBarcode = null;
+      }
+    } else {
+      _isSearching = false;
+      _pendingBarcode = null;
     }
+
+    _barcodePendingTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted && _pendingBarcode == barcode) {
+        debugPrint('🔖 Barcode pending timed out');
+        _pendingBarcode = null;
+        _isSearching = false;
+      }
+    });
+
+    _showOverlay();
+  }
+
+  void _closeOverlay({bool shouldResetFocus = false}) {
+    _debounce?.cancel();
+    _loadingTimeout?.cancel();
+
+    _removeOverlay();
+
+    if (!mounted) return;
+
+    setState(() {
+      _highlightedIndex = -1;
+      _currentHighlightedItem = null;
+    });
+  }
+
+  void _dismissOverlayByUser() {
+    if (!mounted) return;
+    _overlayDismissedByUser = true;
+    _closeOverlay(shouldResetFocus: false);
   }
 
   void _onFocusChange() {
     if (!mounted) return;
 
     if (_effectiveFocusNode.hasFocus) {
-      if (widget.showAllOnFocus &&
+      if (_overlayDismissedByUser) return;
+      final query = widget.controller.text.trim();
+
+      if (query.isEmpty &&
+          widget.showAllOnFocus &&
           _firstFocus &&
           widget.fetchAllFunction != null) {
         _isSearching = false;
         widget.fetchAllFunction!(widget.bloc!);
         _firstFocus = false;
-      }
-
-      if ((_currentSuggestions.isNotEmpty ||
-          _isLoading ||
-          widget.controller.text.isNotEmpty ||
-          widget.openOverlayOnFocus) &&
-          widget.controller.text.isNotEmpty) {
+      } else if (query.isNotEmpty) {
+        _firstFocus = false;
+        _isSearching = true;
+        _triggerSearch(query);
+        _showOverlay();
+      } else if (widget.openOverlayOnFocus) {
         _showOverlay();
       }
-    } else {
-      if (!_shouldKeepOverlayOpen) {
-        _closeOverlay(shouldResetFocus: false);
-      }
+      return;
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_effectiveFocusNode.hasFocus && !_overlaySearchHasFocus) {
+        _dismissOverlayByUser();
+      }
+    });
   }
 
   void _removeOverlay() {
@@ -484,6 +584,7 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
       _overlayEntry!.remove();
       _overlayEntry = null;
     }
+    _overlaySearchHasFocus = false;
   }
 
   void _refreshOverlay() {
@@ -492,41 +593,111 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
     }
   }
 
+  // ── Highlight navigation (called from both Focus.onKeyEvent and
+  //    the overlay CallbackShortcuts). ──────────────────────────────
+  void _navigateHighlight(int delta) {
+    if (!mounted) return;
+    if (_currentSuggestions.isEmpty) return;
+
+    final len = _currentSuggestions.length;
+
+    // Cancel any pending debounce so a stale search result doesn't fight
+    // the user's navigation.
+    _debounce?.cancel();
+
+    setState(() {
+      _highlightedIndex = (_highlightedIndex + delta + len) % len;
+      _currentHighlightedItem = _currentSuggestions[_highlightedIndex];
+    });
+
+    _refreshOverlay();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scrollToHighlightedItem();
+    });
+  }
+
+  // ── Scroll sync: use actual rendered geometry when the item is
+  //    built (via GlobalKey → RenderAbstractViewport), fall back to an
+  //    average-height estimate when the item is outside the cache. ──
   void _scrollToHighlightedItem() {
-    if (!_scrollController.hasClients || _highlightedIndex < 0) return;
+    if (!mounted) return;
+    if (_highlightedIndex < 0 || _currentSuggestions.isEmpty) return;
+    if (!_scrollController.hasClients) return;
 
-    final viewportHeight = _scrollController.position.viewportDimension;
-    final maxScroll = _scrollController.position.maxScrollExtent;
-    final currentScroll = _scrollController.offset;
+    final position = _scrollController.position;
+    final viewportHeight = position.viewportDimension;
+    final maxScroll = position.maxScrollExtent;
+    final currentScroll = position.pixels;
 
-    if (_scrollController.position.hasContentDimensions) {
-      final totalContentHeight =
-          _scrollController.position.maxScrollExtent + viewportHeight;
-      final approximateItemHeight = _currentSuggestions.isNotEmpty
-          ? totalContentHeight / _currentSuggestions.length
-          : 72.0;
+    if (maxScroll <= 0) return; // Everything fits; no scroll needed.
 
-      final itemPosition = _highlightedIndex * approximateItemHeight;
-      final itemEnd = itemPosition + approximateItemHeight;
+    // ── Primary: use the actual render geometry if the item is built ──
+    final ctx = _itemKeys[_highlightedIndex]?.currentContext;
+    if (ctx != null) {
+      final renderObject = ctx.findRenderObject();
+      if (renderObject != null) {
+        final viewport = RenderAbstractViewport.maybeOf(renderObject);
+        if (viewport != null) {
+          final reveal = viewport.getOffsetToReveal(renderObject, 0.0);
+          final itemTop = reveal.offset;
+          final itemHeight = renderObject.paintBounds.height;
+          final itemBottom = itemTop + itemHeight;
 
-      if (itemPosition < currentScroll) {
-        _scrollController.animateTo(
-          itemPosition.clamp(0.0, maxScroll),
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-        );
-      } else if (itemEnd > currentScroll + viewportHeight) {
-        _scrollController.animateTo(
-          (itemEnd - viewportHeight).clamp(0.0, maxScroll),
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-        );
+          double? target;
+          if (itemTop < currentScroll) {
+            target = itemTop;
+          } else if (itemBottom > currentScroll + viewportHeight) {
+            target = itemBottom - viewportHeight;
+          }
+
+          if (target != null) {
+            target = target.clamp(0.0, maxScroll);
+            if ((target - currentScroll).abs() >= 0.5) {
+              _scrollController.animateTo(
+                target,
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeOut,
+              );
+            }
+          }
+          return;
+        }
       }
     }
+
+    // ── Fallback: the item isn't built yet (outside cache extent).
+    //    Estimate from the list's average item height, accounting for
+    //    the ListView's vertical padding (8 top + 8 bottom). ──────────
+    final contentHeight = maxScroll + viewportHeight;
+    const listPadding = 16.0;
+    const topPadding = 8.0;
+    final itemHeight = (contentHeight - listPadding) / _currentSuggestions.length;
+
+    final itemTop = topPadding + _highlightedIndex * itemHeight;
+    final itemBottom = itemTop + itemHeight;
+
+    double? target;
+    if (itemTop < currentScroll) {
+      target = itemTop;
+    } else if (itemBottom > currentScroll + viewportHeight) {
+      target = itemBottom - viewportHeight;
+    }
+
+    if (target == null) return;
+    target = target.clamp(0.0, maxScroll);
+    if ((target - currentScroll).abs() < 0.5) return;
+
+    _scrollController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.easeOut,
+    );
   }
 
   // ── overlay builder ───────────────────────────────────────────────
   void _showOverlay() {
+    if (_overlayDismissedByUser) return;
     if (_overlayEntry != null) {
       _refreshOverlay();
       return;
@@ -550,7 +721,6 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
       color: Theme.of(context).colorScheme.outline,
     );
 
-    _shouldKeepOverlayOpen = true;
     final visibility = context.read<SettingsVisibleBloc>().state;
 
     _overlayEntry = OverlayEntry(
@@ -559,10 +729,10 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
         child: Stack(
           children: [
             Positioned.fill(
-              child: GestureDetector(
-                onTap: () => _closeOverlay(),
-                behavior: HitTestBehavior.opaque,
-                child: Container(color: Colors.black.withValues(alpha: .3)),
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: Colors.black.withValues(alpha: .3),
+                ),
               ),
             ),
             Positioned(
@@ -571,270 +741,321 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
               width: overlayWidth,
               height: overlayHeight,
               child: Center(
-                child: Container(
-                  width: panelWidth,
-                  height: panelHeight,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    borderRadius: BorderRadius.circular(5),
-                    border: Border.all(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: .5),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: .2),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.primary,
-                        width: 1,
-                      ),
-                      color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(6),
-                      boxShadow: [
-                        BoxShadow(
-                          blurRadius: 5,
-                          color: Theme.of(context).colorScheme.primary,
-                          spreadRadius: 2,
+                child: TapRegion(
+                  onTapOutside: (_) => _dismissOverlayByUser(),
+                  // ── FIX: intercept arrow keys inside the overlay so
+                  //    DefaultTextEditingShortcuts never fires
+                  //    (which is what triggers the VerticalCaretMovementRun
+                  //    'isValid' assertion on single-line fields). ────
+                  child: CallbackShortcuts(
+                    bindings: <ShortcutActivator, VoidCallback>{
+                      const SingleActivator(LogicalKeyboardKey.arrowDown):
+                          () => _navigateHighlight(1),
+                      const SingleActivator(LogicalKeyboardKey.arrowUp):
+                          () => _navigateHighlight(-1),
+                    },
+                    child: Container(
+                      width: panelWidth,
+                      height: panelHeight,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: .5),
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Flexible(
-                          flex: 5,
-                          child: Container(
-                            margin: const EdgeInsets.all(8),
-                            child: Column(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(3.0),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(Icons.clear),
-                                        padding: EdgeInsets.zero,
-                                        visualDensity: const VisualDensity(
-                                            horizontal: -3, vertical: -3),
-                                        isSelected: true,
-                                        onPressed: _closeOverlay,
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Wrap(
-                                        spacing: 4,
-                                        crossAxisAlignment:
-                                        WrapCrossAlignment.center,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: .2),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.primary,
+                            width: 1,
+                          ),
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(6),
+                          boxShadow: [
+                            BoxShadow(
+                              blurRadius: 5,
+                              color: Theme.of(context).colorScheme.primary,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(
+                              flex: 5,
+                              child: Container(
+                                margin: const EdgeInsets.all(8),
+                                child: Column(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(3.0),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                        MainAxisAlignment.start,
                                         children: [
-                                          const Icon(Icons.shopify_rounded,
-                                              size: 24),
-                                          Text(
-                                            tr.products.toUpperCase(),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium
-                                                ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              letterSpacing: .3,
-                                            ),
+                                          IconButton(
+                                            icon: const Icon(Icons.clear),
+                                            padding: EdgeInsets.zero,
+                                            visualDensity:
+                                            const VisualDensity(
+                                                horizontal: -3,
+                                                vertical: -3),
+                                            isSelected: true,
+                                            onPressed: _dismissOverlayByUser,
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Wrap(
+                                            spacing: 4,
+                                            crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                            children: [
+                                              const Icon(
+                                                  Icons.shopify_rounded,
+                                                  size: 24),
+                                              Text(
+                                                tr.products.toUpperCase(),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleMedium
+                                                    ?.copyWith(
+                                                  fontWeight:
+                                                  FontWeight.bold,
+                                                  letterSpacing: .3,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ],
                                       ),
-                                    ],
-                                  ),
-                                ),
-                                Padding(
-                                  padding:
-                                  const EdgeInsets.symmetric(vertical: 8.0),
-                                  child: ReusableSearchBar(
-                                    controller: _overlaySearchController,
-                                    autofocus: true,
-                                    onSubmitted: (_) {
-                                      if (_highlightedIndex >= 0 &&
-                                          _highlightedIndex <
-                                              _currentSuggestions.length) {
-                                        _handleItemSelection(
-                                            _currentSuggestions[
-                                            _highlightedIndex]);
-                                      } else if (_currentSuggestions
-                                          .isNotEmpty) {
-                                        _handleItemSelection(
-                                            _currentSuggestions.first);
-                                      }
-                                    },
-                                    onChanged: (String value) {},
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 6),
-                                  margin:
-                                  const EdgeInsets.symmetric(horizontal: 1),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .surfaceContainer,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(tr.productName,
-                                            style: titleStyle?.copyWith()),
-                                      ),
-                                      SizedBox(
-                                          width: 125,
-                                          child: Text(tr.storage,
-                                              style: titleStyle)),
-                                      SizedBox(
-                                          width: 65,
-                                          child: Text(tr.unit,
-                                              textAlign: TextAlign.center,
-                                              style: titleStyle)),
-                                      if (visibility.isWholeSale)
-                                        SizedBox(
-                                            width: 65,
-                                            child: Text(tr.qty,
-                                                textAlign: TextAlign.center,
-                                                style: titleStyle)),
-                                      if (visibility.isWholeSale)
-                                        SizedBox(
-                                            width: 65,
-                                            child: Text(tr.item,
-                                                textAlign: TextAlign.center,
-                                                style: titleStyle)),
-                                      SizedBox(
-                                          width: 120,
-                                          child: Text(tr.stockBalance,
-                                              textAlign: TextAlign.center,
-                                              style: titleStyle)),
-                                      SizedBox(
-                                          width: 90,
-                                          child: Text(tr.unitPrice,
-                                              textAlign: TextAlign.end,
-                                              style: titleStyle)),
-                                    ],
-                                  ),
-                                ),
-                                Expanded(
-                                  child: _isLoading
-                                      ? Center(
-                                      child: UniversalShimmer.dataList(
-                                          itemCount: 11,
-                                          numberOfColumns: 6))
-                                      : _currentSuggestions.isEmpty
-                                      ? _buildEmptyState(tr)
-                                      : ListView.builder(
-                                    controller: _scrollController,
-                                    padding: const EdgeInsets
-                                        .symmetric(vertical: 8),
-                                    itemCount:
-                                    _currentSuggestions.length,
-                                    itemBuilder: (context, index) {
-                                      final item =
-                                      _currentSuggestions[index];
-                                      final isHighlighted =
-                                          index == _highlightedIndex;
-                                      final isRTL =
-                                          Directionality.of(context) ==
-                                              TextDirection.rtl;
-
-                                      return Container(
-                                        padding: const EdgeInsets
-                                            .symmetric(
-                                            horizontal: 12,
-                                            vertical: 8),
-                                        decoration: BoxDecoration(
-                                          color: isHighlighted
-                                              ? Theme.of(context)
-                                              .colorScheme
-                                              .primary
-                                              .withValues(
-                                              alpha: .08)
-                                              : Colors.transparent,
-                                          border: Border(
-                                            bottom: BorderSide(
-                                              color: Theme.of(
-                                                  context)
-                                                  .colorScheme
-                                                  .outline
-                                                  .withValues(
-                                                  alpha: 0.2),
-                                              width: 0.5,
-                                            ),
-                                            left: isHighlighted &&
-                                                !isRTL
-                                                ? BorderSide(
-                                                color: Theme.of(
-                                                    context)
-                                                    .colorScheme
-                                                    .primary,
-                                                width: 3)
-                                                : BorderSide.none,
-                                            right: isHighlighted &&
-                                                isRTL
-                                                ? BorderSide(
-                                                color: Theme.of(
-                                                    context)
-                                                    .colorScheme
-                                                    .primary,
-                                                width: 3)
-                                                : BorderSide.none,
-                                          ),
-                                        ),
-                                        child: InkWell(
-                                          onTap: () =>
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 8.0),
+                                      child: FocusScope(
+                                        onFocusChange: (hasFocus) {
+                                          _overlaySearchHasFocus = hasFocus;
+                                          if (!hasFocus && mounted) {
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                              if (!mounted) return;
+                                              if (!_overlaySearchHasFocus &&
+                                                  !_effectiveFocusNode
+                                                      .hasFocus) {
+                                                _dismissOverlayByUser();
+                                              }
+                                            });
+                                          }
+                                        },
+                                        child: ReusableSearchBar(
+                                          controller: _overlaySearchController,
+                                          autofocus: true,
+                                          onSubmitted: (_) {
+                                            if (_highlightedIndex >= 0 &&
+                                                _highlightedIndex <
+                                                    _currentSuggestions
+                                                        .length) {
                                               _handleItemSelection(
-                                                  item),
-                                          onHover: (hovered) {
-                                            if (hovered && mounted) {
-                                              setState(() {
-                                                _highlightedIndex =
-                                                    index;
-                                                _currentHighlightedItem =
-                                                    item;
-                                              });
-                                              _refreshOverlay();
+                                                  _currentSuggestions[
+                                                  _highlightedIndex]);
+                                            } else if (_currentSuggestions
+                                                .isNotEmpty) {
+                                              _handleItemSelection(
+                                                  _currentSuggestions.first);
                                             }
                                           },
-                                          child: widget
-                                              .customListItemBuilder !=
-                                              null
-                                              ? widget
-                                              .customListItemBuilder!(
-                                              context, item)
-                                              : _buildDefaultListItem(
-                                              item),
+                                          onChanged: (String value) {},
                                         ),
-                                      );
-                                    },
-                                  ),
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 6),
+                                      margin: const EdgeInsets.symmetric(
+                                          horizontal: 1),
+                                      decoration: BoxDecoration(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .surfaceContainer,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(tr.productName,
+                                                style: titleStyle?.copyWith()),
+                                          ),
+                                          SizedBox(
+                                              width: 125,
+                                              child: Text(tr.storage,
+                                                  style: titleStyle)),
+                                          SizedBox(
+                                              width: 65,
+                                              child: Text(tr.unit,
+                                                  textAlign: TextAlign.center,
+                                                  style: titleStyle)),
+                                          if (visibility.isWholeSale)
+                                            SizedBox(
+                                                width: 65,
+                                                child: Text(tr.qty,
+                                                    textAlign:
+                                                    TextAlign.center,
+                                                    style: titleStyle)),
+                                          if (visibility.isWholeSale)
+                                            SizedBox(
+                                                width: 65,
+                                                child: Text(tr.item,
+                                                    textAlign:
+                                                    TextAlign.center,
+                                                    style: titleStyle)),
+                                          SizedBox(
+                                              width: 120,
+                                              child: Text(tr.stockBalance,
+                                                  textAlign: TextAlign.center,
+                                                  style: titleStyle)),
+                                          SizedBox(
+                                              width: 90,
+                                              child: Text(tr.unitPrice,
+                                                  textAlign: TextAlign.end,
+                                                  style: titleStyle)),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: _isLoading
+                                          ? Center(
+                                          child: UniversalShimmer.dataList(
+                                              itemCount: 11,
+                                              numberOfColumns: 6))
+                                          : _currentSuggestions.isEmpty
+                                          ? _buildEmptyState(tr)
+                                          : ListView.builder(
+                                        controller: _scrollController,
+                                        padding: const EdgeInsets
+                                            .symmetric(vertical: 8),
+                                        itemCount:
+                                        _currentSuggestions.length,
+                                        itemBuilder: (context, index) {
+                                          final item =
+                                          _currentSuggestions[index];
+                                          final isHighlighted =
+                                              index == _highlightedIndex;
+                                          final isRTL =
+                                              Directionality.of(context) ==
+                                                  TextDirection.rtl;
+
+                                          // Stable GlobalKey per
+                                          // index so we can read
+                                          // real render geometry
+                                          // in _scrollToHighlightedItem.
+                                          final itemKey = _itemKeys
+                                              .putIfAbsent(index,
+                                                  () => GlobalKey());
+
+                                          return KeyedSubtree(
+                                            key: itemKey,
+                                            child: Container(
+                                              padding: const EdgeInsets
+                                                  .symmetric(
+                                                  horizontal: 12,
+                                                  vertical: 8),
+                                              decoration: BoxDecoration(
+                                                color: isHighlighted
+                                                    ? Theme.of(context)
+                                                    .colorScheme
+                                                    .primary
+                                                    .withValues(
+                                                    alpha: .08)
+                                                    : Colors
+                                                    .transparent,
+                                                border: Border(
+                                                  bottom: BorderSide(
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .outline
+                                                        .withValues(
+                                                        alpha: 0.2),
+                                                    width: 0.5,
+                                                  ),
+                                                  left: isHighlighted &&
+                                                      !isRTL
+                                                      ? BorderSide(
+                                                      color: Theme.of(
+                                                          context)
+                                                          .colorScheme
+                                                          .primary,
+                                                      width: 3)
+                                                      : BorderSide.none,
+                                                  right: isHighlighted &&
+                                                      isRTL
+                                                      ? BorderSide(
+                                                      color: Theme.of(
+                                                          context)
+                                                          .colorScheme
+                                                          .primary,
+                                                      width: 3)
+                                                      : BorderSide.none,
+                                                ),
+                                              ),
+                                              child: InkWell(
+                                                onTap: () =>
+                                                    _handleItemSelection(
+                                                        item),
+                                                onHover: (hovered) {
+                                                  if (hovered && mounted) {
+                                                    setState(() {
+                                                      _highlightedIndex =
+                                                          index;
+                                                      _currentHighlightedItem =
+                                                          item;
+                                                    });
+                                                    _refreshOverlay();
+                                                  }
+                                                },
+                                                child: widget
+                                                    .customListItemBuilder !=
+                                                    null
+                                                    ? widget.customListItemBuilder!(
+                                                    context, item)
+                                                    : _buildDefaultListItem(
+                                                    item),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
+                            if (_currentHighlightedItem != null && !_isLoading)
+                              Container(
+                                width: 380,
+                                height: double.infinity,
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerLow,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: _buildProductDetailsPanel(),
+                              ),
+                          ],
                         ),
-                        if (_currentHighlightedItem != null && !_isLoading)
-                          Container(
-                            width: 380,
-                            height: double.infinity,
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surfaceContainerLow,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: _buildProductDetailsPanel(),
-                          ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -1093,7 +1314,8 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
       if (d.fifoCogsTotal != null)
         _buildDetailItem(Icons.calculate_outlined, tr.cogs,
             d.fifoCogsTotal.toAmount(decimal: 2),
-            currency: baseCurrency, isLast: true),
+            currency: baseCurrency,
+            isLast: true),
     ]);
   }
 
@@ -1229,7 +1451,8 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
               : Border(
               bottom: BorderSide(
                   width: 1,
-                  color: Theme.of(context).colorScheme.surfaceContainer))),
+                  color:
+                  Theme.of(context).colorScheme.surfaceContainer))),
       child: Row(
         children: [
           Container(
@@ -1344,10 +1567,9 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
     widget.onProductSelected?.call(item);
 
     if (!widget.viewOnly) {
-      _closeOverlay();
+      _closeOverlay(shouldResetFocus: false);
       widget.onSubmit?.call();
     }
-    // In routes-only mode: keep the panel open so the user can keep inspecting.
   }
 
   Widget? _buildSuffixIcon() {
@@ -1376,6 +1598,11 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
 
         _debounce?.cancel();
         _loadingTimeout?.cancel();
+        _barcodeTimer?.cancel();
+        _barcodePendingTimer?.cancel();
+        _barcodeBuffer.clear();
+        _isBarcodeInput = false;
+        _pendingBarcode = null;
 
         if (mounted) {
           setState(() {
@@ -1399,48 +1626,40 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
 
+    // Escape always closes the overlay if open.
     if (event.logicalKey == LogicalKeyboardKey.escape) {
-      if (_overlayEntry != null) _closeOverlay();
-      return KeyEventResult.handled;
-    }
-
-    if (_overlayEntry == null) {
-      if (event.logicalKey == LogicalKeyboardKey.enter) {
-        widget.onSubmit?.call();
+      if (_overlayEntry != null) {
+        _closeOverlay();
         return KeyEventResult.handled;
       }
       return KeyEventResult.ignored;
     }
 
-    if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-      if (_currentSuggestions.isNotEmpty && mounted) {
-        setState(() {
-          _highlightedIndex =
-              (_highlightedIndex + 1) % _currentSuggestions.length;
-          _currentHighlightedItem = _currentSuggestions[_highlightedIndex];
-        });
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _scrollToHighlightedItem();
-        });
-        _refreshOverlay();
+    // Overlay closed: block up/down arrows so EditableText never runs
+    // VerticalCaretMovementRun (which throws the 'isValid' assertion on
+    // single-line fields). Left/right arrows still move the caret.
+    if (_overlayEntry == null) {
+      if (event.logicalKey == LogicalKeyboardKey.enter) {
+        widget.onSubmit?.call();
+        return KeyEventResult.handled;
       }
+      if (event.logicalKey == LogicalKeyboardKey.arrowUp ||
+          event.logicalKey == LogicalKeyboardKey.arrowDown) {
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+
+    // Overlay is open (rare path — usually the overlay search bar has focus
+    // and CallbackShortcuts handles arrows; this branch handles the case
+    // where the main field still has focus).
+    if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+      _navigateHighlight(1);
       return KeyEventResult.handled;
     }
 
     if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-      if (_currentSuggestions.isNotEmpty && mounted) {
-        setState(() {
-          _highlightedIndex = (_highlightedIndex -
-              1 +
-              _currentSuggestions.length) %
-              _currentSuggestions.length;
-          _currentHighlightedItem = _currentSuggestions[_highlightedIndex];
-        });
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _scrollToHighlightedItem();
-        });
-        _refreshOverlay();
-      }
+      _navigateHighlight(-1);
       return KeyEventResult.handled;
     }
 
@@ -1470,14 +1689,35 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
 
     if (!mounted) return;
 
+    debugPrint('🔖 STATE $state pending=$_pendingBarcode '
+        'items=${items.length} loading=$isLoading');
+
+    T? autoSelectProduct;
+    if (!isLoading && _pendingBarcode != null) {
+      _barcodePendingTimer?.cancel();
+      if (widget.autoSelectSingleResult && items.length == 1) {
+        autoSelectProduct = items.first;
+      }
+      _pendingBarcode = null;
+      _isSearching = false;
+    }
+
     setState(() {
       if (_isSearching || _isInitializing) {
         _currentSuggestions = items;
+        _itemKeys.clear(); // fresh keys for the new list
       }
 
       _isLoading = isLoading;
 
       if (!isLoading) {
+        if (autoSelectProduct != null) {
+          _selectedItem = autoSelectProduct;
+          _currentHighlightedItem = autoSelectProduct;
+          _highlightedIndex = 0;
+          return;
+        }
+
         if (_isInitializing && items.isNotEmpty && !_initialLoadDone) {
           final product = items.first;
           final productName = widget.itemToString(product);
@@ -1521,6 +1761,18 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
           _currentHighlightedItem = items[0];
         }
 
+        if (_selectedItem == null && items.isNotEmpty) {
+          final currentName = widget.controller.text.trim().toLowerCase();
+          final textMatchIndex = items.indexWhere(
+                (item) =>
+            widget.itemToString(item).trim().toLowerCase() == currentName,
+          );
+          if (textMatchIndex >= 0) {
+            _highlightedIndex = textMatchIndex;
+            _currentHighlightedItem = items[textMatchIndex];
+          }
+        }
+
         if (_selectedItem != null && items.isNotEmpty) {
           final selectedIndex = items.indexWhere(
                 (item) =>
@@ -1537,6 +1789,12 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
       }
     });
 
+    if (autoSelectProduct != null) {
+      debugPrint('🔖 AUTO-SELECT: ${widget.itemToString(autoSelectProduct)}');
+      _handleItemSelection(autoSelectProduct);
+      return;
+    }
+
     if (!isLoading &&
         _currentSuggestions.isNotEmpty &&
         _highlightedIndex >= 0) {
@@ -1547,22 +1805,21 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
 
     _refreshOverlay();
 
-    if (widget.viewOnly) {
-      // Keep the overlay open; nothing to do on focus.
-      return;
-    }
+    if (widget.viewOnly) return;
 
     final hasText = widget.controller.text.isNotEmpty;
     if (_effectiveFocusNode.hasFocus &&
-        (hasText || isLoading || widget.openOverlayOnFocus)) {
+        (_isSearching ||
+            _pendingBarcode != null ||
+            isLoading ||
+            widget.openOverlayOnFocus) &&
+        hasText) {
       _showOverlay();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // View-only mode: contribute nothing to layout. Overlay is driven by
-    // controllerRef.open() / close().
     if (widget.viewOnly) {
       return widget.bloc != null
           ? BlocListener<B, S>(
@@ -1585,14 +1842,37 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
               link: _layerLink,
               child: Focus(
                 focusNode: _keyboardListenerFocusNode,
-                onKeyEvent: _handleKeyEvent,
+                onKeyEvent: (node, event) {
+                  _onBarcodeKeyEvent(event);
+                  return _handleKeyEvent(node, event);
+                },
                 child: TextFormField(
                   focusNode: _effectiveFocusNode,
                   enabled: widget.enabled,
                   key: _fieldKey,
                   controller: widget.controller,
+                  onTap: () {
+                    if (!_overlayDismissedByUser) return;
+                    _overlayDismissedByUser = false;
+                    final query = widget.controller.text.trim();
+                    if (query.isNotEmpty) {
+                      _firstFocus = false;
+                      _isSearching = true;
+                      _triggerSearch(query);
+                      _showOverlay();
+                    } else if (widget.openOverlayOnFocus) {
+                      _showOverlay();
+                    } else if (widget.showAllOnFocus &&
+                        widget.fetchAllFunction != null) {
+                      _isSearching = false;
+                      widget.fetchAllFunction!(widget.bloc!);
+                      _firstFocus = false;
+                      _showOverlay();
+                    }
+                  },
                   onChanged: (value) {
                     if (_isSyncingFromOverlay || _isSyncingFromHeader) return;
+                    _overlayDismissedByUser = false;
 
                     if (mounted) {
                       setState(() => _highlightedIndex = -1);
@@ -1618,7 +1898,30 @@ class _ProductSearchFieldState<T, B extends BlocBase<S>, S>
                     }
                     _triggerSearch(value);
                   },
-                  onFieldSubmitted: (_) {
+                  onFieldSubmitted: (submittedText) {
+                    debugPrint('🔖 SUBMIT "$submittedText" '
+                        'isBarcodeInput=$_isBarcodeInput '
+                        'bufLen=${_barcodeBuffer.length}');
+
+                    if (widget.enableBarcodeScan &&
+                        _isBarcodeInput &&
+                        _barcodeBuffer.isNotEmpty) {
+                      final barcode = String.fromCharCodes(_barcodeBuffer);
+                      _barcodeBuffer.clear();
+                      _barcodeTimer?.cancel();
+                      _isBarcodeInput = false;
+                      _processBarcode(barcode);
+                      return;
+                    }
+
+                    if (widget.enableBarcodeScan &&
+                        _pendingBarcode == null &&
+                        submittedText.trim().isNotEmpty &&
+                        _looksLikeBarcode(submittedText.trim())) {
+                      _processBarcode(submittedText.trim());
+                      return;
+                    }
+
                     if (_currentSuggestions.isEmpty) {
                       _closeOverlay();
                       widget.onSubmit?.call();

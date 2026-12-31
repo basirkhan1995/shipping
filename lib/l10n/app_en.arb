@@ -884,5 +884,8 @@
   "error": "Error",
   "failedToResetConnection": "Failed to reset connection.",
   "online": "Online",
-  "offline": "Offline"
+  "offline": "Offline",
+  "zaitoonHint": "Smart Management, Accurate Accounting, Total Control.",
+  "fromCurrency": "From - CCY",
+  "toCurrency": "To - CCY"
 }

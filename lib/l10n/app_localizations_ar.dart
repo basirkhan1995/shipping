@@ -2695,4 +2695,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get offline => 'آفلاین';
+
+  @override
+  String get zaitoonHint => 'هوښیار مدیریت، کره محاسبه، بشپړ کنټرول.';
+
+  @override
+  String get fromCurrency => 'از - ارز';
+
+  @override
+  String get toCurrency => 'به - ارز';
 }

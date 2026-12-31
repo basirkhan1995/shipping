@@ -551,8 +551,8 @@ class _BaseCompanyFormState extends State<_BaseCompanyForm>
             // Refresh AuthBloc so LoginData.company is up to date, exit edit
             // mode, and show exactly one toast.
             if (state is CompanyProfileSuccessState) {
-              context.read<AuthBloc>().add(RefreshProfileEvent(login.usrName!));
-
+             // context.read<AuthBloc>().add(RefreshProfileEvent(login.usrName!));
+              context.read<CompanyProfileBloc>().add(LoadCompanyProfileEvent());
               if (isUpdateMode) {
                 setState(() => isUpdateMode = false);
               }

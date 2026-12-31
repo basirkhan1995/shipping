@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shipping/Features/Other/global_shortcut.dart';
 import 'package:shipping/Features/PrintSettings/bloc/Language/print_language_cubit.dart';
 import 'package:shipping/Routes/Auth/bloc/auth_bloc.dart';
@@ -92,9 +93,48 @@ import 'Themes/Ui/theme.dart';
 import 'l10n/Bloc/localizations_bloc.dart';
 import 'l10n/app_localizations.dart';
 
-void main() async{
+// void main() async{
+//   WidgetsFlutterBinding.ensureInitialized();
+//   await PrintServices.initializeFonts();
+//   runApp(const MyApp());
+// }
+
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await PrintServices.initializeFonts();
+
+  final api = ApiServices();
+
+  // Initialize Dio first.
+  api.init();
+
+  final prefs = await SharedPreferences.getInstance();
+
+  // Determine whether this computer hosts the local API.
+  final isServer = await api.isServerDevice();
+
+  await prefs.setBool('is_server_device', isServer);
+
+  if (isServer) {
+    // Server computer always uses its own local API.
+    await api.setServerIP('localhost');
+    debugPrint('Running as SERVER device.');
+  } else {
+    // Client: restore the configured server address.
+    final savedIP = prefs.getString('server_ip');
+    final savedPort = prefs.getString('server_port') ?? '80';
+
+    if (savedIP != null && savedIP.isNotEmpty) {
+      await api.setServerIP(savedIP, port: savedPort);
+
+      debugPrint('Restored server: $savedIP:$savedPort');
+    } else {
+      debugPrint('No server configured. Waiting for connection setup.');
+    }
+  }
+
   runApp(const MyApp());
 }
 

@@ -217,7 +217,7 @@ class Transaction {
     credit: json["credit"]?.toString(),
     currency: json["currency"],
     reference: json["reference"],
-    creditAccountName: json["credit_account_name"],
+    creditAccountName: json["credit_account_name"].toString(),
     creditAccountNumber: json["credit_account_number"],
     transactionType: json["transaction_type"],
     status: json["status"],
@@ -233,8 +233,8 @@ class Transaction {
     "credit": credit,
     "currency": currency,
     "reference": reference,
-    "contra_account_name": creditAccountName,        // ← fixed
-    "contra_account_number": creditAccountNumber,    // ← fixed
+    "contra_account_name": creditAccountName,
+    "contra_account_number": creditAccountNumber,
     "transaction_type": transactionType,
     "status": status,
     "running_balance": runningBalance,

@@ -30,6 +30,7 @@ abstract class PrintServices {
     ]);
   }
 
+
   static Future<void> initializeTranslations() async {
     if (_printTranslations != null) return;
     _translationsLoadFuture ??= _loadTranslationsInternal();
@@ -288,8 +289,8 @@ abstract class PrintServices {
                       children: [
                         if (logoImage != null && showLogo)
                           pw.Container(
-                            width: 50,
-                            height: 50,
+                            width: 80,
+                            height: 80,
                             child: pw.Image(logoImage, fit: pw.BoxFit.contain),
                           ),
                         zText(

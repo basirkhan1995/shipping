@@ -84,7 +84,7 @@ class ImageHelper {
       );
     } else {
       mainImage = _safeNetworkImage(
-        url: "${ApiServices.imageUrl}$imageName",
+        url: ApiServices().getImageUrl(imageName),
         fit: fit,
         size: size,
         errorColor: errorColor,
@@ -240,7 +240,7 @@ class ImageHelper {
         width: double.infinity,
         height: double.infinity,
         child: _safeNetworkImage(
-          url: "${ApiServices.imageUrl}$imageName",
+          url: ApiServices().getImageUrl(imageName),
           fit: BoxFit.contain,
           size: 200,
           errorColor: Colors.grey[900]!,

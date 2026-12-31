@@ -2696,4 +2696,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get offline => 'آفلاین';
+
+  @override
+  String get zaitoonHint => 'مدیریت هوشمند، حسابداری دقیق، کنترل کامل.';
+
+  @override
+  String get fromCurrency => 'از - ارز';
+
+  @override
+  String get toCurrency => 'به - ارز';
 }

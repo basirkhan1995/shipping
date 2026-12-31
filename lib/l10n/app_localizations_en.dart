@@ -2706,4 +2706,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offline => 'Offline';
+
+  @override
+  String get zaitoonHint =>
+      'Smart Management, Accurate Accounting, Total Control.';
+
+  @override
+  String get fromCurrency => 'From - CCY';
+
+  @override
+  String get toCurrency => 'To - CCY';
 }

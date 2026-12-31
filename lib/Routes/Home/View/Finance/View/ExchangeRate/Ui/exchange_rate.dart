@@ -497,9 +497,9 @@ class _RateRow extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 50,
+                width: 100,
                 child: Text(
-                  (rate.crExchange ?? '').toExchangeRate(),
+                  (rate.crExchange ?? '').toAmount(),
                   textAlign:
                   locale == 'en' ? TextAlign.right : TextAlign.left,
                   overflow: TextOverflow.ellipsis,

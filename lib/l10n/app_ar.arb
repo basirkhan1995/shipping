@@ -884,5 +884,8 @@
   "error": "خطا",
   "failedToResetConnection": "د اړیکې بیا تنظیمول ناکام شول.",
   "online": "آنلاین",
-  "offline": "آفلاین"
+  "offline": "آفلاین",
+  "zaitoonHint": "هوښیار مدیریت، کره محاسبه، بشپړ کنټرول.",
+  "fromCurrency": "از - ارز",
+  "toCurrency": "به - ارز"
 }

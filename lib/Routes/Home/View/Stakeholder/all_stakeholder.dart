@@ -11,7 +11,7 @@ import '../../../../Features/Widgets/search_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'bloc/stakeholder_bloc.dart';
 import 'features/entity_card.dart';
-import 'View/Security/security_prompt.dart';        // ← NEW
+import 'View/Security/security_prompt.dart';
 import 'model/stk_model.dart';
 
 class StakeholderView extends StatelessWidget {

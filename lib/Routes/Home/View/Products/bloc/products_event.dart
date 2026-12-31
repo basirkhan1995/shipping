@@ -31,15 +31,17 @@ class LoadProductsStockEvent extends ProductsEvent {
   final int? proId;
   final int? noStock;
   final String? input;
+  final String? proCode;
 
   const LoadProductsStockEvent({
     this.proId,
     this.noStock,
     this.input,
+    this.proCode,
   });
 
   @override
-  List<Object?> get props => [proId, noStock, input];
+  List<Object?> get props => [proId, noStock, input, proCode];
 }
 
 // ---------------------------------------------------------

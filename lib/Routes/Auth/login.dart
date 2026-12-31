@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shipping/Routes/Auth/bloc/auth_bloc.dart';
+import 'package:shipping/Routes/Auth/server_dialog.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 import '../../../../Features/Widgets/ztextfield.dart';
 import '../../../../Themes/Ui/theme_selector.dart';
 import '../../../../l10n/locale_selector.dart';
+import '../../Features/Other/form_dialog.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -151,7 +153,7 @@ class _LoginViewState extends State<LoginView> {
                 children: [
                   // Left: image panel
                   if (!isNarrow)
-                    Expanded(
+                  Expanded(
                       flex: 5,
                       child: Container(
                         decoration: BoxDecoration(
@@ -170,11 +172,10 @@ class _LoginViewState extends State<LoginView> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              SizedBox(
-                                width: 420,
-                                height: 420,
+                              Expanded(
+                                flex: 3,
                                 child: Image.asset(
-                                  'assets/images/shipping.png',
+                                  'assets/images/bg.png',
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, _, _) => Icon(
                                     Icons.local_shipping_outlined,
@@ -184,25 +185,31 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ),
                               const SizedBox(height: 24),
-                              Text(
-                                tr.shippingManagement.toUpperCase(),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: scheme.onSurface,
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      tr.zaitoonTitle.toUpperCase(),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineSmall
+                                          ?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: scheme.onSurface,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      tr.zaitoonHint,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                tr.shipping_subtitle,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
+                              )
                             ],
                           ),
                         ),
@@ -382,6 +389,31 @@ class _LoginViewState extends State<LoginView> {
                                   ],
                                 ),
 
+                                const SizedBox(height: 8),
+
+                                Align(
+                                  alignment: Alignment.center,
+                                  child: TextButton(
+                                    onPressed: () async {
+                                      final result = await showDialog(
+                                        context: context,
+                                        builder: (context) => ZFormDialog(
+                                          padding: EdgeInsets.all(15),
+                                          onAction: null,
+                                          icon: Icons.wifi,
+                                          title: tr.settings,
+                                          isActionTrue: false,
+                                          child: ServerConnectDialog(),
+                                        ),
+                                      );
+
+                                      if (result == true) {
+                                        setState(() {});
+                                      }
+                                    },
+                                    child: Text(tr.connectToServer),
+                                  ),
+                                ),
                                 const SizedBox(height: 8),
 
                                 // Small copyright line

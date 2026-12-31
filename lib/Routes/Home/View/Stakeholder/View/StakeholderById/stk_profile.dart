@@ -178,12 +178,17 @@ class _StakeholderByIdDesktopState extends State<_StakeholderByIdDesktop> {
     return combined.isEmpty ? '—' : combined;
   }
 
+  /// Reloads the *currently displayed* stakeholder from the server.
+  ///
+  /// Uses [RefreshStakeholderByIdEvent] instead of
+  /// [LoadStakeholderByIdEvent] so the UI keeps the current profile on
+  /// screen while the network call runs — no shimmer flash.
   void _reloadProfile() {
-    if (_stkId != null) {
-      context.read<StakeholderByIdBloc>().add(
-        LoadStakeholderByIdEvent(stkId: _stkId!),
-      );
-    }
+    final id = _stkId;
+    if (id == null) return;
+    context.read<StakeholderByIdBloc>().add(
+      RefreshStakeholderByIdEvent(stkId: id),
+    );
   }
 
   void _showError(String title, Object? error) {
@@ -285,6 +290,13 @@ class _StakeholderByIdDesktopState extends State<_StakeholderByIdDesktop> {
     }
   }
 
+  /// Opens the edit dialog and dispatches the update.
+  ///
+  /// We intentionally do **not** call [_reloadProfile] here. The
+  /// [BlocListener<StakeholderBloc>] below waits for
+  /// [UpdateStakeholderSuccessState] and only then calls [_reloadProfile],
+  /// so the by-id fetch happens *after* the PUT has committed and we
+  /// never show a stale record.
   Future<void> _onEditProfile(StakeholdersModel data) async {
     if (data.perId == null) {
       _showError('Edit profile', 'perId is null');
@@ -297,7 +309,6 @@ class _StakeholderByIdDesktopState extends State<_StakeholderByIdDesktop> {
       );
       if (updated == null || !mounted) return;
       context.read<StakeholderBloc>().add(UpdateStakeholderEvent(updated));
-      _reloadProfile();
     } catch (e) {
       _showError('Edit profile', e);
     }
@@ -316,6 +327,7 @@ class _StakeholderByIdDesktopState extends State<_StakeholderByIdDesktop> {
       if (!mounted) return;
       _listNeedsRefresh = true;
       context.read<StkAccountsBloc>().add(LoadStkAccountsEvent(perId: _stkId!));
+      _reloadProfile();
     } catch (e) {
       _showError('Add account', e);
     }
@@ -333,6 +345,8 @@ class _StakeholderByIdDesktopState extends State<_StakeholderByIdDesktop> {
       );
       if (!mounted) return;
       _listNeedsRefresh = true;
+      context.read<StkAccountsBloc>().add(LoadStkAccountsEvent(perId: _stkId!));
+      _reloadProfile();
     } catch (e) {
       _showError('Edit account', e);
     }
@@ -444,6 +458,10 @@ class _StakeholderByIdDesktopState extends State<_StakeholderByIdDesktop> {
           ],
         ),
         body: BlocListener<StakeholderBloc, StakeholderState>(
+          // Update success / failure drives the profile refresh. Once
+          // `StakeholderBloc._onUpdateStakeholder` is fixed to emit
+          // `UpdateStakeholderSuccessState` (not AddStakeholderSuccessState),
+          // this listener fires right after the PUT commits.
           listenWhen: (p, c) =>
           c is UpdateStakeholderSuccessState ||
               c is UpdateStakeholderFailureState,
@@ -1204,14 +1222,12 @@ class _RecentTxnRow extends StatelessWidget {
   });
 
   bool get _isDebitIn => tx.drCr == 'Dr';
-  Color get _amountColor => _isDebitIn ? const Color(0xFF16A34A) : color.error;
-  IconData get _arrowIcon =>
-      _isDebitIn ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
+  Color get _amountColor => _isDebitIn ? color.error : const Color(0xFF16A34A);
 
   String get _signedAmount {
     final body = fmtMoney(tx.amount, ccy: tx.currency);
     if (masked) return body;
-    final sign = _isDebitIn ? '+' : '−';
+    final sign = _isDebitIn ? '-' : '+';
     return '$sign$body';
   }
 
@@ -1232,35 +1248,18 @@ class _RecentTxnRow extends StatelessWidget {
             child: _DateCell(tx: tx),
           ),
           const SizedBox(width: 12),
+          SizedBox(
+              width: 80,
+              child: Text(tx.type??"")),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  tx.reference ?? '—',
-                  style: textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                    fontFamily: 'monospace',
-                    color: color.onSurface,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if ((tx.narration ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    tx.narration!,
-                    style: textTheme.labelSmall?.copyWith(
-                      fontSize: 10,
-                      color: color.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ],
+            child:   Text(
+              tx.narration??"",
+              style: textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                color: color.onSurfaceVariant,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 12),
@@ -1297,25 +1296,16 @@ class _RecentTxnRow extends StatelessWidget {
           const SizedBox(width: 12),
           SizedBox(
             width: wAmount,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Icon(_arrowIcon, size: 14, color: _amountColor),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    _signedAmount,
-                    textAlign: TextAlign.end,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: _amountColor,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            child: Text(
+              _signedAmount,
+              textAlign: TextAlign.end,
+              style: textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: _amountColor,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 12),
@@ -1822,16 +1812,16 @@ class _BalancePositionBadge extends StatelessWidget {
   (String, Color, Color) _resolve(double balance, {AppLocalizations? tr}) {
     if (balance < 0) {
       return (
-      tr!.debitor.toUpperCase(),
-      const Color(0xFFEF4444).withValues(alpha: .18),
-      const Color(0xFFFECACA),
+      tr!.creditor.toUpperCase(),
+      const Color(0xFF22C55E).withValues(alpha: .18),
+      const Color(0xFFBBF7D0),
       );
     }
     if (balance > 0) {
       return (
-      tr!.creditor.toUpperCase(),
-      const Color(0xFF22C55E).withValues(alpha: .18),
-      const Color(0xFFBBF7D0),
+      tr!.debitor.toUpperCase(),
+      const Color(0xFFEF4444).withValues(alpha: .18),
+      const Color(0xFFFECACA),
       );
     }
     return (

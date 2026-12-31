@@ -900,6 +900,7 @@ class SaleInvoiceBloc extends Bloc<SaleInvoiceEvent, SaleInvoiceState> {
       );
 
       final message = response['msg']?.toString() ?? 'No response message';
+      final error = response['error']?.toString() ?? 'No response message';
       final sp = response['specific']?.toString() ?? '';
 
       if (message.toLowerCase().contains('success') || message.toLowerCase().contains('authorized')) {
@@ -913,12 +914,12 @@ class SaleInvoiceBloc extends Bloc<SaleInvoiceEvent, SaleInvoiceState> {
       } else if (message.toLowerCase().contains('not enough')) {
         String errorMessage = '${tr.notEnoughMsg} $sp';
         emit(SaleInvoiceError(errorMessage));
-        emit(savedState);
+       emit(savedState);
         event.completer.complete('');
       } else {
         String errorMessage;
         final msgLower = message.toLowerCase();
-        if (msgLower.contains('over limit')) {
+        if (msgLower.contains('over limit') || error.contains('Account over limit')) {
           errorMessage = tr.overLimitMessage;
         } else if (msgLower.contains('block')) {
           errorMessage = tr.accountBlockedMessage;
@@ -972,7 +973,7 @@ class SaleInvoiceBloc extends Bloc<SaleInvoiceEvent, SaleInvoiceState> {
 
     if (current.paymentMode == PaymentMode.mixed && current.customerAccount == null) {
       emit(SaleInvoiceError(tr.selectCreditAccountMsg));
-      emit(savedState);
+      //emit(savedState);
       event.completer.complete('');
       return;
     }
