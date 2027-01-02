@@ -13,6 +13,7 @@ import '../../Features/Widgets/generic_menu.dart';
 import '../../l10n/app_localizations.dart';
 import '../Auth/bloc/auth_bloc.dart';
 import '../Auth/features/com_logo.dart';
+import '../Auth/model/user_model.dart';
 import 'View/Dashboard/dashboard.dart';
 import 'View/Finance/finance.dart';
 import 'View/Report/report.dart';
@@ -77,31 +78,43 @@ class _DesktopView extends StatelessWidget {
 
     final currentTab = context.select((MenuBloc bloc) => bloc.state.tabs);
     final visibility = context.watch<SettingsVisibleBloc>().state;
+
+    final state = context.watch<AuthBloc>().state;
+
+    if (state is! AuthenticatedState) {
+      return const SizedBox();
+    }
+    final login = state.loginData;
     final menuItems = [
-      MenuDefinition(
+      if (login.hasPermission(1) ?? false)
+        MenuDefinition(
         value: MenuName.dashboard,
         label: AppLocalizations.of(context)!.dashboard,
         screen: const DashboardView(),
         icon: Icons.add_home_outlined,
       ),
+      if (login.hasPermission(11) ?? false)
       MenuDefinition(
         value: MenuName.finance,
         label: AppLocalizations.of(context)!.finance,
         screen: const FinanceView(),
         icon: Icons.monetization_on_rounded,
       ),
+      if (login.hasPermission(37) ?? false)
       MenuDefinition(
         value: MenuName.hr,
         label: AppLocalizations.of(context)!.hr,
         screen: const HrTabView(),
         icon: Icons.person,
       ),
+      if (login.hasPermission(18) ?? false)
       MenuDefinition(
         value: MenuName.transactions,
         label: AppLocalizations.of(context)!.transactions,
         screen: const TransactionsView(),
         icon: Icons.line_axis_rounded,
       ),
+      if (login.hasPermission(32) ?? false)
       MenuDefinition(
         value: MenuName.stakeholders,
         label: AppLocalizations.of(context)!.stakeholders,
@@ -109,12 +122,14 @@ class _DesktopView extends StatelessWidget {
         icon: Icons.people,
       ),
       if(visibility.orders)...[
+        if (login.hasPermission(69) ?? false)
         MenuDefinition(
           value: MenuName.stock,
           label: AppLocalizations.of(context)!.stock,
           screen: const OrdersView(),
           icon: Icons.add_shopping_cart_rounded,
         ),
+        if (login.hasPermission(80) ?? false)
         MenuDefinition(
           value: MenuName.products,
           label: AppLocalizations.of(context)!.products,
@@ -123,7 +138,7 @@ class _DesktopView extends StatelessWidget {
         ),
       ],
 
-    if(visibility.shipping)
+    if(visibility.shipping || (login.hasPermission(49) ?? false))
       MenuDefinition(
         value: MenuName.shipment,
         label: AppLocalizations.of(context)!.transport,
@@ -137,12 +152,14 @@ class _DesktopView extends StatelessWidget {
         screen: const TransferView(),
         icon: Icons.attach_money_rounded,
       ),
+      if(login.hasPermission(84) ?? false)
       MenuDefinition(
         value: MenuName.settings,
         label: AppLocalizations.of(context)!.settings,
         screen: const SettingsView(),
         icon: Icons.settings_outlined,
       ),
+      if(login.hasPermission(108) ?? false)
       MenuDefinition(
         value: MenuName.report,
         label: AppLocalizations.of(context)!.report,

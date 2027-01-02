@@ -5349,6 +5349,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To - CCY'**
   String get toCurrency;
+
+  /// No description provided for @newIndividual.
+  ///
+  /// In en, this message translates to:
+  /// **'New Individual'**
+  String get newIndividual;
+
+  /// No description provided for @projects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get projects;
+
+  /// No description provided for @newProject.
+  ///
+  /// In en, this message translates to:
+  /// **'New Project'**
+  String get newProject;
+
+  /// No description provided for @modifyProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify Project'**
+  String get modifyProject;
+
+  /// No description provided for @projectServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Project Services'**
+  String get projectServices;
+
+  /// No description provided for @projectPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Project Payments'**
+  String get projectPayments;
+
+  /// No description provided for @allProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All Projects'**
+  String get allProjects;
+
+  /// No description provided for @projectServicesReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Project Services Reports'**
+  String get projectServicesReports;
+
+  /// No description provided for @cashFlowWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Flow'**
+  String get cashFlowWidget;
+
+  /// No description provided for @incomeExpenseFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Income Expense Flow'**
+  String get incomeExpenseFlow;
+
+  /// No description provided for @totalPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Purchased'**
+  String get totalPurchased;
+
+  /// No description provided for @exchangeRatesWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Rates Widget'**
+  String get exchangeRatesWidget;
+
+  /// No description provided for @backupWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Widget'**
+  String get backupWidget;
+
+  /// No description provided for @cashReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Receipt'**
+  String get cashReceipt;
+
+  /// No description provided for @authorization.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorization'**
+  String get authorization;
+
+  /// No description provided for @editTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Transaction'**
+  String get editTransaction;
+
+  /// No description provided for @deleteTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Transaction'**
+  String get deleteTransaction;
+
+  /// No description provided for @unAuthorization.
+  ///
+  /// In en, this message translates to:
+  /// **'UnAuthorization'**
+  String get unAuthorization;
+
+  /// No description provided for @reprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reprint'**
+  String get reprint;
+
+  /// No description provided for @newStakeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'New Stakeholder'**
+  String get newStakeholder;
+
+  /// No description provided for @deleteStakeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Stakeholder'**
+  String get deleteStakeholder;
+
+  /// No description provided for @lockStakeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Stakeholder'**
+  String get lockStakeholder;
+
+  /// No description provided for @newEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'New Employee'**
+  String get newEmployee;
+
+  /// No description provided for @deleteEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Employee'**
+  String get deleteEmployee;
+
+  /// No description provided for @newUser.
+  ///
+  /// In en, this message translates to:
+  /// **'New User'**
+  String get newUser;
+
+  /// No description provided for @deleteUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete User'**
+  String get deleteUser;
+
+  /// No description provided for @managePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Permissions'**
+  String get managePermissions;
+
+  /// No description provided for @addAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Attendance'**
+  String get addAttendance;
+
+  /// No description provided for @newShipping.
+  ///
+  /// In en, this message translates to:
+  /// **'New Shipping'**
+  String get newShipping;
+
+  /// No description provided for @editShipping.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Shipping'**
+  String get editShipping;
+
+  /// No description provided for @deleteShipping.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Shipping'**
+  String get deleteShipping;
+
+  /// No description provided for @closeShipping.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Shipping'**
+  String get closeShipping;
+
+  /// No description provided for @shippingDetailsView.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Details View'**
+  String get shippingDetailsView;
+
+  /// No description provided for @newItem.
+  ///
+  /// In en, this message translates to:
+  /// **'New Item'**
+  String get newItem;
+
+  /// No description provided for @shippingWinLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Win Loss'**
+  String get shippingWinLoss;
+
+  /// No description provided for @shippingExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Expenses'**
+  String get shippingExpenses;
+
+  /// No description provided for @newExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'New Expense'**
+  String get newExpense;
+
+  /// No description provided for @editExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Expense'**
+  String get editExpense;
+
+  /// No description provided for @deleteExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Expense'**
+  String get deleteExpense;
+
+  /// No description provided for @newReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'New Receipt'**
+  String get newReceipt;
+
+  /// No description provided for @editReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Receipt'**
+  String get editReceipt;
+
+  /// No description provided for @deleteReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Receipt'**
+  String get deleteReceipt;
+
+  /// No description provided for @editSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Sale'**
+  String get editSale;
+
+  /// No description provided for @deleteSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Sale'**
+  String get deleteSale;
+
+  /// No description provided for @invoiceBenefit.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice Benefit'**
+  String get invoiceBenefit;
+
+  /// No description provided for @editPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Purchase'**
+  String get editPurchase;
+
+  /// No description provided for @deletePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Purchase'**
+  String get deletePurchase;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Product'**
+  String get editProduct;
+
+  /// No description provided for @deleteProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Product'**
+  String get deleteProduct;
+
+  /// No description provided for @companySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Company Settings'**
+  String get companySettings;
+
+  /// No description provided for @newBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'New Branch'**
+  String get newBranch;
+
+  /// No description provided for @editBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Branch'**
+  String get editBranch;
+
+  /// No description provided for @newStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'New Storage'**
+  String get newStorage;
+
+  /// No description provided for @editStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Storage'**
+  String get editStorage;
+
+  /// No description provided for @deleteStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Storage'**
+  String get deleteStorage;
+
+  /// No description provided for @newCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New Category'**
+  String get newCategory;
+
+  /// No description provided for @editCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Category'**
+  String get editCategory;
+
+  /// No description provided for @deleteCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Category'**
+  String get deleteCategory;
+
+  /// No description provided for @createBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Backup'**
+  String get createBackup;
+
+  /// No description provided for @cashBalanceBranchWise.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Balance Branch Wise'**
+  String get cashBalanceBranchWise;
+
+  /// No description provided for @exchangeRateHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Rate History'**
+  String get exchangeRateHistory;
+
+  /// No description provided for @productMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Movements'**
+  String get productMovements;
+
+  /// No description provided for @attendanceReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance Report'**
+  String get attendanceReport;
+
+  /// No description provided for @shippingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Report'**
+  String get shippingReport;
+
+  /// No description provided for @shippingInventoryItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Inventory Items'**
+  String get shippingInventoryItems;
+
+  /// No description provided for @shippingInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Invoices'**
+  String get shippingInvoices;
+
+  /// No description provided for @shippingItemsReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Items Report'**
+  String get shippingItemsReport;
+
+  /// No description provided for @changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get changed;
 }
 
 class _AppLocalizationsDelegate

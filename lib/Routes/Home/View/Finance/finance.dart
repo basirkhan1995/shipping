@@ -38,13 +38,13 @@ class _Desktop extends StatelessWidget {
       body: BlocBuilder<FinanceTabBloc, FinanceTabState>(
         builder: (context, state) {
           final tabs = <ZTabItem<FinanceTabName>>[
-           if (login.hasPermission(11) ?? false)
+           if (login.hasPermission(12) ?? false)
               ZTabItem(
                 value: FinanceTabName.currencies,
                 label: AppLocalizations.of(context)!.currencyTitle,
                 screen: const CurrenciesView(),
               ),
-
+            if (login.hasPermission(13) ?? false)
             ZTabItem(
               value: FinanceTabName.exchangeRate,
               label: AppLocalizations.of(context)!.fxRate,
@@ -153,14 +153,14 @@ class _Mobile extends StatelessWidget {
         child: BlocBuilder<FinanceTabBloc, FinanceTabState>(
           builder: (context, state) {
             final tabs = <ZTabItem<FinanceTabName>>[
-              if (login.hasPermission(11) ?? false)
+              if (login.hasPermission(12) ?? false)
                 ZTabItem(
                   value: FinanceTabName.currencies,
                   label:  AppLocalizations.of(context)!.currencyTitle,
                   screen: const CurrenciesView(),
                 ),
 
-              if (login.hasPermission(11) ?? false)
+              if (login.hasPermission(13) ?? false)
               ZTabItem(
                 value: FinanceTabName.exchangeRate,
                 label:  AppLocalizations.of(context)!.fxRate,

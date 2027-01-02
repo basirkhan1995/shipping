@@ -2716,4 +2716,208 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toCurrency => 'To - CCY';
+
+  @override
+  String get newIndividual => 'New Individual';
+
+  @override
+  String get projects => 'Projects';
+
+  @override
+  String get newProject => 'New Project';
+
+  @override
+  String get modifyProject => 'Modify Project';
+
+  @override
+  String get projectServices => 'Project Services';
+
+  @override
+  String get projectPayments => 'Project Payments';
+
+  @override
+  String get allProjects => 'All Projects';
+
+  @override
+  String get projectServicesReports => 'Project Services Reports';
+
+  @override
+  String get cashFlowWidget => 'Cash Flow';
+
+  @override
+  String get incomeExpenseFlow => 'Income Expense Flow';
+
+  @override
+  String get totalPurchased => 'Total Purchased';
+
+  @override
+  String get exchangeRatesWidget => 'Exchange Rates Widget';
+
+  @override
+  String get backupWidget => 'Backup Widget';
+
+  @override
+  String get cashReceipt => 'Cash Receipt';
+
+  @override
+  String get authorization => 'Authorization';
+
+  @override
+  String get editTransaction => 'Edit Transaction';
+
+  @override
+  String get deleteTransaction => 'Delete Transaction';
+
+  @override
+  String get unAuthorization => 'UnAuthorization';
+
+  @override
+  String get reprint => 'Reprint';
+
+  @override
+  String get newStakeholder => 'New Stakeholder';
+
+  @override
+  String get deleteStakeholder => 'Delete Stakeholder';
+
+  @override
+  String get lockStakeholder => 'Lock Stakeholder';
+
+  @override
+  String get newEmployee => 'New Employee';
+
+  @override
+  String get deleteEmployee => 'Delete Employee';
+
+  @override
+  String get newUser => 'New User';
+
+  @override
+  String get deleteUser => 'Delete User';
+
+  @override
+  String get managePermissions => 'Manage Permissions';
+
+  @override
+  String get addAttendance => 'Add Attendance';
+
+  @override
+  String get newShipping => 'New Shipping';
+
+  @override
+  String get editShipping => 'Edit Shipping';
+
+  @override
+  String get deleteShipping => 'Delete Shipping';
+
+  @override
+  String get closeShipping => 'Close Shipping';
+
+  @override
+  String get shippingDetailsView => 'Shipping Details View';
+
+  @override
+  String get newItem => 'New Item';
+
+  @override
+  String get shippingWinLoss => 'Shipping Win Loss';
+
+  @override
+  String get shippingExpenses => 'Shipping Expenses';
+
+  @override
+  String get newExpense => 'New Expense';
+
+  @override
+  String get editExpense => 'Edit Expense';
+
+  @override
+  String get deleteExpense => 'Delete Expense';
+
+  @override
+  String get newReceipt => 'New Receipt';
+
+  @override
+  String get editReceipt => 'Edit Receipt';
+
+  @override
+  String get deleteReceipt => 'Delete Receipt';
+
+  @override
+  String get editSale => 'Edit Sale';
+
+  @override
+  String get deleteSale => 'Delete Sale';
+
+  @override
+  String get invoiceBenefit => 'Invoice Benefit';
+
+  @override
+  String get editPurchase => 'Edit Purchase';
+
+  @override
+  String get deletePurchase => 'Delete Purchase';
+
+  @override
+  String get editProduct => 'Edit Product';
+
+  @override
+  String get deleteProduct => 'Delete Product';
+
+  @override
+  String get companySettings => 'Company Settings';
+
+  @override
+  String get newBranch => 'New Branch';
+
+  @override
+  String get editBranch => 'Edit Branch';
+
+  @override
+  String get newStorage => 'New Storage';
+
+  @override
+  String get editStorage => 'Edit Storage';
+
+  @override
+  String get deleteStorage => 'Delete Storage';
+
+  @override
+  String get newCategory => 'New Category';
+
+  @override
+  String get editCategory => 'Edit Category';
+
+  @override
+  String get deleteCategory => 'Delete Category';
+
+  @override
+  String get createBackup => 'Create Backup';
+
+  @override
+  String get cashBalanceBranchWise => 'Cash Balance Branch Wise';
+
+  @override
+  String get exchangeRateHistory => 'Exchange Rate History';
+
+  @override
+  String get productMovements => 'Product Movements';
+
+  @override
+  String get attendanceReport => 'Attendance Report';
+
+  @override
+  String get shippingReport => 'Shipping Report';
+
+  @override
+  String get shippingInventoryItems => 'Shipping Inventory Items';
+
+  @override
+  String get shippingInvoices => 'Shipping Invoices';
+
+  @override
+  String get shippingItemsReport => 'Shipping Items Report';
+
+  @override
+  String get changed => 'Changed';
 }

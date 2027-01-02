@@ -11,6 +11,7 @@ import 'package:shipping/Routes/Home/View/Settings/View/General/bloc/general_tab
 import 'package:shipping/Routes/Home/View/Settings/bloc/settings_tab_bloc.dart';
 import 'package:shipping/l10n/app_localizations.dart';
 import '../../../../Features/Other/responsive_widget.dart';
+import '../../../Auth/model/user_model.dart';
 import '../../bloc/menu_bloc.dart';
 import '../Finance/View/ExchangeRate/Ui/exchange_rate.dart';
 import '../Settings/Visibility/bloc/settings_visible_bloc.dart';
@@ -72,6 +73,12 @@ class _StatsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final tr = AppLocalizations.of(context)!;
     final visibility = context.watch<SettingsVisibleBloc>().state;
+    final state = context.watch<AuthBloc>().state;
+
+    if (state is! AuthenticatedState) {
+      return const SizedBox();
+    }
+    final login = state.loginData;
     return BlocBuilder<DashboardStatsBloc, DashboardStatsState>(
       builder: (context, state) {
         if (state is DashboardStatsFailure) {
@@ -83,8 +90,7 @@ class _StatsSection extends StatelessWidget {
           );
         }
 
-        final loading =
-            state is DashboardStatsInitial || state is DashboardStatsLoading;
+        final loading = state is DashboardStatsInitial || state is DashboardStatsLoading;
         final s = state is DashboardStatsLoaded ? state.stats : null;
 
         final countCards = <Widget>[
@@ -208,24 +214,24 @@ class _StatsSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+
+
             // ── COUNTS grid
+            if (login.hasPermission(2) ?? false) ...[
             LayoutBuilder(
               builder: (context, constraints) {
                 final cols = gridColumns;
                 final spacing = 12.0;
-                final cardWidth =
-                    (constraints.maxWidth - spacing * (cols - 1)) / cols;
+                final cardWidth = (constraints.maxWidth - spacing * (cols - 1)) / cols;
                 return Wrap(
                   spacing: spacing,
                   runSpacing: spacing,
-                  children: countCards
-                      .map((c) => SizedBox(width: cardWidth, child: c))
-                      .toList(),
+                  children: countCards.map((c) => SizedBox(width: cardWidth, child: c)).toList(),
                 );
               },
             ),
             const SizedBox(height: 16),
-
+            ],
             // ── CASH + FINANCE
             if (stackFinancials) ...[
               cashCard,
@@ -242,7 +248,7 @@ class _StatsSection extends StatelessWidget {
               ),
 
 
-            if(visibility.orders)...[
+            if(visibility.orders || ((login.hasPermission(5) ?? false) || (login.hasPermission(6) ?? false)))...[
               const SizedBox(height: 16),
 
               // ── INVOICES
@@ -250,20 +256,20 @@ class _StatsSection extends StatelessWidget {
                 builder: (context, constraints) {
                   final cols = stackFinancials ? 1 : 2;
                   final spacing = 12.0;
-                  final cardWidth =
-                      (constraints.maxWidth - spacing * (cols - 1)) / cols;
+                  final cardWidth = (constraints.maxWidth - spacing * (cols - 1)) / cols;
                   return Wrap(
                     spacing: spacing,
                     runSpacing: spacing,
-                    children: [purchaseCard, salesCard]
-                        .map((c) => SizedBox(width: cardWidth, child: c))
-                        .toList(),
+                    children: [purchaseCard, salesCard].map((c) => SizedBox(width: cardWidth, child: c)).toList(),
                   );
                 },
               ),
             ],
-            const SizedBox(height: 16),
-            const PnLChartContent(),
+
+            if(login.hasPermission(8) ?? false)...[
+              const SizedBox(height: 16),
+              const PnLChartContent(),
+            ],
           ],
         );
       },
@@ -337,6 +343,12 @@ class _DesktopDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<AuthBloc>().state;
+
+    if (state is! AuthenticatedState) {
+      return const SizedBox();
+    }
+    final login = state.loginData;
     const rightSideWidth = 420.0;
 
     return Scaffold(
@@ -353,30 +365,38 @@ class _DesktopDashboard extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Expanded(
-                          flex: 3,
-                          child: _StatsSection(
-                            gridColumns: 4,
-                            stackFinancials: false,
+                        if (login.hasPermission(1) ?? false)...[
+                          const Expanded(
+                            flex: 3,
+                            child: _StatsSection(
+                              gridColumns: 4,
+                              stackFinancials: false,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 20),
-                        const Column(
+                          const SizedBox(width: 20),
+                        ],
+
+                         Column(
                           spacing: 8,
                           children: [
                             SizedBox(
                               width: rightSideWidth,
                               child: DigitalClock(),
                             ),
+
+                            if (login.hasPermission(7) ?? false)
                             ExchangeRateView(
                               width: rightSideWidth,
                               settingButton: true,
                               newRateButton: true,
                             ),
+
+                            if (login.hasPermission(10) ?? false)
                             SizedBox(
                               width: rightSideWidth,
                               child: DashboardAlertReminder(),
                             ),
+                            if (login.hasPermission(104) ?? false)
                             SizedBox(
                                 height: 600,
                                 width: rightSideWidth,

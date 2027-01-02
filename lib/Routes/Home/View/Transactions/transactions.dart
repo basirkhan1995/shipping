@@ -65,6 +65,7 @@ class _DesktopView extends StatefulWidget {
 }
 
 class _DesktopViewState extends State<_DesktopView> {
+
   static const _statusOptions = <_StatusOption>[
     _StatusOption('all'),
     _StatusOption('pending'),
@@ -90,25 +91,25 @@ class _DesktopViewState extends State<_DesktopView> {
         _ActionButtonSpec(
           code: 'CHDP',
           icon: Icons.arrow_downward_rounded,
-          permission: 21,
+          permission: 19,
           shortcut: 'F1',
         ),
         _ActionButtonSpec(
           code: 'CHWL',
           icon: Icons.arrow_upward_rounded,
-          permission: 22,
+          permission: 20,
           shortcut: 'F2',
         ),
         _ActionButtonSpec(
           code: 'INCM',
           icon: Icons.trending_up_rounded,
-          permission: 23,
+          permission: 21,
           shortcut: 'F3',
         ),
         _ActionButtonSpec(
           code: 'XPNS',
           icon: Icons.trending_down_rounded,
-          permission: 24,
+          permission: 22,
           shortcut: 'F4',
         ),
       ],
@@ -119,19 +120,19 @@ class _DesktopViewState extends State<_DesktopView> {
         _ActionButtonSpec(
           code: 'ATAT',
           icon: Icons.swap_horiz_rounded,
-          permission: 25,
+          permission: 23,
           shortcut: 'F5',
         ),
         _ActionButtonSpec(
           code: 'BULK',
           icon: Icons.dynamic_feed_rounded,
-          permission: 26,
+          permission: 24,
           shortcut: 'F6',
         ),
         _ActionButtonSpec(
           code: 'CRFX',
           icon: Icons.swap_horiz_rounded,
-          permission: 27,
+          permission: 25,
           shortcut: 'F7',
         ),
       ],
@@ -481,6 +482,7 @@ class _DesktopViewState extends State<_DesktopView> {
         await _openFundTransferDialog(reference: row.reference);
         break;
       case 'BULK':
+      case 'PLCL':
       case 'TRPT':
         await _openBulkDialog(reference: row.reference);
         break;

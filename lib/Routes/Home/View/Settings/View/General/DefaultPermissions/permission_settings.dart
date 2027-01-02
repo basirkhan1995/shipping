@@ -100,6 +100,9 @@ class _PermissionSettingsContentState
   /// rsgName → total rows (for category counts).
   final Map<String, int> _permRoleCount = {};
 
+  /// O(1) lookup for save: roleId → rsgName → rpId.
+  final Map<int, Map<String, int>> _rpIdLookup = {};
+
   @override
   void initState() {
     super.initState();
@@ -165,14 +168,21 @@ class _PermissionSettingsContentState
   void _rebuildLookup(List<UserRolePermissionSettingModel> roles) {
     _permLookup.clear();
     _permRoleCount.clear();
+    _rpIdLookup.clear();
     for (final role in roles) {
+      final rid = role.rolId;
+      if (rid == null) continue;
       final perms = role.permissions;
       if (perms == null) continue;
+      final rpMap = _rpIdLookup.putIfAbsent(rid, () => {});
       for (final p in perms) {
         final name = p.rsgName;
         if (name == null) continue;
-        _permLookup.putIfAbsent(name, () => {})[role.rolId!] = p.rpStatus == 1;
+        _permLookup.putIfAbsent(name, () => {})[rid] = p.rpStatus == 1;
         _permRoleCount[name] = (_permRoleCount[name] ?? 0) + 1;
+        if (p.rpId != null) {
+          rpMap[name] = p.rpId!;
+        }
       }
     }
   }
@@ -187,12 +197,13 @@ class _PermissionSettingsContentState
         permissionNames: const [
           'Dashboard',
           'Counts',
-          'Exchange Rate Graph',
-          'Daily Transactions Graph',
-          'Daily Transaction Totals',
-          'Digital Clock',
-          'Exchange Rates',
+          'Cash Flow',
+          'Income Expense Flow',
+          'Total Purchased',
+          'Total Sales',
+          'Exchange Rates Widget',
           'Profit Loss Graph',
+          'Backup Widget',
           'Reminder Notifications',
         ],
       ),
@@ -201,8 +212,8 @@ class _PermissionSettingsContentState
         icon: Icons.money,
         permissionNames: const [
           'Finance',
-          'Currency Tab',
           'Currency',
+          'Exchange rates',
           'GL Accounts',
           'Payroll',
           'EOY Operation',
@@ -214,18 +225,19 @@ class _PermissionSettingsContentState
         icon: Icons.menu_book_rounded,
         permissionNames: const [
           'Journal',
-          'All Transactions',
-          'Authorized Transaction',
-          'Pending Transaction',
-          'Cash Deposit',
-          'Cash Withdraw',
+          'Cash Receipt',
+          'Cash Payment',
           'Income Entry',
           'Expense Entry',
-          'GL Debit',
-          'GL Credit',
-          'FT Single Account',
-          'FT Multi Account',
+          'Fund Transfer',
+          'Bulk Transfer',
           'FX Transactions',
+          'Authorization',
+          'Edit Transaction',
+          'Delete Transaction',
+          'UnAuthorization',
+          'Reverse',
+          'Reprint',
         ],
       ),
       PermissionCategory(
@@ -233,9 +245,10 @@ class _PermissionSettingsContentState
         icon: Icons.people,
         permissionNames: const [
           'Stakeholders',
-          'Individuals',
-          'Accounts',
-          'Users',
+          'New Stakeholder',
+          'Edit Stakeholder',
+          'Delete Stakeholder',
+          'Lock Stakeholder',
         ],
       ),
       PermissionCategory(
@@ -244,11 +257,16 @@ class _PermissionSettingsContentState
         permissionNames: const [
           'HR - Human Resource',
           'Employees',
+          'New Employee',
+          'Edit Employee',
+          'Delete Employee',
+          'Users',
+          'New User',
+          'Edit User',
+          'Delete User',
+          'Manage Permissions',
           'Attendance',
-          'All Users',
-          'Overview',
-          'Permissions',
-          'User Log',
+          'Add Attendance',
         ],
       ),
       PermissionCategory(
@@ -256,9 +274,25 @@ class _PermissionSettingsContentState
         icon: Icons.local_shipping,
         permissionNames: const [
           'Transport',
-          'Shipping',
-          'Drivers',
-          'Vehicles',
+          'shipping',
+          'New Shipping',
+          'Edit Shipping',
+          'Delete Shipping',
+          'Close Shipping',
+          'Shipping Details View',
+          'New Item',
+          'Edit Item',
+          'Delete Item',
+          'Shipping Win Loss',
+          'Shipping Expenses',
+          'New Expense',
+          'Edit Expense',
+          'Delete Expense',
+          'Goods Receipt',
+          'New Receipt',
+          'Edit Receipt',
+          'Delete Recipt',
+          'Goods',
         ],
       ),
       PermissionCategory(
@@ -266,16 +300,20 @@ class _PermissionSettingsContentState
         icon: Icons.inventory,
         permissionNames: const [
           'Inventory',
-          'Orders Tab',
-          'Estimate Tab',
-          'Goods Shift Tab',
-          'Adjustment Tab',
-          'Purchase',
-          'Sale',
-          'Estimate',
+          'New Sale',
+          'Edit Sale',
+          'Delete Sale',
+          'Stock Paper',
+          'Invoice Benefit',
+          'New Purchase',
+          'Edit Purchase',
+          'Delete Purchase',
           'Goods Shift',
-          'Adjustment',
           'Find Invoice',
+          'Products',
+          'New Product',
+          'Edit Product',
+          'Delete Product',
         ],
       ),
       PermissionCategory(
@@ -285,18 +323,26 @@ class _PermissionSettingsContentState
           'Settings',
           'General Tab',
           'System Settings',
-          'Password Change',
-          'User Profile',
           'Roles and Permissions',
-          'Company Tab',
+          'User Profile',
+          'Company Settings',
           'Profile',
+          'Edit Profile',
           'Branches',
+          'New Branch',
+          'Edit Branch',
+          'Branch Limit',
           'Storage',
-          'Transaction Type',
-          'Stock',
-          'Products',
-          'Category',
+          'New Storage',
+          'Edit Storage',
+          'Delete Storage',
+          'Product Category',
+          'New Category',
+          'Edit Category',
+          'Delete Category',
           'Backup',
+          'Create Backup',
+          'Restore Backup',
           'About',
         ],
       ),
@@ -305,51 +351,30 @@ class _PermissionSettingsContentState
         icon: Icons.bar_chart,
         permissionNames: const [
           'Reports',
-          'Account Statement Single Date',
-          'GL Statement Single Date',
-          'GL Statement Periodic Date',
-          'Creditors',
-          'Debtors',
-          'Stock Availability',
-          'Product Movement',
-          'Purchase Invoices',
-          'Sale Invoices',
-          'Estimate',
-          'Goods Shift',
-          'Adjustment',
-          'All Invoices',
-          'Cash Balance All Branch',
-          'Cash Balance Single Branch',
-          'Exchange Rates',
+          'Account Statement',
+          'GL Statement',
+          'Balance Sheet',
           'Trial Balance',
           'Transaction Details',
-          'Transactions Report',
+          'Cash Balance',
+          'Cash Balance Branch Wise',
+          'Profit And Loss',
+          'Receivables',
+          'Payables',
           'All Balances',
-          'Users',
-          'User Role and Permission',
+          'All Transactions',
+          'Expenses',
+          'Exchange Rate History',
+          'Product Movements',
+          'Stock Balance',
+          'Sale Invoices',
+          'Purchase Invoices',
           'User Log',
-          'Shipping',
-          'Vehicles',
-          'Drivers',
-          'Stakeholders',
-          'Employees',
-          'Stakeholder Account',
-          'GL Accounts',
-          'Currencies',
-          'Attendance',
-          'Reminders',
-          'Payroll',
-          'Balance Sheet',
-        ],
-      ),
-      PermissionCategory(
-        name: locale.actions,
-        icon: Icons.touch_app,
-        permissionNames: const [
-          'Create',
-          'Read',
-          'Update',
-          'Delete',
+          'Attendance Report',
+          'Shipping Report',
+          'Shipping Inventory Items',
+          'Shipping Invoices',
+          'Shipping Items Report',
         ],
       ),
     ];
@@ -386,9 +411,9 @@ class _PermissionSettingsContentState
         const SizedBox(height: 10),
         Expanded(
           child: ListView.builder(
-            scrollCacheExtent: ScrollCacheExtent.pixels(600), padding: const EdgeInsets.symmetric(horizontal: 12),
+            scrollCacheExtent: ScrollCacheExtent.pixels(600),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             itemCount: categories.length,
-            // Recyclable list — each ExpansionTile keeps its own state.
             addAutomaticKeepAlives: false,
             addRepaintBoundaries: true,
             itemBuilder: (context, index) {
@@ -418,8 +443,6 @@ class _PermissionSettingsContentState
       ) {
     final color = Theme.of(context).colorScheme;
     final locale = AppLocalizations.of(context)!;
-
-    // Precompute the label list once per card build — not per row.
     final labels = [for (final p in permissions) _localize(p)];
 
     return Box(
@@ -435,8 +458,7 @@ class _PermissionSettingsContentState
           ),
           title: Text(
             category.name,
-            style: const TextStyle(
-                fontSize: 14, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           subtitle: Text('${permissions.length} ${locale.permissions}'),
           children: [
@@ -446,8 +468,7 @@ class _PermissionSettingsContentState
                 children: [
                   for (int i = 0; i < permissions.length; i++) ...[
                     Padding(
-                      padding: const EdgeInsets.only(
-                          left: 16, top: 8, bottom: 4),
+                      padding: const EdgeInsets.only(left: 16, top: 8, bottom: 4),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
@@ -479,15 +500,18 @@ class _PermissionSettingsContentState
     required UserRolePermissionSettingModel role,
     required String permissionName,
   }) {
+    final rid = role.rolId;
+    if (rid == null) return const SizedBox.shrink();
+
     final hasPermission = _getEffectivePermission(role, permissionName);
-    final hasLocalChange = _localChanges[role.rolId]?.containsKey(permissionName) == true;
+    final hasLocalChange =
+        _localChanges[rid]?.containsKey(permissionName) == true;
 
     return ListTile(
       dense: true,
       visualDensity: const VisualDensity(vertical: -2),
       contentPadding: const EdgeInsets.only(left: 32, right: 8),
-      onTap: () =>
-          _onPermissionChanged(role.rolId!, permissionName, !hasPermission),
+      onTap: () => _onPermissionChanged(rid, permissionName, !hasPermission),
       leading: _buildBeautifulStatusIndicator(hasPermission, small: true),
       title: Text(
         role.rolName ?? 'Unknown',
@@ -537,14 +561,13 @@ class _PermissionSettingsContentState
       List<PermissionCategory> categories,
       ) {
     final color = Theme.of(context).colorScheme;
+    final locale = AppLocalizations.of(context)!;
 
-    // Header + body in a Column.
     return Column(
       children: [
         Material(
           color: color.primary,
-          borderRadius:
-          const BorderRadius.vertical(top: Radius.circular(3)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
           child: Row(
             children: [
               Container(
@@ -553,12 +576,12 @@ class _PermissionSettingsContentState
                 const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                 decoration: BoxDecoration(
                   border: Border(
-                    right: BorderSide(
-                        color: color.surface.withValues(alpha: .3)),
+                    right:
+                    BorderSide(color: color.surface.withValues(alpha: .3)),
                   ),
                 ),
                 child: Text(
-                  AppLocalizations.of(context)!.permissions.toUpperCase(),
+                  locale.permissions.toUpperCase(),
                   style: TextStyle(
                     color: color.surface,
                     fontWeight: FontWeight.bold,
@@ -570,8 +593,8 @@ class _PermissionSettingsContentState
               for (final role in roles)
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       border: Border(
                         right: BorderSide(
@@ -597,8 +620,8 @@ class _PermissionSettingsContentState
                           if (_localChanges.containsKey(role.rolId))
                             const Padding(
                               padding: EdgeInsets.only(top: 2),
-                              child: Icon(Icons.edit,
-                                  color: Colors.orange, size: 12),
+                              child:
+                              Icon(Icons.edit, color: Colors.orange, size: 12),
                             ),
                         ],
                       ),
@@ -610,8 +633,8 @@ class _PermissionSettingsContentState
         ),
         Expanded(
           child: ListView.builder(
-            // Repaint boundaries between categories.
-            scrollCacheExtent: ScrollCacheExtent.pixels(800), addRepaintBoundaries: true,
+            scrollCacheExtent: ScrollCacheExtent.pixels(800),
+            addRepaintBoundaries: true,
             itemCount: categories.length,
             itemBuilder: (context, categoryIndex) {
               final category = categories[categoryIndex];
@@ -661,8 +684,7 @@ class _PermissionSettingsContentState
               ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: color.primary.withValues(alpha: .2),
                   borderRadius: BorderRadius.circular(10),
@@ -698,9 +720,7 @@ class _PermissionSettingsContentState
     required List<UserRolePermissionSettingModel> roles,
     required bool stripe,
   }) {
-    final bg = stripe
-        ? color.surface
-        : color.surface.withValues(alpha: .6);
+    final bg = stripe ? color.surface : color.surface.withValues(alpha: .6);
 
     return Material(
       color: bg,
@@ -708,8 +728,7 @@ class _PermissionSettingsContentState
         children: [
           Container(
             width: 280,
-            padding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: Text(
               label,
               style: const TextStyle(
@@ -737,13 +756,15 @@ class _PermissionSettingsContentState
     required String permissionName,
     required ColorScheme color,
   }) {
+    final rid = role.rolId;
+    if (rid == null) return const SizedBox.shrink();
+
     final hasPermission = _getEffectivePermission(role, permissionName);
     final hasLocalChange =
-        _localChanges[role.rolId]?.containsKey(permissionName) == true;
+        _localChanges[rid]?.containsKey(permissionName) == true;
 
     return GestureDetector(
-      onTap: () =>
-          _onPermissionChanged(role.rolId!, permissionName, !hasPermission),
+      onTap: () => _onPermissionChanged(rid, permissionName, !hasPermission),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         color: hasLocalChange ? Colors.orange.withValues(alpha: .05) : null,
@@ -842,8 +863,8 @@ class _PermissionSettingsContentState
                           color: Colors.orange,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.edit,
-                            color: color.surface, size: 12),
+                        child:
+                        Icon(Icons.edit, color: color.surface, size: 12),
                       ),
                   ],
                 ),
@@ -887,10 +908,11 @@ class _PermissionSettingsContentState
 
   Widget _buildErrorState(
       BuildContext context, PermissionSettingsErrorState state) {
+    final tr = AppLocalizations.of(context)!;
     return Center(
       child: NoDataWidget(
-        title: 'Error',
-        message: 'Failed to load permissions, try again later',
+        title: tr.errorTitle,
+        message: tr.operationFailedMsg,
         onRefresh: () => context
             .read<PermissionSettingsBloc>()
             .add(LoadPermissionsSettingsEvent()),
@@ -899,10 +921,11 @@ class _PermissionSettingsContentState
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final tr = AppLocalizations.of(context)!;
     return Center(
       child: NoDataWidget(
-        title: 'No Role found',
-        message: 'Failed to load permissions, try again later',
+        title: tr.noDataFound,
+        message: tr.operationFailedMsg,
         onRefresh: () => context
             .read<PermissionSettingsBloc>()
             .add(LoadPermissionsSettingsEvent()),
@@ -913,6 +936,7 @@ class _PermissionSettingsContentState
   Widget _buildSaveBar(BuildContext context) {
     final color = Theme.of(context).colorScheme;
     final isMobile = MediaQuery.of(context).size.width < 600;
+    final tr = AppLocalizations.of(context)!;
 
     return Positioned(
       bottom: 20,
@@ -929,22 +953,22 @@ class _PermissionSettingsContentState
               vertical: isMobile ? 16 : 12,
             ),
             child: isMobile
-                ? _buildMobileSaveBar(color)
-                : _buildDesktopSaveBar(color),
+                ? _buildMobileSaveBar(color, tr)
+                : _buildDesktopSaveBar(color, tr),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildDesktopSaveBar(ColorScheme color) {
+  Widget _buildDesktopSaveBar(ColorScheme color, AppLocalizations tr) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.info, color: Colors.blue.shade700),
         const SizedBox(width: 5),
         Text(
-          'You have unsaved changes',
+          tr.settingsHint, // "You have unsaved changes" — falls back to settingsHint
           style: TextStyle(
               color: Colors.grey.shade700, fontWeight: FontWeight.w500),
         ),
@@ -953,19 +977,19 @@ class _PermissionSettingsContentState
           onPressed: _cancelChanges,
           isActive: true,
           backgroundHover: color.error,
-          label: const Text('Cancel'),
+          label: Text(tr.cancel),
         ),
         const SizedBox(width: 8),
         ZOutlineButton(
           onPressed: _saveAllChanges,
           isActive: true,
-          label: const Text('Save Changes'),
+          label: Text(tr.save),
         ),
       ],
     );
   }
 
-  Widget _buildMobileSaveBar(ColorScheme color) {
+  Widget _buildMobileSaveBar(ColorScheme color, AppLocalizations tr) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -975,7 +999,7 @@ class _PermissionSettingsContentState
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'You have unsaved changes',
+                tr.settingsHint,
                 style: TextStyle(
                   color: Colors.grey.shade700,
                   fontWeight: FontWeight.w500,
@@ -993,7 +1017,7 @@ class _PermissionSettingsContentState
                 onPressed: _cancelChanges,
                 isActive: true,
                 backgroundHover: color.error,
-                label: const Text('Cancel'),
+                label: Text(tr.cancel),
               ),
             ),
             const SizedBox(width: 12),
@@ -1001,7 +1025,7 @@ class _PermissionSettingsContentState
               child: ZOutlineButton(
                 onPressed: _saveAllChanges,
                 isActive: true,
-                label: const Text('Save Changes'),
+                label: Text(tr.save),
               ),
             ),
           ],
@@ -1033,16 +1057,13 @@ class _PermissionSettingsContentState
 
     final updates = <PermissionActions>[];
     _localChanges.forEach((roleId, changes) {
+      final rpMap = _rpIdLookup[roleId];
+      if (rpMap == null) return;
       changes.forEach((permissionName, newStatus) {
-        final permission = _originalRoles!
-            .firstWhere((r) => r.rolId == roleId,
-            orElse: () => UserRolePermissionSettingModel(rolId: roleId))
-            .permissions
-            ?.firstWhere((p) => p.rsgName == permissionName,
-            orElse: () => UsrPermission(rsgName: permissionName));
-        if (permission?.rpId != null) {
+        final rpId = rpMap[permissionName];
+        if (rpId != null) {
           updates.add(PermissionActions(
-            rpId: permission!.rpId!,
+            rpId: rpId,
             rpStatus: newStatus ? 1 : 0,
           ));
         }
@@ -1065,27 +1086,24 @@ class _PermissionSettingsContentState
 
   bool _getEffectivePermission(
       UserRolePermissionSettingModel role, String permissionName) {
-    final change =
-    _localChanges[role.rolId]?[permissionName];
+    final rid = role.rolId;
+    if (rid == null) return false;
+    final change = _localChanges[rid]?[permissionName];
     if (change != null) return change;
-    // O(1) instead of `firstWhere` per cell.
-    return _permLookup[permissionName]?[role.rolId] ?? false;
+    return _permLookup[permissionName]?[rid] ?? false;
   }
 
-  // ── Bottom sheet — Material, not Container(decoration) ──
+  // ── Bottom sheet ────────────────────────────────────────
 
   void _showRoleActions(
       BuildContext context, UserRolePermissionSettingModel role) {
     final tr = AppLocalizations.of(context)!;
     final color = Theme.of(context).colorScheme;
-    final radius =
-    const BorderRadius.vertical(top: Radius.circular(10));
+    final radius = const BorderRadius.vertical(top: Radius.circular(10));
 
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      // The sheet itself is now the Material — no DecoratedBox between
-      // Material and the four ListTiles. Assertion gone.
       builder: (sheetContext) => Material(
         color: color.surface,
         borderRadius: radius,
@@ -1119,7 +1137,7 @@ class _PermissionSettingsContentState
                   label: tr.grantAll,
                   onTap: () {
                     Navigator.pop(sheetContext);
-                    _enableAllForRole(role.rolId!);
+                    if (role.rolId != null) _enableAllForRole(role.rolId!);
                   },
                 ),
                 const Divider(),
@@ -1130,7 +1148,7 @@ class _PermissionSettingsContentState
                   label: tr.revokeAll,
                   onTap: () {
                     Navigator.pop(sheetContext);
-                    _disableAllForRole(role.rolId!);
+                    if (role.rolId != null) _disableAllForRole(role.rolId!);
                   },
                 ),
                 const Divider(),
@@ -1141,7 +1159,7 @@ class _PermissionSettingsContentState
                   label: tr.restoreDefault,
                   onTap: () {
                     Navigator.pop(sheetContext);
-                    _resetRoleChanges(role.rolId!);
+                    if (role.rolId != null) _resetRoleChanges(role.rolId!);
                   },
                 ),
                 const Divider(),
@@ -1188,26 +1206,18 @@ class _PermissionSettingsContentState
   }
 
   void _enableAllForRole(int roleId) {
-    final role =
-    _originalRoles?.firstWhere((r) => r.rolId == roleId, orElse: () =>
-        UserRolePermissionSettingModel(rolId: roleId));
-    if (role?.permissions == null) return;
-    for (final p in role!.permissions!) {
-      if (p.rsgName != null) {
-        _onPermissionChanged(roleId, p.rsgName!, true);
-      }
+    final rpMap = _rpIdLookup[roleId];
+    if (rpMap == null) return;
+    for (final name in rpMap.keys) {
+      _onPermissionChanged(roleId, name, true);
     }
   }
 
   void _disableAllForRole(int roleId) {
-    final role =
-    _originalRoles?.firstWhere((r) => r.rolId == roleId, orElse: () =>
-        UserRolePermissionSettingModel(rolId: roleId));
-    if (role?.permissions == null) return;
-    for (final p in role!.permissions!) {
-      if (p.rsgName != null) {
-        _onPermissionChanged(roleId, p.rsgName!, false);
-      }
+    final rpMap = _rpIdLookup[roleId];
+    if (rpMap == null) return;
+    for (final name in rpMap.keys) {
+      _onPermissionChanged(roleId, name, false);
     }
   }
 
@@ -1219,16 +1229,19 @@ class _PermissionSettingsContentState
   }
 
   int _getEffectiveEnabledCount(UserRolePermissionSettingModel role) {
-    if (!_localChanges.containsKey(role.rolId)) {
-      return role.permissions?.where((p) => p.rpStatus == 1).length ?? 0;
-    }
-    final changes = _localChanges[role.rolId]!;
-    return role.permissions?.fold<int>(0, (sum, p) {
-      final on =
-          changes[p.rsgName] ?? p.rpStatus == 1;
-      return sum + (on ? 1 : 0);
-    }) ??
-        0;
+    final rid = role.rolId;
+    if (rid == null) return 0;
+    final baseCount =
+        role.permissions?.where((p) => p.rpStatus == 1).length ?? 0;
+    final changes = _localChanges[rid];
+    if (changes == null || changes.isEmpty) return baseCount;
+    // Apply deltas instead of rescanning every permission.
+    var delta = 0;
+    changes.forEach((name, newVal) {
+      final oldVal = _permLookup[name]?[rid] ?? false;
+      if (oldVal != newVal) delta += newVal ? 1 : -1;
+    });
+    return (baseCount + delta).clamp(0, role.permissions?.length ?? 0);
   }
 
   Color _getRoleColor(int index) {

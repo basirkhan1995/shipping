@@ -2704,4 +2704,208 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get toCurrency => 'به - ارز';
+
+  @override
+  String get newIndividual => 'نوی فرد';
+
+  @override
+  String get projects => 'پروژې';
+
+  @override
+  String get newProject => 'نوې پروژه';
+
+  @override
+  String get modifyProject => 'پروژه بدله کړه';
+
+  @override
+  String get projectServices => 'د پروژې خدمات';
+
+  @override
+  String get projectPayments => 'د پروژې تادیات';
+
+  @override
+  String get allProjects => 'ټولې پروژې';
+
+  @override
+  String get projectServicesReports => 'د پروژې خدماتو راپور';
+
+  @override
+  String get cashFlowWidget => 'نغدي جریان';
+
+  @override
+  String get incomeExpenseFlow => 'د عاید او لګښت جریان';
+
+  @override
+  String get totalPurchased => 'ټول پیرود';
+
+  @override
+  String get exchangeRatesWidget => 'د تبادلې نرخ ویجټ';
+
+  @override
+  String get backupWidget => 'بیک اپ ویجټ';
+
+  @override
+  String get cashReceipt => 'نغدي رسید';
+
+  @override
+  String get authorization => 'اجازه';
+
+  @override
+  String get editTransaction => 'معامله سمول';
+
+  @override
+  String get deleteTransaction => 'معامله ړنګول';
+
+  @override
+  String get unAuthorization => 'د اجازې لغوه';
+
+  @override
+  String get reprint => 'بیا چاپ';
+
+  @override
+  String get newStakeholder => 'نوی ګټه اخیستونکی';
+
+  @override
+  String get deleteStakeholder => 'ګټه اخیستونکی ړنګول';
+
+  @override
+  String get lockStakeholder => 'ګټه اخیستونکی بندول';
+
+  @override
+  String get newEmployee => 'نوی کارکوونکی';
+
+  @override
+  String get deleteEmployee => 'کارکوونکی ړنګول';
+
+  @override
+  String get newUser => 'نوی کاروونکی';
+
+  @override
+  String get deleteUser => 'کاروونکی ړنګول';
+
+  @override
+  String get managePermissions => 'اجازې مدیریت';
+
+  @override
+  String get addAttendance => 'حاضري اضافه کړه';
+
+  @override
+  String get newShipping => 'نوی لیږد';
+
+  @override
+  String get editShipping => 'لیږد سمول';
+
+  @override
+  String get deleteShipping => 'لیږد ړنګول';
+
+  @override
+  String get closeShipping => 'لیږد بندول';
+
+  @override
+  String get shippingDetailsView => 'د لیږد تفصیلات';
+
+  @override
+  String get newItem => 'نوی توکی';
+
+  @override
+  String get shippingWinLoss => 'د لیږد ګټه او زیان';
+
+  @override
+  String get shippingExpenses => 'د لیږد لګښتونه';
+
+  @override
+  String get newExpense => 'نوی لګښت';
+
+  @override
+  String get editExpense => 'لګښت سمول';
+
+  @override
+  String get deleteExpense => 'لګښت ړنګول';
+
+  @override
+  String get newReceipt => 'نوی رسید';
+
+  @override
+  String get editReceipt => 'رسید سمول';
+
+  @override
+  String get deleteReceipt => 'رسید ړنګول';
+
+  @override
+  String get editSale => 'پلور سمول';
+
+  @override
+  String get deleteSale => 'پلور ړنګول';
+
+  @override
+  String get invoiceBenefit => 'د بل ګټه';
+
+  @override
+  String get editPurchase => 'پیرود سمول';
+
+  @override
+  String get deletePurchase => 'پیرود ړنګول';
+
+  @override
+  String get editProduct => 'محصول سمول';
+
+  @override
+  String get deleteProduct => 'محصول ړنګول';
+
+  @override
+  String get companySettings => 'د شرکت تنظیمات';
+
+  @override
+  String get newBranch => 'نوې څانګه';
+
+  @override
+  String get editBranch => 'څانګه سمول';
+
+  @override
+  String get newStorage => 'نوی ګدام';
+
+  @override
+  String get editStorage => 'ګدام سمول';
+
+  @override
+  String get deleteStorage => 'ګدام ړنګول';
+
+  @override
+  String get newCategory => 'نوې کټګوري';
+
+  @override
+  String get editCategory => 'کټګوري سمول';
+
+  @override
+  String get deleteCategory => 'کټګوري ړنګول';
+
+  @override
+  String get createBackup => 'بیک اپ جوړول';
+
+  @override
+  String get cashBalanceBranchWise => 'د څانګې له مخې نغدي موجودي';
+
+  @override
+  String get exchangeRateHistory => 'د تبادلې نرخ تاریخ';
+
+  @override
+  String get productMovements => 'د محصولاتو حرکتونه';
+
+  @override
+  String get attendanceReport => 'د حاضري راپور';
+
+  @override
+  String get shippingReport => 'د لیږد راپور';
+
+  @override
+  String get shippingInventoryItems => 'د لیږد ګدام توکي';
+
+  @override
+  String get shippingInvoices => 'د لیږد بلونه';
+
+  @override
+  String get shippingItemsReport => 'د لیږد توکو راپور';
+
+  @override
+  String get changed => 'بروز شده';
 }

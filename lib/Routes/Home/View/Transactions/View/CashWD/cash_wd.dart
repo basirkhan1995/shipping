@@ -8,6 +8,7 @@ import 'package:shipping/Features/PrintSettings/report_model.dart';
 import 'package:shipping/Features/Widgets/cover.dart';
 import 'package:shipping/Features/Widgets/extensions.dart';
 import 'package:shipping/Features/Widgets/zbutton.dart';
+import 'package:shipping/Routes/Auth/model/user_model.dart';
 import 'package:shipping/Routes/Home/View/Stakeholder/model/stk_model.dart';
 import 'package:shipping/Routes/Home/View/Stock/Orders/features/status_method.dart';
 import 'package:shipping/Routes/Home/View/Transactions/View/CashWD/voucher/voucher.dart';
@@ -945,6 +946,12 @@ class _CashTxnDialogState extends State<_CashTxnDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<AuthBloc>().state;
+
+    if (state is! AuthenticatedState) {
+      return const SizedBox();
+    }
+    final login = state.loginData;
     return MultiBlocListener(
       listeners: [
         BlocListener<CashTxnBloc, CashTxnState>(
@@ -1097,7 +1104,7 @@ class _CashTxnDialogState extends State<_CashTxnDialog> {
                       baseCurrency: baseCurrency,
                       initialDraft: initial,
                       stateText: stateText,
-                      isMaker: isMaker, // <-- PASSED HERE
+                      isMaker: isMaker,
                       onSubmitRequested: _onFormSubmit,
                       onPrintChanged: (v) => _shouldPrint = v,
                       onSubmit: (draft) {
@@ -1129,7 +1136,7 @@ class _CashTxnDialogState extends State<_CashTxnDialog> {
                         ),
 
                         // ── REPRINT (edit mode only) ───────────
-                        if (isEditing && loaded != null)
+                        if (isEditing && loaded != null && (login.hasPermission(31) ?? false))
                           ZOutlineButton(
                             isActive: !anyBusy,
                             onPressed: anyBusy
@@ -1144,7 +1151,7 @@ class _CashTxnDialogState extends State<_CashTxnDialog> {
                             ),
                           ),
 
-                        if (isEditing && isPending && isMaker) ...[
+                        if (isEditing && isPending && isMaker && (login.hasPermission(28) ?? false)) ...[
                           ZOutlineButton(
                             onPressed: anyBusy
                                 ? null
@@ -1162,6 +1169,7 @@ class _CashTxnDialogState extends State<_CashTxnDialog> {
                               idleText: AppLocalizations.of(context)!.delete,
                             ),
                           ),
+                          if(login.hasPermission(27) ?? false)
                           ZOutlineButton(
                             isActive: !cashBusy,
                             onPressed: cashBusy ? null : _onFormSubmit,
@@ -1176,7 +1184,7 @@ class _CashTxnDialogState extends State<_CashTxnDialog> {
                           ),
                         ],
 
-                        if (isEditing && isPending && !isMaker)
+                        if (isEditing && isPending && !isMaker && (login.hasPermission(26) ?? false))
                           ZOutlineButton(
                             isActive: !authorizeBusy,
                             onPressed: anyBusy
@@ -1195,7 +1203,7 @@ class _CashTxnDialogState extends State<_CashTxnDialog> {
                             ),
                           ),
 
-                        if (isEditing && isAuthorized) ...[
+                        if (isEditing && isAuthorized && (login.hasPermission(29) ?? false)) ...[
                           ZOutlineButton(
                             isActive: !unauthorizeBusy,
                             onPressed: anyBusy
@@ -1213,6 +1221,7 @@ class _CashTxnDialogState extends State<_CashTxnDialog> {
                                   .unauthorize,
                             ),
                           ),
+                          if(login.hasPermission(30) ?? false)
                           ZOutlineButton(
                             isActive: !reverseBusy,
                             onPressed: anyBusy

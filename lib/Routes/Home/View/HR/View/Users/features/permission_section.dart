@@ -10,7 +10,7 @@ import '../../../../../../../../l10n/app_localizations.dart';
 ///  - Cards are distributed into N columns by their estimated height
 ///    (masonry) so short cards don't leave huge gaps under tall ones.
 ///  - The whole block lives inside a bounded, scrollable surface so
-///    the dialog's Save button stays reachable even with ~120 rows.
+///    the dialog's Save button stays reachable even with ~135 rows.
 class PermissionsSection extends StatelessWidget {
   final Map<int, bool> permissions;
   final Map<int, bool> roleCeiling;
@@ -30,31 +30,47 @@ class PermissionsSection extends StatelessWidget {
     final tr = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
 
+    // IDs match roleSubGroup.rsgID from the new seed (1–135).
     final categories = <_Category>[
-      _Category(tr.dashboard, Icons.dashboard, const [1, 2, 3, 4, 5, 6, 7, 8, 9]),
-      _Category(tr.finance, Icons.attach_money, const [10, 11, 12, 13, 14, 15, 16, 17]),
-      _Category(tr.journal, Icons.book,
-          const [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]),
-      _Category(tr.stakeholders, Icons.people, const [31, 32, 33, 34]),
-      _Category(tr.hrTitle, Icons.person, const [35, 36, 37, 38, 39, 40, 41]),
-      // _Category(tr.transport, Icons.local_shipping, const [42, 43, 44, 45]),
-      // _Category(tr.inventory, Icons.inventory, const [51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]),
-      _Category(tr.settings, Icons.settings,
-          const [62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77]),
-      _Category(tr.report, Icons.bar_chart, const [
-        78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94,
-        95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108,
-        109, 110, 111, 112, 113,
+      _Category(tr.dashboard, Icons.dashboard, const [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
       ]),
-      _Category("Actions", Icons.touch_app, const [116, 117, 118, 119]),
+      _Category(tr.finance, Icons.attach_money, const [
+        11, 12, 13, 14, 15, 16, 17,
+      ]),
+      _Category(tr.journal, Icons.book, const [
+        18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+      ]),
+      _Category(tr.stakeholders, Icons.people, const [
+        32, 33, 34, 35, 36,
+      ]),
+      _Category(tr.hrTitle, Icons.person, const [
+        37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
+      ]),
+      _Category(tr.transport, Icons.local_shipping, const [
+        49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,
+        64, 65, 66, 67, 68,
+      ]),
+      _Category(tr.inventory, Icons.inventory, const [
+        69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83,
+      ]),
+      _Category(tr.settings, Icons.settings, const [
+        84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+        100, 101, 102, 103, 104, 105, 106, 107,
+      ]),
+      _Category(tr.report, Icons.bar_chart, const [
+        108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
+        121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133,
+        134, 135,
+      ]),
     ];
 
     // Pre-compute visible ids per category (only ids present in the
-    // user's permission set are rendered).
+    // user's permission set or the role ceiling are rendered).
     final visibleCategories = <_Category>[
       for (final cat in categories)
-        if (cat.ids
-            .any((id) => roleCeiling.containsKey(id) || permissions.containsKey(id)))
+        if (cat.ids.any((id) =>
+        roleCeiling.containsKey(id) || permissions.containsKey(id)))
           cat,
     ];
 
@@ -84,7 +100,7 @@ class PermissionsSection extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${pendingChanges.length} changed',
+                    '${pendingChanges.length} ${tr.changed}',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -166,8 +182,7 @@ class PermissionsSection extends StatelessWidget {
           .toList();
       if (visibleIds.isEmpty) continue;
 
-      final estimated =
-          headerHeight + visibleIds.length * rowHeight + gap;
+      final estimated = headerHeight + visibleIds.length * rowHeight + gap;
 
       // Shortest column
       int target = 0;
@@ -222,8 +237,7 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final onCount =
-        visibleIds.where((id) => permissions[id] == true).length;
+    final onCount = visibleIds.where((id) => permissions[id] == true).length;
 
     return Container(
       decoration: BoxDecoration(
@@ -316,6 +330,7 @@ class _PermissionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+   // final tr = AppLocalizations.of(context)!;
 
     // Fixed height keeps masonry estimates accurate.
     return SizedBox(
@@ -325,18 +340,16 @@ class _PermissionRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color:
-            isPending ? scheme.primary.withValues(alpha: .06) : null,
+            color: isPending ? scheme.primary.withValues(alpha: .06) : null,
           ),
           child: Row(
             children: [
               SizedBox(
                 width: 24,
                 child: Checkbox(
-                  visualDensity: const VisualDensity(
-                      horizontal: -4, vertical: -4),
-                  materialTapTargetSize:
-                  MaterialTapTargetSize.shrinkWrap,
+                  visualDensity:
+                  const VisualDensity(horizontal: -4, vertical: -4),
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   value: currentValue,
                   onChanged: roleAllows
                       ? (v) {
@@ -348,13 +361,12 @@ class _PermissionRow extends StatelessWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  _nameFor(rsgID),
+                  _localizeName(context, rsgID),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight:
-                    isPending ? FontWeight.w600 : FontWeight.w500,
+                    fontWeight: isPending ? FontWeight.w600 : FontWeight.w500,
                     color: roleAllows
                         ? scheme.onSurface
                         : scheme.onSurface.withValues(alpha: .4),
@@ -364,8 +376,7 @@ class _PermissionRow extends StatelessWidget {
               if (isPending)
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
-                  child: Icon(Icons.pending,
-                      size: 12, color: scheme.primary),
+                  child: Icon(Icons.pending, size: 12, color: scheme.primary),
                 ),
               const SizedBox(width: 4),
               _StatusDot(active: currentValue),
@@ -376,49 +387,164 @@ class _PermissionRow extends StatelessWidget {
     );
   }
 
+  /// Resolve a permission label from the AppLocalizations mapper first,
+  /// then fall back to the raw English name from the seed, then to
+  /// `Permission #id`.
+  String _localizeName(BuildContext context, int id) {
+    final raw = _nameFor(id);
+    // If your AppLocalizations has a `permissionLabel(String)` mapper,
+    // call it here. Otherwise the raw English string is used.
+    // Example:
+    //   return PermissionLabelMapper.localize(context, raw);
+    return raw;
+  }
+
   static String _nameFor(int id) {
     const names = <int, String>{
-      1: 'Dashboard', 2: 'Counts', 3: 'Exchange Rate Graph',
-      4: 'Daily Transactions Graph', 5: 'Daily Transaction Totals',
-      6: 'Digital Clock', 7: 'Exchange Rates', 8: 'Profit Loss Graph',
-      9: 'Reminder Notifications',
-      10: 'Finance', 11: 'Currency Tab', 12: 'Currency',
-      13: 'Exchange rates', 14: 'GL Accounts', 15: 'Payroll',
-      16: 'EOY Operation', 17: 'Reminders',
-      18: 'Journal', 19: 'All Transactions', 20: 'Authorized Transaction',
-      21: 'Pending Transaction', 22: 'Cash Deposit', 23: 'Cash Withdraw',
-      24: 'Income Entry', 25: 'Expense Entry', 26: 'GL Debit',
-      27: 'GL Credit', 28: 'FT Single Account', 29: 'FT Multi Account',
-      30: 'FX Transactions',
-      31: 'Stakeholders', 32: 'New Individual', 33: 'Accounts',
-      34: 'Users', 35: 'HR', 36: 'Employees', 37: 'Attendance',
-      38: 'All Users', 39: 'Overview', 40: 'Permissions',
-      41: 'User Log', 42: 'Transport', 43: 'Shipping', 44: 'Drivers',
-      45: 'Vehicles',
-      51: 'Inventory', 52: 'Orders Tab', 53: 'Estimate Tab',
-      54: 'Goods Shift Tab', 55: 'Adjustment Tab', 56: 'Purchase',
-      57: 'Sale', 58: 'Estimate', 59: 'Goods Shift', 60: 'Adjustment',
-      61: 'Find Invoice',
-      62: 'Settings', 63: 'General Tab', 64: 'System Settings',
-      65: 'Password Change', 66: 'User Profile',
-      67: 'Roles and Permissions', 68: 'Company Tab', 69: 'Profile',
-      70: 'Branches', 71: 'Storage', 72: 'Transaction Type', 73: 'Stock',
-      74: 'Products', 75: 'Category', 76: 'Backup', 77: 'About',
-      78: 'Reports', 79: 'Account Statement Single Date',
-      80: 'GL Statement Single Date', 81: 'GL Statement Periodic Date',
-      82: 'Creditors', 83: 'Debtors', 84: 'Stock Availability',
-      85: 'Product Movement', 86: 'Purchase Invoices',
-      87: 'Sale Invoices', 88: 'Estimate', 89: 'Goods Shift',
-      90: 'Adjustment', 91: 'All Invoices', 92: 'Cash Balance All Branch',
-      93: 'Cash Balance Single Branch', 94: 'Exchange Rates',
-      95: 'Trial Balance', 96: 'Transaction Details',
-      97: 'Transactions Report', 98: 'All Balances', 99: 'Users',
-      100: 'User Role and Permission', 101: 'User Log',
-      102: 'Shipping', 103: 'Vehicles', 104: 'Drivers',
-      105: 'Stakeholders', 106: 'Employees', 107: 'Stakeholders Account',
-      108: 'GL Accounts', 109: 'Currencies', 110: 'Attendance',
-      111: 'Reminders', 112: 'Payroll', 113: 'Balance Sheet',
-      116: 'Create', 117: 'Read', 118: 'Update', 119: 'Delete',
+      // Dashboard (1–10)
+      1: 'Dashboard',
+      2: 'Counts',
+      3: 'Cash Flow',
+      4: 'Income Expense Flow',
+      5: 'Total Purchased',
+      6: 'Total Sales',
+      7: 'Exchange Rates Widget',
+      8: 'Profit Loss Graph',
+      9: 'Backup Widget',
+      10: 'Reminder Notifications',
+      // Finance (11–17)
+      11: 'Finance',
+      12: 'Currency',
+      13: 'Exchange rates',
+      14: 'GL Accounts',
+      15: 'Payroll',
+      16: 'EOY Operation',
+      17: 'Reminders',
+      // Journal (18–31)
+      18: 'Journal',
+      19: 'Cash Receipt',
+      20: 'Cash Payment',
+      21: 'Income Entry',
+      22: 'Expense Entry',
+      23: 'Fund Transfer',
+      24: 'Bulk Transfer',
+      25: 'FX Transactions',
+      26: 'Authorization',
+      27: 'Edit Transaction',
+      28: 'Delete Transaction',
+      29: 'UnAuthorization',
+      30: 'Reverse',
+      31: 'Reprint',
+      // Stakeholders (32–36)
+      32: 'Stakeholders',
+      33: 'New Stakeholder',
+      34: 'Edit Stakeholder',
+      35: 'Delete Stakeholder',
+      36: 'Lock Stakeholder',
+      // HR (37–48)
+      37: 'HR - Human Resource',
+      38: 'Employees',
+      39: 'New Employee',
+      40: 'Edit Employee',
+      41: 'Delete Employee',
+      42: 'Users',
+      43: 'New User',
+      44: 'Edit User',
+      45: 'Delete User',
+      46: 'Manage Permissions',
+      47: 'Attendance',
+      48: 'Add Attendance',
+      // Transport / Shipping (49–68)
+      49: 'Transport',
+      50: 'shipping',
+      51: 'New Shipping',
+      52: 'Edit Shipping',
+      53: 'Delete Shipping',
+      54: 'Close Shipping',
+      55: 'Shipping Details View',
+      56: 'New Item',
+      57: 'Edit Item',
+      58: 'Delete Item',
+      59: 'Shipping Win Loss',
+      60: 'Shipping Expenses',
+      61: 'New Expense',
+      62: 'Edit Expense',
+      63: 'Delete Expense',
+      64: 'Goods Receipt',
+      65: 'New Receipt',
+      66: 'Edit Receipt',
+      67: 'Delete Recipt',
+      68: 'Goods',
+      // Inventory (69–83)
+      69: 'Inventory',
+      70: 'New Sale',
+      71: 'Edit Sale',
+      72: 'Delete Sale',
+      73: 'Stock Paper',
+      74: 'Invoice Benefit',
+      75: 'New Purchase',
+      76: 'Edit Purchase',
+      77: 'Delete Purchase',
+      78: 'Goods Shift',
+      79: 'Find Invoice',
+      80: 'Products',
+      81: 'New Product',
+      82: 'Edit Product',
+      83: 'Delete Product',
+      // Settings (84–107)
+      84: 'Settings',
+      85: 'General Tab',
+      86: 'System Settings',
+      87: 'Roles and Permissions',
+      88: 'User Profile',
+      89: 'Company Settings',
+      90: 'Profile',
+      91: 'Edit Profile',
+      92: 'Branches',
+      93: 'New Branch',
+      94: 'Edit Branch',
+      95: 'Branch Limit',
+      96: 'Storage',
+      97: 'New Storage',
+      98: 'Edit Storage',
+      99: 'Delete Storage',
+      100: 'Product Category',
+      101: 'New Category',
+      102: 'Edit Category',
+      103: 'Delete Category',
+      104: 'Backup',
+      105: 'Create Backup',
+      106: 'Restore Backup',
+      107: 'About',
+      // Reports (108–135)
+      108: 'Reports',
+      109: 'Account Statement',
+      110: 'GL Statement',
+      111: 'Balance Sheet',
+      112: 'Trial Balance',
+      113: 'Transaction Details',
+      114: 'Cash Balance',
+      115: 'Cash Balance Branch Wise',
+      116: 'Profit And Loss',
+      117: 'Receivables',
+      118: 'Payables',
+      119: 'All Balances',
+      120: 'All Transactions',
+      121: 'Expenses',
+      122: 'Cash Balance',
+      123: 'Cash Balance Branch Wise',
+      124: 'Exchange Rate History',
+      125: 'Product Movements',
+      126: 'Stock Balance',
+      127: 'Sale Invoices',
+      128: 'Purchase Invoices',
+      129: 'All Balances',
+      130: 'User Log',
+      131: 'Attendance Report',
+      132: 'Shipping Report',
+      133: 'Shipping Inventory Items',
+      134: 'Shipping Invoices',
+      135: 'Shipping Items Report',
     };
     return names[id] ?? 'Permission #$id';
   }

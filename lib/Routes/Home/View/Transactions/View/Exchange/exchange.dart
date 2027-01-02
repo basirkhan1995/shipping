@@ -653,6 +653,12 @@ class ExchangeFormState extends State<ExchangeForm> {
     allowedCategories: null,
   );
 
+  bool _isGlAccount(StkAccountModel? account) {
+    if (account == null) return false;
+    final num = account.accNumber ?? 0;
+    return num > 10000000 && account.accCategory != 1 && account.accCategory != 8;
+  }
+
   Widget _accountPicker({
     required Key key,
     required TextEditingController controller,
@@ -668,14 +674,11 @@ class ExchangeFormState extends State<ExchangeForm> {
     Set<int>? allowedCategories = const {1, 8},
   }) {
     final leg = isDebit ? _debitLeg : _creditLeg;
-    final canShowCcySelector = _isEditable &&
-        (selected?.accCategory == 1 ||
-            (selected == null && leg != null));
+    final hasAccount = selected != null || leg != null;
 
-    // The bloc is global, so every `GenericTextField` shares its
-    // loading state. To keep the spinner on the field that caused
-    // it, we wrap the widget in a `BlocListener` that flips the
-    // per-field flag OFF once the bloc finishes loading.
+    final canShowCcySelector = hasAccount;
+    final canEditCcySelector = _isEditable && _isGlAccount(selected);
+
     return BlocListener<StkAccountsBloc, StkAccountsState>(
       listenWhen: (prev, next) =>
       prev is StkAccountsLoadingState && next is! StkAccountsLoadingState,
@@ -695,8 +698,6 @@ class ExchangeFormState extends State<ExchangeForm> {
         showAllOnFocus: false,
         fetchAllFunction: null,
         readOnly: !_isEditable,
-
-        // ── Scoped loading: only THIS field's own flag ─────
         stateToLoading: (_) => isLoading,
         loadingBuilder: (context) => isLoading
             ? const SizedBox(
@@ -705,13 +706,11 @@ class ExchangeFormState extends State<ExchangeForm> {
           child: CircularProgressIndicator(strokeWidth: 2),
         )
             : const SizedBox.shrink(),
-
         searchFunction: (bloc, q) {
           if (q.trim().isEmpty) return;
           onLoadingChanged(true);
           bloc.add(LoadStkAccountsEvent(query: q));
         },
-
         itemBuilder: (context, account) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
           child: Row(
@@ -747,25 +746,20 @@ class ExchangeFormState extends State<ExchangeForm> {
                 !allowedCategories.contains(a.accCategory)) {
               return false;
             }
-
-            final rowCurrency =
-            _normalizeCurrency(a.accCurrency ?? widget.baseCurrency);
-            final selectedCurrency = _normalizeCurrency(excludeCurrency);
-
-            if (excludeAccount != null &&
-                a.accNumber == excludeAccount &&
-                rowCurrency == selectedCurrency) {
-              return false;
-            }
+            // For FX, the same account number can appear on both legs as long
+            // as the currency differs (multi-currency GL accounts have one
+            // row per currency). Duplicate account+currency is still rejected
+            // in submit() by sameAccountAndCurrency.
             return true;
           }).toList();
         },
         onSelected: onSelected,
         showCurrencySelector: canShowCcySelector,
-        isCurrencySelectorEnabled: canShowCcySelector,
+        isCurrencySelectorEnabled: canEditCcySelector,
         selectedCurrencyCodeOverride:
         isDebit ? _debitCcyEffective : _creditCcyEffective,
         onCurrencySelectorChanged: (CurrenciesModel? currency) {
+          if (!canEditCcySelector) return;
           final code = currency?.ccyCode;
           if (code == null || code.isEmpty) return;
           _clearFormError();
@@ -1496,10 +1490,9 @@ class _AccountDetailsCard extends StatelessWidget {
 
     final isStakeholder = account.accCategory == _stakeholderCategory;
     final status = account.accStatus;
-    final effectiveCcy = account.accCategory == 1
-        ? (effectiveCurrency ?? account.accCurrency ?? fallbackCurrency)
-        : (account.accCurrency ??
-        (fallbackCurrency.isEmpty ? '' : fallbackCurrency));
+    final effectiveCcy = effectiveCurrency ??
+        account.accCurrency ??
+        (fallbackCurrency.isEmpty ? '' : fallbackCurrency);
 
     return Box(
       padding: const EdgeInsets.all(12),

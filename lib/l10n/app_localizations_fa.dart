@@ -2705,4 +2705,208 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get toCurrency => 'به - ارز';
+
+  @override
+  String get newIndividual => 'شخص جدید';
+
+  @override
+  String get projects => 'پروژه‌ها';
+
+  @override
+  String get newProject => 'پروژه جدید';
+
+  @override
+  String get modifyProject => 'ویرایش پروژه';
+
+  @override
+  String get projectServices => 'خدمات پروژه';
+
+  @override
+  String get projectPayments => 'پرداخت‌های پروژه';
+
+  @override
+  String get allProjects => 'همه پروژه‌ها';
+
+  @override
+  String get projectServicesReports => 'گزارش خدمات پروژه';
+
+  @override
+  String get cashFlowWidget => 'جریان نقدی';
+
+  @override
+  String get incomeExpenseFlow => 'جریان درآمد و هزینه';
+
+  @override
+  String get totalPurchased => 'مجموع خرید';
+
+  @override
+  String get exchangeRatesWidget => 'ویجت نرخ ارز';
+
+  @override
+  String get backupWidget => 'ویجت پشتیبان‌گیری';
+
+  @override
+  String get cashReceipt => 'دریافت نقدی';
+
+  @override
+  String get authorization => 'تأیید';
+
+  @override
+  String get editTransaction => 'ویرایش معامله';
+
+  @override
+  String get deleteTransaction => 'حذف معامله';
+
+  @override
+  String get unAuthorization => 'لغو تأیید';
+
+  @override
+  String get reprint => 'چاپ مجدد';
+
+  @override
+  String get newStakeholder => 'ذینفع جدید';
+
+  @override
+  String get deleteStakeholder => 'حذف ذینفع';
+
+  @override
+  String get lockStakeholder => 'قفل ذینفع';
+
+  @override
+  String get newEmployee => 'کارمند جدید';
+
+  @override
+  String get deleteEmployee => 'حذف کارمند';
+
+  @override
+  String get newUser => 'کاربر جدید';
+
+  @override
+  String get deleteUser => 'حذف کاربر';
+
+  @override
+  String get managePermissions => 'مدیریت مجوزها';
+
+  @override
+  String get addAttendance => 'ثبت حضور';
+
+  @override
+  String get newShipping => 'ارسال جدید';
+
+  @override
+  String get editShipping => 'ویرایش ارسال';
+
+  @override
+  String get deleteShipping => 'حذف ارسال';
+
+  @override
+  String get closeShipping => 'بستن ارسال';
+
+  @override
+  String get shippingDetailsView => 'مشاهده جزئیات ارسال';
+
+  @override
+  String get newItem => 'قلم جدید';
+
+  @override
+  String get shippingWinLoss => 'سود و زیان ارسال';
+
+  @override
+  String get shippingExpenses => 'هزینه‌های ارسال';
+
+  @override
+  String get newExpense => 'هزینه جدید';
+
+  @override
+  String get editExpense => 'ویرایش هزینه';
+
+  @override
+  String get deleteExpense => 'حذف هزینه';
+
+  @override
+  String get newReceipt => 'رسید جدید';
+
+  @override
+  String get editReceipt => 'ویرایش رسید';
+
+  @override
+  String get deleteReceipt => 'حذف رسید';
+
+  @override
+  String get editSale => 'ویرایش فروش';
+
+  @override
+  String get deleteSale => 'حذف فروش';
+
+  @override
+  String get invoiceBenefit => 'سود فاکتور';
+
+  @override
+  String get editPurchase => 'ویرایش خرید';
+
+  @override
+  String get deletePurchase => 'حذف خرید';
+
+  @override
+  String get editProduct => 'ویرایش محصول';
+
+  @override
+  String get deleteProduct => 'حذف محصول';
+
+  @override
+  String get companySettings => 'تنظیمات شرکت';
+
+  @override
+  String get newBranch => 'شعبه جدید';
+
+  @override
+  String get editBranch => 'ویرایش شعبه';
+
+  @override
+  String get newStorage => 'انبار جدید';
+
+  @override
+  String get editStorage => 'ویرایش انبار';
+
+  @override
+  String get deleteStorage => 'حذف انبار';
+
+  @override
+  String get newCategory => 'دسته‌بندی جدید';
+
+  @override
+  String get editCategory => 'ویرایش دسته‌بندی';
+
+  @override
+  String get deleteCategory => 'حذف دسته‌بندی';
+
+  @override
+  String get createBackup => 'ایجاد پشتیبان';
+
+  @override
+  String get cashBalanceBranchWise => 'موجودی نقدی به تفکیک شعبه';
+
+  @override
+  String get exchangeRateHistory => 'تاریخچه نرخ ارز';
+
+  @override
+  String get productMovements => 'حرکات محصولات';
+
+  @override
+  String get attendanceReport => 'گزارش حضور';
+
+  @override
+  String get shippingReport => 'گزارش ارسال';
+
+  @override
+  String get shippingInventoryItems => 'اقلام انبار ارسال';
+
+  @override
+  String get shippingInvoices => 'فاکتورهای ارسال';
+
+  @override
+  String get shippingItemsReport => 'گزارش اقلام ارسال';
+
+  @override
+  String get changed => 'بروز شده';
 }
